@@ -240,10 +240,22 @@ class DefaultsMigrationTests(unittest.TestCase):
         s = Settings(p).load()
         self.assertFalse(s.get("brain.thinking_lines"))
         self.assertFalse(s.get("llm.fast_start"))
+        self.assertTrue(s.get("llm.keep_loaded"))            # 0.96.157: the model stays loaded
         s.set("brain.thinking_lines", True)
         s.save()
         again = Settings(p).load()
         self.assertTrue(again.get("brain.thinking_lines"))          # the player's own choice after the migration stays
+
+    def test_keep_loaded_off_by_choice_stays_off(self):
+        import tempfile
+        from pathlib import Path
+        from core.settings import Settings
+        p = Path(tempfile.mkdtemp()) / "s.json"
+        s = Settings(p).load()
+        self.assertTrue(s.get("llm.keep_loaded"))
+        s.set("llm.keep_loaded", False)
+        s.save()
+        self.assertFalse(Settings(p).load().get("llm.keep_loaded"))
 
 
 class BatFixTests(unittest.TestCase):

@@ -596,7 +596,7 @@ def build_pages(mic_lister=None, pack_folder=None):
                   [("50%", 50), ("60%", 60), ("70% (recommended with a game)", 70), ("80%", 80), ("90%", 90), ("No limit", 100)], restart=True,
                   help="Keeps her from crowding the game. A program cannot hold the card at an exact percentage of 'busy', so this is done two ways: her AI chat puts only that share of its model on the card (the rest runs on the processor, which is a little slower), and her voice may take at most that share of the card's memory. Lower it if the game stutters while she talks. Restart Starling after changing it"),
             Field("llm.keep_loaded", "Keep the AI model loaded", "toggle",
-                  help="Loads the AI model when Starling starts and never unloads it, so the first answer after a quiet spell is not 10 seconds slow. Uses the memory all the time (about 2 GB for Better)"),
+                  help="On by default. Loads the AI model when Starling starts and never unloads it, so the first answer after a quiet spell is not 10 seconds slow. Uses the memory all the time (about 0.5 GB for Small, about 2 GB for Better). Only does anything when the AI chat is switched on. Turn it off on a PC with little memory"),
             Field("llm.fast_start", "AI chat: start on the first few words", "toggle",
                   help="She says the first part of a long sentence (up to its first comma) as soon as it is written, while the rest is still being written, so she starts talking about a second sooner. Off = she waits for the whole first sentence"),
             Field("chitchat.enabled", "Small talk when it is quiet", "toggle",

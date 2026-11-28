@@ -2436,3 +2436,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * ui/game_front.py (new): `away(settings)` is True when the window in front is not Elite (checked at most twice a second; a window that cannot be read counts as 'not away'). Setting `overlay.follow_game` (default on) switches it off.
 * Used by ui/bio_overlay.py and ui/route_overlay.py (`_update`), ui/red_alert_overlay.py and ui/settlement_overlay.py (`_tick`) and ui/hack_overlay.py (`_wanted`). Test buttons (`test_until`) bypass it. The pinned chat overlay is not included (it is for the stream).
 * ui/settings_model.py: new toggle on the Overlays page. tests/test_game_front.py (5 tests).
+
+## 0.96.158 - AI model stays loaded
+
+* core/settings.py: `llm.keep_loaded` default True; settings revision 157 turns it on once for old saved files. DEFAULTS `rev` is now 157, and `load()` reads the saved file's own `rev` (0 when missing) so the old migrations still run for old files.
+* ui/settings_model.py: help text for the toggle.
+* tests/test_quiet_live.py: migration check and 'off by choice stays off'.
