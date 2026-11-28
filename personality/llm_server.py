@@ -238,6 +238,26 @@ def install_all(progress=print, size="small"):
     return True, "The AI chat is installed. It is switched on now."
 
 
+_TEMP_APP_FOLDER = re.compile(r"[\\/]_MEI[0-9a-f]{6,}([\\/]|$)", re.IGNORECASE)
+_LAUNCHER_VARIABLES = ("TCL_LIBRARY", "TK_LIBRARY", "TCLLIBPATH", "TIX_LIBRARY", "_MEIPASS2",
+                       "_PYI_APPLICATION_HOME_DIR", "_PYI_ARCHIVE_FILE", "_PYI_PARENT_PROCESS_LEVEL")
+
+
+def engine_env(environ=None):
+    """The environment the AI chat engine is started with: ours, minus anything that points into Starling.exe's temporary folder
+    (the _MEI... folder it unpacks itself into). Starling.exe puts that folder on the program search path, so an engine started
+    while the launcher was still open loaded VCRUNTIME140.dll FROM it and kept that folder locked: Windows then warned
+    'Failed to remove temporary directory' every time Starling started (0.96.158 started the engine at start-up)."""
+    env = dict(os.environ if environ is None else environ)
+    for name in list(env):
+        if name.upper() == "PATH":
+            kept = [p for p in str(env[name]).split(os.pathsep) if p and not _TEMP_APP_FOLDER.search(p + os.sep)]
+            env[name] = os.pathsep.join(kept)
+        elif name in _LAUNCHER_VARIABLES:
+            del env[name]
+    return env
+
+
 class ServerModel:
     """llama-server.exe running quietly on this PC, with the same create_chat_completion() as llama-cpp-python's Llama."""
 
@@ -284,7 +304,7 @@ class ServerModel:
         log.info("Starting the AI chat engine on 127.0.0.1:%d (%d threads%s)", self.port, self.threads,
                  (", ON THE GRAPHICS CARD, %s layers (limit %d%%)" % (self.command()[-1], gpu_limit.percent())) if self.gpu else "")
         self._process = self._popen(self.command(), cwd=str(self.exe.parent), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                    stderr=subprocess.DEVNULL, creationflags=flags)
+                                    stderr=subprocess.DEVNULL, creationflags=flags, env=engine_env())
         atexit.register(self.close)
         try:
             self._pid_file().parent.mkdir(parents=True, exist_ok=True)

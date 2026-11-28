@@ -6,6 +6,7 @@
   add one to MIGRATIONS when a saved file changes shape, and a tester's old file is upgraded instead of breaking.
 """
 import json
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +21,13 @@ STAMP = "data_format.json"
 FORMAT = 1                                                      # raise by one for each new upgrade step below
 
 MIGRATIONS = []          # [(format_number, function(data_dir))], each one makes the data fit that format
+
+
+def folder_name(version, day):
+    """A folder name Windows accepts. The version label is "0.96.154 (Phase 7: memory, ...)" and Windows does not allow a colon (or
+    < > " / \\ | ? *) in a folder name, so on Windows the backup was never made (WinError 267) and nobody was told."""
+    clean = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", str(version)).strip(" .")
+    return "%s-%s" % (clean or "old", day)
 
 
 def _stamp(data_dir):
@@ -46,7 +54,7 @@ def backup_if_new_version(data_dir, backups_dir, version, now=None):
     made = None
     if old is not None and data.is_dir():                       # an upgrade: keep what the old version had
         stamp_day = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")
-        made = backups / ("%s-%s" % (old, stamp_day))
+        made = backups / folder_name(old, stamp_day)
         try:
             made.mkdir(parents=True, exist_ok=True)
             for item in data.iterdir():

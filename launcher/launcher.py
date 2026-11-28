@@ -17,6 +17,7 @@ Your settings, mood and data live in app\\data and app\\config and survive every
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -79,8 +80,21 @@ POISON = ("TCL_LIBRARY", "TK_LIBRARY", "TCLLIBPATH", "TIX_LIBRARY", "PYTHONHOME"
           "_PYI_APPLICATION_HOME_DIR", "_PYI_ARCHIVE_FILE", "_PYI_PARENT_PROCESS_LEVEL")
 
 
+def _in_temp_app_folder(entry):
+    """True for a search-path entry inside this exe's own temporary folder (its _MEI... unpack folder)."""
+    text = str(entry).replace("/", "\\").rstrip("\\").lower() + "\\"
+    mine = str(getattr(sys, "_MEIPASS", "") or "").replace("/", "\\").rstrip("\\").lower()
+    return bool(re.search(r"\\_mei[0-9a-f]{6,}\\", text)) or bool(mine and text.startswith(mine + "\\"))
+
+
 def clean_env(extra=None):
     env = {k: v for k, v in os.environ.items() if k not in POISON}
+    for name in list(env):
+        if name.upper() == "PATH":
+            # Starling.exe puts its temporary folder on the program search path. A program started from here (the dashboard, and the AI
+            # chat engine it starts) could load a DLL from it and keep that folder locked, so Windows warned "Failed to remove temporary
+            # directory" every time. Leave that folder out.
+            env[name] = os.pathsep.join(p for p in env[name].split(os.pathsep) if p and not _in_temp_app_folder(p))
     env.update(extra or {})
     return env
 

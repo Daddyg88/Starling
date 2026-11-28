@@ -59,6 +59,17 @@ class BackupTests(unittest.TestCase):
         self.assertFalse((made / "voice_cache").exists())
         self.assertEqual(json.loads((self.data / "data_format.json").read_text())["version"], "1.1")
 
+    def test_the_folder_name_is_one_windows_accepts(self):
+        # the real version label has "Phase 7:" in it; a colon is not allowed in a Windows folder name, so no backup was ever made there
+        label = "0.96.154 (Phase 7: memory, combat, brain, mining)"
+        backup.backup_if_new_version(self.data, self.backups, label)
+        made = backup.backup_if_new_version(self.data, self.backups, "0.96.159 (Phase 7: memory, combat, brain, mining)", now=datetime(2026, 11, 28, 19, 4, 54))
+        self.assertIsNotNone(made)
+        self.assertTrue((made / "mood.json").is_file())
+        for bad in '<>:"/\\|?*':
+            self.assertNotIn(bad, made.name)
+        self.assertTrue(made.name.startswith("0.96.154 (Phase 7- memory, combat, brain, mining)-20261128-190454"))
+
     def test_only_the_newest_few_are_kept(self):
         import os
         version = "1.0"

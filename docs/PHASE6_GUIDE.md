@@ -2449,3 +2449,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tts/voice_cache_builder.py `collect_texts`: after the whole fixed lines, adds the fixed sentences of lines with a {placeholder} (found with `sentences_of`, the same split speech uses), so the voice builder and the warmer prepare them. About 970 extra sentences.
 * tts/voice_warmer.py: `FIRST` now lists the events most spoken in testers' logs (1-25 Nov 2026); `_texts` also yields the fixed sentences of changing lines. Coverage of spoken lines by FIRST went from about 24% to about 60% (measured on those logs).
 * tests/test_voice_openers.py (4 tests; 3 fail without the change).
+
+## 0.96.160 - Temp-folder warning and backup folder name
+
+* personality/llm_server.py `engine_env()`: the environment for the AI chat engine, with PATH entries inside Starling.exe's `_MEI<hex>` unpack folder (and the PyInstaller/Tcl variables) removed; `ServerModel.start()` passes it as `env=`. Cause found with a tester: llama-server had `VCRUNTIME140.dll` loaded from `%TEMP%\_MEI...`, so the exe's clean-up failed (PyInstaller warning dialog). It started at launch since 0.96.158 turned `llm.keep_loaded` on.
+* launcher/launcher.py `clean_env()`: the same PATH clean-up for everything the launcher starts (only in a newly built Starling.exe; the app-side fix covers old exes).
+* core/backup.py `folder_name()`: backup folder names no longer contain characters Windows forbids (the version label has a colon).
+* tests/test_engine_env.py (4), tests/test_launcher.py (1), tests/test_content_check.py (1); each fails without its fix.

@@ -195,6 +195,14 @@ class CleanEnvTests(unittest.TestCase):
         self.assertEqual(env["KEEP"], "1")
         self.assertEqual(env["STARLING_LAUNCHER"], "1")
 
+    @mock.patch("os.pathsep", ";")                      # Windows style, so the drive letters (C:) are not cut at the colon on Linux
+    def test_the_temporary_folder_is_left_off_the_search_path(self):
+        mine = r"C:\Users\D\AppData\Local\Temp\_MEI00003a082"
+        path = ";".join([mine, r"C:\Windows\system32", mine + r"\sub", r"C:\Tools", r"C:\Users\D\_MEIDOWNLOADS"])
+        with mock.patch.dict("os.environ", {"PATH": path}):
+            env = L.clean_env()
+        self.assertEqual(env["PATH"].split(";"), [r"C:\Windows\system32", r"C:\Tools", r"C:\Users\D\_MEIDOWNLOADS"])
+
 
 class UpdatePromptTests(LauncherTests):
     def test_no_question_by_default(self):
