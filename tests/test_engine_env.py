@@ -57,3 +57,32 @@ class EngineEnvTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RuntimeCopyTests(unittest.TestCase):
+    def test_the_runtime_file_is_copied_next_to_the_engine(self):
+        with tempfile.TemporaryDirectory() as system, tempfile.TemporaryDirectory() as engine:
+            (Path(system) / "vcruntime140.dll").write_bytes(b"abcdef")
+            self.assertTrue(llm_server.ensure_runtime_copy(engine, system))
+            self.assertEqual((Path(engine) / "vcruntime140.dll").read_bytes(), b"abcdef")
+
+    def test_a_different_sized_copy_is_replaced(self):
+        with tempfile.TemporaryDirectory() as system, tempfile.TemporaryDirectory() as engine:
+            (Path(system) / "vcruntime140.dll").write_bytes(b"new file")
+            (Path(engine) / "vcruntime140.dll").write_bytes(b"old")
+            self.assertTrue(llm_server.ensure_runtime_copy(engine, system))
+            self.assertEqual((Path(engine) / "vcruntime140.dll").read_bytes(), b"new file")
+
+    def test_nothing_happens_when_windows_has_no_such_file(self):
+        with tempfile.TemporaryDirectory() as system, tempfile.TemporaryDirectory() as engine:
+            self.assertFalse(llm_server.ensure_runtime_copy(engine, system))
+            self.assertFalse((Path(engine) / "vcruntime140.dll").exists())
+
+    def test_a_missing_engine_folder_does_not_raise(self):
+        with tempfile.TemporaryDirectory() as system:
+            (Path(system) / "vcruntime140.dll").write_bytes(b"x")
+            self.assertFalse(llm_server.ensure_runtime_copy(Path(system) / "nope", system))
+
+    def test_not_on_windows_nothing_is_copied(self):
+        with tempfile.TemporaryDirectory() as engine:
+            self.assertFalse(llm_server.ensure_runtime_copy(engine))

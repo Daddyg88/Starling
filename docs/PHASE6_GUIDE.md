@@ -2456,3 +2456,8 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * launcher/launcher.py `clean_env()`: the same PATH clean-up for everything the launcher starts (only in a newly built Starling.exe; the app-side fix covers old exes).
 * core/backup.py `folder_name()`: backup folder names no longer contain characters Windows forbids (the version label has a colon).
 * tests/test_engine_env.py (4), tests/test_launcher.py (1), tests/test_content_check.py (1); each fails without its fix.
+
+## 0.96.161 - Runtime file next to the AI chat engine
+
+* personality/llm_server.py `ensure_runtime_copy(engine_dir)`: copies `System32\vcruntime140.dll` next to `llama-server.exe` (Windows, 64-bit Python only, skipped when a same-size copy exists, never raises); `ServerModel.start()` calls it before launching. Reason: on 0.96.160 a tester's module list showed the engine still loading `VCRUNTIME140.dll` from `%TEMP%\_MEI...` (its other CRT DLLs came from System32), so removing the PATH entry was not enough. The program's own folder is searched first by Windows.
+* tests/test_engine_env.py: 5 new tests (RuntimeCopyTests).

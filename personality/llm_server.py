@@ -258,6 +258,29 @@ def engine_env(environ=None):
     return env
 
 
+def ensure_runtime_copy(engine_dir, system_dir=None):
+    """Puts a copy of Windows' own VCRUNTIME140.dll next to llama-server.exe (from this PC's Windows folder). Windows looks in the
+    program's own folder FIRST, so the engine then never takes that file from anywhere else. Without it, the engine was seen loading
+    it from Starling.exe's temporary _MEI folder, which locked that folder and made Windows warn 'Failed to remove temporary
+    directory' every time Starling.exe closed its launcher. Returns True when the copy is there. Never raises."""
+    try:
+        if system_dir is None:
+            if sys.platform != "win32" or sys.maxsize <= 2 ** 32:      # a 32-bit Python would be shown the 32-bit file
+                return False
+            system_dir = Path(os.environ.get("SystemRoot") or "C:\\Windows") / "System32"
+        source = Path(system_dir) / "vcruntime140.dll"
+        target = Path(engine_dir) / "vcruntime140.dll"
+        if not source.is_file():
+            return False
+        if target.is_file() and target.stat().st_size == source.stat().st_size:
+            return True
+        shutil.copy2(source, target)
+        return True
+    except OSError as error:
+        log.info("Could not put the runtime file next to the AI chat engine: %s", error)
+        return False
+
+
 class ServerModel:
     """llama-server.exe running quietly on this PC, with the same create_chat_completion() as llama-cpp-python's Llama."""
 
@@ -303,6 +326,7 @@ class ServerModel:
         flags = CREATE_NO_WINDOW if sys.platform == "win32" else 0
         log.info("Starting the AI chat engine on 127.0.0.1:%d (%d threads%s)", self.port, self.threads,
                  (", ON THE GRAPHICS CARD, %s layers (limit %d%%)" % (self.command()[-1], gpu_limit.percent())) if self.gpu else "")
+        ensure_runtime_copy(self.exe.parent)
         self._process = self._popen(self.command(), cwd=str(self.exe.parent), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                     stderr=subprocess.DEVNULL, creationflags=flags, env=engine_env())
         atexit.register(self.close)
