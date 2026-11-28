@@ -77,6 +77,27 @@ class Working(Base):
         self.assertEqual(len(model.calls), 1)
         self.assertTrue(self.brain.in_conversation())
 
+    def _system_prompt(self, model):
+        return model.calls[-1]["messages"][0]["content"]
+
+    def test_the_chat_is_cheeky_only_when_those_switches_are_on(self):
+        model = FakeModel()
+        make(self, model)
+        self.settings.set("personality.innuendo", False)
+        self.settings.set("personality.dark_humour", False)
+        self.settings.set("speech.allow_mature", False)
+        self.ask("i spent the whole afternoon repainting the garden fence")
+        plain = self._system_prompt(model)
+        for word in ("bawdy", "swear", "gallows"):
+            self.assertNotIn(word, plain)
+        self.settings.set("personality.innuendo", True)
+        self.settings.set("speech.allow_mature", True)
+        self.settings.set("personality.dark_humour", True)
+        self.ask("i spent the whole afternoon repainting the garden shed")
+        spicy = self._system_prompt(model)
+        for word in ("bawdy", "swear", "gallows"):
+            self.assertIn(word, spicy)
+
     def test_switched_off_uses_normal_lines(self):
         model = FakeModel()
         make(self, model, enabled=False)

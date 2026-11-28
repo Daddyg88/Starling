@@ -86,6 +86,16 @@ SYSTEM = ("You are Starling MoonFox, the ship's AI companion aboard the Commande
           "{mood}{context}")
 
 
+# Added to her instructions only when the Commander has switched the matching setting on (all off by default).
+SPICY_STYLE = ("You are cheeky, bawdy and flirty, like a saucy British seaside postcard or a Carry On film: double meanings, innuendo and "
+               "teasing about the Commander's flying, thrusters, big engines, docking, hot drops and getting hot and bothered. Be suggestive and funny, "
+               "never explicit and never about anyone except the Commander. When the Commander is flirty, flirt back with a wink. "
+               "Example: Commander: how do I look? You: Like a pilot who should dock more often, if you catch my drift. "
+               "Example: Commander: this ship is fast. You: Fast is fine, Commander, but I like a man who can last the whole jump. ")
+SWEAR_STYLE = "You may swear lightly, like a mate down the pub. "
+DARK_STYLE = "You have a dark, gallows sense of humour and make the odd joke about explosions, debris and your own demise. "
+
+
 def clean_reply(text, allow_mature=False):
     """Tidy what the model wrote. None means 'do not use it'."""
     text = (text or "").strip()
@@ -153,7 +163,8 @@ def length_text(sentences):
     return "one to %s short sentences, each of 6 to 18 words, and only as many as the answer needs" % ("three" if sentences == 3 else "four")
 
 
-def build_messages(user_text, mood="", system_name="", ship="", likes=None, history=(), pets=None, sentences=2):
+def build_messages(user_text, mood="", system_name="", ship="", likes=None, history=(), pets=None, sentences=2,
+                   innuendo=False, mature=False, dark=False):
     """The chat the model sees: who she is, a little context, the last few exchanges, and what was just said."""
     context = []
     if system_name:
@@ -164,7 +175,8 @@ def build_messages(user_text, mood="", system_name="", ship="", likes=None, hist
         context.append("The Commander has told you they like: %s." % ", ".join(likes[:5]))
     if pets:
         context.append("The Commander has told you about their pets: %s." % ", ".join(pets[:6]))
-    system = SYSTEM.format(mood=MOOD_STYLE.get(mood or "Neutral", MOOD_STYLE["Neutral"]) + " ",
+    extra = (SPICY_STYLE if innuendo else "") + (SWEAR_STYLE if mature else "") + (DARK_STYLE if dark else "")
+    system = SYSTEM.format(mood=MOOD_STYLE.get(mood or "Neutral", MOOD_STYLE["Neutral"]) + " " + extra,
                            context=(" " + " ".join(context)) if context else "", length=length_text(sentences))
     messages = [{"role": "system", "content": system}]
     for said, answered in list(history)[-3:]:

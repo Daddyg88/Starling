@@ -667,7 +667,9 @@ class Brain:
             history = [(h[2], h[3]) for h in self._recent() if h[1] == "Chat"]
             sentences = max(1, min(4, int(self.settings.get("llm.max_sentences", 3) or 3)))
             messages = build_messages(tidy, self.mood(), getattr(state, "system", "") or "", getattr(state, "ship_model", "") or "",
-                                      likes, history, pets=pets, sentences=sentences)
+                                      likes, history, pets=pets, sentences=sentences,
+                                      innuendo=bool(self.settings.get("personality.innuendo", False)), mature=self._allow(),
+                                      dark=bool(self.settings.get("personality.dark_humour", True)))
             on_wait = self._thinking_line if self.settings.get("brain.thinking_lines", True) else None
             self.thinking += 1
             try:
