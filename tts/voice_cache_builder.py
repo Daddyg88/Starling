@@ -5,22 +5,34 @@ It is safe to run again: lines that are already done are skipped instantly.
 """
 
 from core.identity import personalise
-from tts.kokoro_tts import speed_from_rate
+from tts.kokoro_tts import sentences_of, speed_from_rate
 
 
 def collect_texts(dialogue, allow_mature=False, settings=None):
-    """Every fixed line (lines with {placeholders}, like the fuel percentage, are made on the spot)."""
+    """Every fixed line, then the fixed sentences at the start of lines that have a changing name or number in them
+    (for example "Neutron star. Boost now." in "Neutron star. Boost now. Next waypoint is {next}"), because those play from the cache
+    and only the changing sentence has to be made. A whole line with a {placeholder} in the same sentence is made on the spot."""
     texts = []
     seen = set()
+    openers = []
     for lines in dialogue.lines.values():
         for line in lines:
             if line.mature and not allow_mature:
                 continue
             for text in (part.strip() for part in personalise(line.text, settings).split("||")):
-                if not text or "{" in text or text in seen:
+                if not text:
+                    continue
+                if "{" in text:
+                    openers.extend(s for s in sentences_of(text) if "{" not in s)
+                    continue
+                if text in seen:
                     continue
                 seen.add(text)
                 texts.append(text)
+    for sentence in openers:
+        if sentence and sentence not in seen:
+            seen.add(sentence)
+            texts.append(sentence)
     return texts
 
 

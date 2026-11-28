@@ -2442,3 +2442,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * core/settings.py: `llm.keep_loaded` default True; settings revision 157 turns it on once for old saved files. DEFAULTS `rev` is now 157, and `load()` reads the saved file's own `rev` (0 when missing) so the old migrations still run for old files.
 * ui/settings_model.py: help text for the toggle.
 * tests/test_quiet_live.py: migration check and 'off by choice stays off'.
+
+## 0.96.159 - Slow-start log says why; more lines prepared
+
+* tts/kokoro_tts.py `_synthesise_and_play`: an `info` dict records where the first sound came from ('cache' or 'made'), how long the voice-engine lock was waited for, how long the first sentence took to make, and how long the sound device took to open. `_note_start_delay(seconds, first_part, info)` writes this in the 'Slow start' log line (the old line always said 'made on the spot'). First part is now 60 characters in the log.
+* tts/voice_cache_builder.py `collect_texts`: after the whole fixed lines, adds the fixed sentences of lines with a {placeholder} (found with `sentences_of`, the same split speech uses), so the voice builder and the warmer prepare them. About 970 extra sentences.
+* tts/voice_warmer.py: `FIRST` now lists the events most spoken in testers' logs (1-25 Nov 2026); `_texts` also yields the fixed sentences of changing lines. Coverage of spoken lines by FIRST went from about 24% to about 60% (measured on those logs).
+* tests/test_voice_openers.py (4 tests; 3 fail without the change).

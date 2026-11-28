@@ -620,12 +620,24 @@ class KokoroTTS(BaseTTS):
         self._cache_save(text, speed, np.concatenate(pieces))
         return True
 
-    def _note_start_delay(self, seconds, first_part):
-        """How long she took to START talking. Slow starts almost always mean the sentence was not in the voice cache."""
+    def _note_start_delay(self, seconds, first_part, info=None):
+        """How long she took to START talking. When it is slow, the log says WHY: the first sentence was not in the voice cache (so it had to
+        be made, after waiting for the voice engine if it was busy), or it was in the cache and something else (a busy computer) was slow."""
         self.last_start_delay = seconds
         if seconds >= SLOW_START_SECONDS:
-            log.info("Slow start: %.1f s before she began %r (%s). Say 'prepare her voice' or run run_build_voice_cache.bat.",
-                     seconds, first_part[:40], "made on the spot")
+            info = info or {}
+            first = info.get("first")
+            if first == "made":
+                why = "made on the spot: waited %.1f s for the voice engine, then %.1f s to make the first sentence" % (
+                    info.get("lock_wait", 0.0), info.get("first_made") or 0.0)
+                hint = " Say 'prepare her voice' or run run_build_voice_cache.bat."
+            elif first == "cache":
+                why = "the first sentence came from the voice cache, so the delay was something else: %.1f s to open the sound device, the rest a busy computer" % info.get("stream_open", 0.0)
+                hint = ""
+            else:
+                why = "not known"
+                hint = ""
+            log.info("Slow start: %.1f s before she began %r (%s).%s", seconds, first_part[:60], why, hint)
         else:
             log.debug("She started after %.2f s", seconds)
 
@@ -668,6 +680,11 @@ class KokoroTTS(BaseTTS):
         total = [0]                                                # samples made so far, beats included (for the hologram's lips)
 
         timeline = []                                              # one entry per piece of sound queued: (seconds, text, phonemes or None)
+        info = {"first": None, "lock_wait": 0.0, "first_made": None, "stream_open": 0.0}      # for the log when a start is slow: where the first sound came from
+
+        def mark(kind):
+            if info["first"] is None:
+                info["first"] = kind
 
         def joined(items):
             """The phoneme lists of several pieces as one list, or None if any piece did not have one."""
@@ -682,6 +699,7 @@ class KokoroTTS(BaseTTS):
             """Make (or load from the cache) one part. Returns how many samples were queued."""
             cached = self._cache_load(part, speed)
             if cached is not None:
+                mark("cache")
                 self._put(pieces, cached * gain)
                 timeline.append((cached.size / float(SAMPLE_RATE), part, self._cache_load_phonemes(part, speed)))
                 return cached.size
@@ -694,6 +712,7 @@ class KokoroTTS(BaseTTS):
                 for chunk in chunks:
                     saved = self._cache_load(chunk, speed) if chunk != part else None
                     if saved is not None:
+                        mark("cache")
                         made.append(saved)
                         saved_ph = self._cache_load_phonemes(chunk, speed)
                         made_ph.append(saved_ph)
@@ -704,19 +723,26 @@ class KokoroTTS(BaseTTS):
                     with self._synth_lock:
                         saved = self._cache_load(chunk, speed) if chunk != part else None          # it may have been prepared ahead while we waited
                     if saved is not None:
+                        mark("cache")
                         made.append(saved)
                         saved_ph = self._cache_load_phonemes(chunk, speed)
                         made_ph.append(saved_ph)
                         timeline.append((saved.size / float(SAMPLE_RATE), chunk, saved_ph))
                         self._put(pieces, saved * gain)
                         continue
+                    asked_at = time.monotonic()
                     with self._synth_lock:
+                        got_at = time.monotonic()
+                        info["lock_wait"] += got_at - asked_at
                         for piece in self._engine()(chunk, voice=self._voice_arg(), speed=speed):
                             if self._stop_flag.is_set():
                                 return 0
                             self._probe_timing(piece)
                             audio = to_float32_array(piece)
                             if audio.size:
+                                if info["first"] is None:
+                                    info["first"] = "made"
+                                    info["first_made"] = time.monotonic() - got_at
                                 fresh.append(audio)
                                 phonemes = piece_phonemes(piece, audio.size / float(SAMPLE_RATE))
                                 fresh_ph.append(phonemes)
@@ -758,8 +784,10 @@ class KokoroTTS(BaseTTS):
         block = int(SAMPLE_RATE * BLOCK_SECONDS)
         played_any = False
         played_samples = 0                                         # how much sound has been handed to the speakers so far
+        opening = time.monotonic()
         stream = sound.OutputStream(samplerate=SAMPLE_RATE, channels=1, dtype="float32")
         stream.start()
+        info["stream_open"] = time.monotonic() - opening
         try:
             while not self._stop_flag.is_set():
                 try:
@@ -773,7 +801,7 @@ class KokoroTTS(BaseTTS):
                         break
                     chunk = np.ascontiguousarray(piece[start:start + block], dtype=np.float32)
                     if not played_any:
-                        self._note_start_delay(time.monotonic() - started_at, parts[0])
+                        self._note_start_delay(time.monotonic() - started_at, parts[0], info)
                         self._audio_note("start")
                     stream.write(chunk.reshape(-1, 1))
                     self._audio_note("levels", (loudness_slices(chunk), played_samples / float(SAMPLE_RATE), chunk.size / float(SAMPLE_RATE)))

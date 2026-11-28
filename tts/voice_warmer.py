@@ -15,7 +15,7 @@ import threading
 import time
 
 from core.logger import get_logger
-from tts.kokoro_tts import speed_from_rate
+from tts.kokoro_tts import sentences_of, speed_from_rate
 from tts.voice_cache_builder import collect_texts
 
 log = get_logger("voice_warmer")
@@ -23,7 +23,11 @@ MELO_WARM_LINES = 400            # with the Australian (MeloTTS) voice only this
 
 FIRST = ("FSDJump", "Docked", "Undocked", "SupercruiseEntry", "SupercruiseExit", "StartJump", "DockingGranted", "Touchdown",
          "Liftoff", "FuelScoopComplete", "UnderAttack", "ShieldsDown", "ShieldsUp", "Bounty", "Died", "HardpointsDeployed",
-         "ShipyardSwap", "Combat_", "ChitChat", "Talk_", "Lore_")
+         "ShipyardSwap", "Combat_", "ChitChat", "Talk_", "Lore_",
+         # the events she speaks about most often in real play (counted from testers' logs, 1 Nov to 25 Nov 2026), most common first
+         "FsdCharging", "VehicleChanged", "ShipTargeted", "GalaxyMapOpened", "MassLocked", "ScanOrganic", "FuelScoopDisengaged",
+         "SystemMapOpened", "NavRoute", "LandingGear", "FSSAllBodiesFound", "FSSSignalDiscovered", "DockingRequested", "CodexEntry",
+         "ApproachBody", "UndiscoveredSystem", "SAAScanComplete", "InDanger", "RefuelAll", "FuelScoopStarted", "BioGuess", "DockSRV", "Scan_")
 PAUSE_BETWEEN_SECONDS = 1.0       # a rest between sentences, so the CPU is never flat out
 QUIET_BEFORE_SECONDS = 6.0        # nothing spoken for this long before it makes the next one
 CHECK_SECONDS = 20.0              # how often it looks again when it has to wait
@@ -100,6 +104,10 @@ def _texts(lines, allow_mature, settings, personalise):
         for text in (part.strip() for part in personalise(line.text, settings).split("||")):
             if text and "{" not in text:
                 yield text
+            elif text:
+                for sentence in sentences_of(text):            # the fixed sentences of a line with a changing name or number
+                    if "{" not in sentence:
+                        yield sentence
 
 
 class VoiceWarmer:
