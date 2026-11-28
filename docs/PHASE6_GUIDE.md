@@ -2461,3 +2461,8 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 
 * personality/llm_server.py `ensure_runtime_copy(engine_dir)`: copies `System32\vcruntime140.dll` next to `llama-server.exe` (Windows, 64-bit Python only, skipped when a same-size copy exists, never raises); `ServerModel.start()` calls it before launching. Reason: on 0.96.160 a tester's module list showed the engine still loading `VCRUNTIME140.dll` from `%TEMP%\_MEI...` (its other CRT DLLs came from System32), so removing the PATH entry was not enough. The program's own folder is searched first by Windows.
 * tests/test_engine_env.py: 5 new tests (RuntimeCopyTests).
+
+## 0.96.162 - Longer likes and dislikes
+
+* memory/profile.py: `MAX_WORDS` 4 -> 8, new `MAX_CHARS` 60 (was 32), like/dislike/forget regexes accept up to 70 letters; new `CLAUSE_WORDS` (but, because, although, though, whereas, unless, if, when, while, I/you/we/he/she/they forms) make `acceptable()` refuse two ideas glued together. People, blocked-topic and not-a-thing rules unchanged.
+* tests/test_profile_confirm.py: 1 new test (long things kept; glued clauses and 'my friends' refused).

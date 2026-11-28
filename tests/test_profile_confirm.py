@@ -36,6 +36,14 @@ class Profile(unittest.TestCase):
         self.profile.learn("i hate pizza")
         self.assertEqual((self.profile.likes, self.profile.dislikes), ([], ["pizza"]))
 
+    def test_a_longer_thing_is_kept_but_not_two_sentences_glued_together(self):
+        self.assertEqual(self.profile.learn("i love flying a small ship through a quiet system")[1],
+                         {"x": "flying a small ship through a quiet system"})
+        self.assertEqual(self.profile.learn("i like playing elite dangerous with the squad")[0], "like")
+        for said in ("i love pizza but i hate mushrooms", "i like flying when it is quiet", "i love exploring because it is calm",
+                     "i like one two three four five six seven eight nine", "i like playing elite with my friends"):
+            self.assertIsNone(self.profile.learn(said), said)
+
     def test_things_she_must_not_keep(self):
         for said in ("i love my mum", "i hate my boss", "i love you", "i hate religion", "i love drugs", "i like weed",
                      "i hate my job and my boss and everything", "i love flying with you and my dog", "my cat is very cute",

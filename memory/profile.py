@@ -27,7 +27,8 @@ log = get_logger("profile")
 MAX_ITEMS = 30
 MAX_PETS = 10
 MAX_FAVS = 20
-MAX_WORDS = 4
+MAX_WORDS = 8              # the words of ONE thing she keeps ('flying a small ship through a quiet system'); 4 until 0.96.162
+MAX_CHARS = 60
 PETS = ("dog", "cat", "puppy", "kitten", "hamster", "rabbit", "parrot", "horse", "bird", "tortoise", "guinea pig", "goldfish", "snake",
         "lizard", "budgie", "ferret", "pony", "turtle", "gecko", "mouse", "rat", "hedgehog", "cockatiel", "chicken", "fish", "pig", "goat", "donkey",
         "spider", "chinchilla", "gerbil", "dove", "pigeon", "duck", "owl", "canary")
@@ -45,18 +46,21 @@ BLOCKED = {"sex", "sexy", "porn", "drug", "drugs", "weed", "cocaine", "heroin", 
 PEOPLE = {"my", "your", "our", "mum", "mom", "dad", "wife", "husband", "boss", "girlfriend", "boyfriend", "partner", "sister", "brother",
           "son", "daughter", "kids", "children", "friend", "friends", "family", "ex", "neighbour", "neighbours", "teacher", "colleague",
           "colleagues", "people", "everyone", "everybody", "someone", "anyone", "nobody"}
+# a longer thing is one idea, not two sentences glued together ('pizza but i hate mushrooms', 'flying when it is quiet')
+CLAUSE_WORDS = {"but", "because", "although", "though", "whereas", "unless", "if", "when", "while", "i", "im", "ive", "id", "ill", "you", "youre",
+                "we", "he", "she", "they"}
 NOT_THINGS = {"you", "it", "this", "that", "these", "those", "him", "her", "them", "how", "when", "what", "the way", "being", "me", "us",
               "myself", "yourself", "here", "there", "doing", "going", "not", "so", "very", "too", "much", "a lot", "lot", "really",
               "everything", "nothing", "anything", "something", "all", "both", "either", "neither", "one"}
 
 _LIKE = re.compile(r"^i (?:really |absolutely |just |totally |do )?(?:like|love|enjoy|adore) (?:to |playing |watching |eating |drinking |"
-                   r"listening to |reading |going to |going |doing |making )?(?P<x>[a-z0-9 ]{2,40})$")
+                   r"listening to |reading |going to |going |doing |making )?(?P<x>[a-z0-9 ]{2,70})$")
 _DISLIKE = re.compile(r"^i (?:really |absolutely |just |totally )?(?:hate|dislike|detest|loathe|cant stand|cannot stand|cant bear) "
-                      r"(?:to |playing |watching |eating |drinking |listening to |reading |going to |going |doing |making )?(?P<x>[a-z0-9 ]{2,40})$")
+                      r"(?:to |playing |watching |eating |drinking |listening to |reading |going to |going |doing |making )?(?P<x>[a-z0-9 ]{2,70})$")
 _PET = re.compile(r"^(?:my (?P<k1>" + "|".join(PETS) + r") (?:is called|is named|called|named|s name is|is)|i have a (?P<k2>" + "|".join(PETS) +
                   r") (?:called|named)|we have a (?P<k3>" + "|".join(PETS) + r") (?:called|named)) (?P<n>[a-z]{2,15})$")
 _FAV = re.compile(r"^my (?:favou?rite|fave) (?P<cat>[a-z]{3,14}(?: [a-z]{3,14})?) (?:is|are) (?P<x>[a-z0-9 ]{2,30})$")
-_FORGET_ONE = re.compile(r"^(?:please )?(?:forget|erase|delete|remove) (?:that )?(?:i (?:like|love|enjoy|adore|hate|dislike) |my (?:dog|cat|puppy|kitten|hamster|rabbit|parrot|horse|bird|tortoise|guinea pig|goldfish|snake|lizard|budgie|ferret)(?: called| named)? |my favou?rite )?(?P<x>[a-z0-9 ]{2,40})$")
+_FORGET_ONE = re.compile(r"^(?:please )?(?:forget|erase|delete|remove) (?:that )?(?:i (?:like|love|enjoy|adore|hate|dislike) |my (?:dog|cat|puppy|kitten|hamster|rabbit|parrot|horse|bird|tortoise|guinea pig|goldfish|snake|lizard|budgie|ferret)(?: called| named)? |my favou?rite )?(?P<x>[a-z0-9 ]{2,70})$")
 _FORGET_ALL = re.compile(r"^(?:please )?(?:forget|erase|delete|wipe|clear) (?:everything|all|what) (?:you (?:know|learned|learnt|remember)|i (?:told|said to) you|that i (?:told|said to) you)?\s*(?:about me)?$")
 
 
@@ -156,9 +160,9 @@ def _clean_thing(text):
 def acceptable(thing):
     """True if this is a short, harmless THING she may keep."""
     words = thing.split()
-    if not thing or len(words) > MAX_WORDS or len(thing) > 32:
+    if not thing or len(words) > MAX_WORDS or len(thing) > MAX_CHARS:
         return False
-    if any(w in BLOCKED or w in PEOPLE or w.isdigit() for w in words):
+    if any(w in BLOCKED or w in PEOPLE or w in CLAUSE_WORDS or w.isdigit() for w in words):
         return False
     if thing in NOT_THINGS or words[0] in NOT_THINGS or words[-1] in NOT_THINGS:
         return False
