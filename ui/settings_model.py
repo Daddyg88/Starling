@@ -590,6 +590,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Small is the default. Better (about 2 GB) and High (about 4.7 GB) write clearer, funnier replies but use more memory and CPU (High: 8+ cores and 16 GB RAM or more), and she waits longer for them. Pick one, save, press 'Install AI chat' to download it, then restart Starling. If she feels slow, go back to Small"),
             Field("llm.max_sentences", "AI chat: how much she says", "choice", [("One short sentence", 1), ("Up to two sentences", 2), ("Up to three sentences", 3), ("Up to four sentences", 4)],
                   help="With two or more she starts talking after the FIRST sentence is written, and the next one is being written (and her voice prepared) while she says it, so longer answers do not make you wait longer. One = the old behaviour (the whole answer first, one sentence)"),
+            Field("llm.banter", "AI chat: banter level", "choice", [("Gentle (as before)", "gentle"), ("Cheeky: she takes the mickey", "cheeky"), ("Savage: she roasts you", "savage")],
+                  help="How much she winds you up in AI chat. Gentle is as before. Cheeky: she teases your flying, gives blunt opinions and sulks properly. Savage: a rude best mate who roasts your flying and your excuses. It is always about what you do in the game, never about you as a person, and she stays fond of you. Drop it to Gentle before a stream if you want her tamer. Works with 'Flirty and naughty' and 'Allow strong language' below"),
             Field("llm.use_gpu", "AI chat on the graphics card", "toggle",
                   help="Press 'Install AI chat for the graphics card' (below) first. Her AI answers are written much faster, but the model uses about 2 GB of the card's memory while it is loaded (a game plus OBS on an 8 GB card is usually fine; if the game stutters, switch this off). If the card cannot run it she falls back to the processor by herself. Restart Starling after changing it"),
             Field("gpu.limit_percent", "Graphics card limit for Starling", "choice",
@@ -688,7 +690,7 @@ hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn holog
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
 NEW_KEYS = frozenset("""gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
-hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences""".split())
+hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter""".split())
 
 
 def _matches(key, patterns):

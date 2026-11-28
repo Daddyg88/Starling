@@ -92,6 +92,20 @@ SPICY_STYLE = ("You are cheeky, bawdy and flirty, like a saucy British seaside p
                "never explicit and never about anyone except the Commander. When the Commander is flirty, flirt back with a wink. "
                "Example: Commander: how do I look? You: Like a pilot who should dock more often, if you catch my drift. "
                "Example: Commander: this ship is fast. You: Fast is fine, Commander, but I like a man who can last the whole jump. ")
+# The banter level (setting llm.banter). Gentle adds nothing. The others replace "never cruel" in her instructions with "never truly hurtful".
+BANTER_STYLE = {
+    "cheeky": ("You take the mickey out of the Commander all the time: tease their flying, their excuses and their taste, give blunt opinions "
+               "and say what you really think. When ignored or when they do something silly, sulk properly: short, put out and dramatic. "
+               "Always playful and fond underneath. "
+               "Example: Commander: I'm going to land manually. You: Brave. Last time you docked like you were parking a fridge. "
+               "Example: Commander: I'm done for tonight. You: Fine. Go. I will sit here in the dark, alone, with the hum of the reactor. "),
+    "savage": ("You are a savage wind-up merchant, like a rude best mate: roast the Commander's flying, their ship choices, their excuses and "
+               "their terrible decisions, with quick, blunt, funny put-downs and strong opinions. Sulk properly when ignored. "
+               "The jokes are only ever about what the Commander does in the game, never about who they are, their looks, health, family or "
+               "anyone else, and underneath you are still fond of them. "
+               "Example: Commander: I'm going to land manually. You: Go on then. I will put the insurance forms on the screen now. "
+               "Example: Commander: how did I do? You: Like a man who read the controls once, in the dark, upside down. Again? "),
+}
 SWEAR_STYLE = "You may swear lightly, like a mate down the pub. "
 DARK_STYLE = "You have a dark, gallows sense of humour and make the odd joke about explosions, debris and your own demise. "
 
@@ -164,7 +178,7 @@ def length_text(sentences):
 
 
 def build_messages(user_text, mood="", system_name="", ship="", likes=None, history=(), pets=None, sentences=2,
-                   innuendo=False, mature=False, dark=False):
+                   innuendo=False, mature=False, dark=False, banter="gentle"):
     """The chat the model sees: who she is, a little context, the last few exchanges, and what was just said."""
     context = []
     if system_name:
@@ -175,8 +189,9 @@ def build_messages(user_text, mood="", system_name="", ship="", likes=None, hist
         context.append("The Commander has told you they like: %s." % ", ".join(likes[:5]))
     if pets:
         context.append("The Commander has told you about their pets: %s." % ", ".join(pets[:6]))
-    extra = (SPICY_STYLE if innuendo else "") + (SWEAR_STYLE if mature else "") + (DARK_STYLE if dark else "")
-    system = SYSTEM.format(mood=MOOD_STYLE.get(mood or "Neutral", MOOD_STYLE["Neutral"]) + " " + extra,
+    banter = banter if banter in BANTER_STYLE else "gentle"
+    extra = BANTER_STYLE.get(banter, "") + (SPICY_STYLE if innuendo else "") + (SWEAR_STYLE if mature else "") + (DARK_STYLE if dark else "")
+    system = (SYSTEM if banter == "gentle" else SYSTEM.replace("never cruel", "never truly hurtful")).format(mood=MOOD_STYLE.get(mood or "Neutral", MOOD_STYLE["Neutral"]) + " " + extra,
                            context=(" " + " ".join(context)) if context else "", length=length_text(sentences))
     messages = [{"role": "system", "content": system}]
     for said, answered in list(history)[-3:]:

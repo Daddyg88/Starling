@@ -2472,3 +2472,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * personality/llm.py: `SPICY_STYLE`, `SWEAR_STYLE`, `DARK_STYLE` text; `build_messages(..., innuendo=False, mature=False, dark=False)` appends them to the system prompt after the mood line.
 * personality/brain.py `_ai_reply`: passes `personality.innuendo` (default off), `speech.allow_mature` (default off) and `personality.dark_humour` (default on) to `build_messages`. `clean_reply` and its UNSAFE/LEAKS lists are unchanged.
 * tests/test_llm.py: 1 new test (prompt has the style text only when the switches are on).
+
+## 0.96.164 - Banter level
+
+* core/settings.py: `llm.banter` ("gentle" default | "cheeky" | "savage"); ui/settings_model.py: choice 'AI chat: banter level' (also in NEW_KEYS).
+* personality/llm.py: `BANTER_STYLE` (cheeky, savage: instructions plus example lines); `build_messages(..., banter="gentle")` appends it and, when not gentle, swaps 'never cruel' for 'never truly hurtful' in `SYSTEM`. Unknown values count as gentle. personality/brain.py passes the setting.
+* tests/test_llm.py: 2 new tests.

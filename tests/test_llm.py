@@ -98,6 +98,32 @@ class Working(Base):
         for word in ("bawdy", "swear", "gallows"):
             self.assertIn(word, spicy)
 
+    def test_the_banter_level_changes_her_instructions(self):
+        model = FakeModel()
+        make(self, model)
+        self.settings.set("personality.innuendo", False)
+        self.ask("i spent the whole afternoon repainting the garden fence")
+        gentle = self._system_prompt(model)
+        self.assertIn("never cruel", gentle)
+        self.assertNotIn("take the mickey", gentle)
+        self.assertEqual(self.settings.get("llm.banter"), "gentle")
+        self.settings.set("llm.banter", "cheeky")
+        self.ask("i spent the whole afternoon repainting the garden shed")
+        cheeky = self._system_prompt(model)
+        self.assertIn("take the mickey", cheeky)
+        self.assertIn("never truly hurtful", cheeky)
+        self.assertNotIn("never cruel", cheeky.split("Examples of how you talk")[0])
+        self.settings.set("llm.banter", "savage")
+        self.ask("i spent the whole afternoon repainting the garden gate")
+        savage = self._system_prompt(model)
+        self.assertIn("savage wind-up", savage)
+        self.assertIn("never about who they are", savage)
+
+    def test_an_unknown_banter_level_is_gentle(self):
+        system = build_messages("hello there friend", banter="nonsense")[0]["content"]
+        self.assertIn("never cruel", system)
+        self.assertNotIn("mickey", system)
+
     def test_switched_off_uses_normal_lines(self):
         model = FakeModel()
         make(self, model, enabled=False)
