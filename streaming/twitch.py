@@ -14,7 +14,7 @@ import time
 
 from core.logger import get_logger
 from streaming.chat import ChatMessage
-from streaming.events import from_twitch
+from streaming.events import StreamEvent, clean, from_twitch, whole
 
 log = get_logger("twitch")
 
@@ -158,6 +158,10 @@ class TwitchChat:
         elif command == "NOTICE" and "authentication failed" in parsed["text"].lower():
             self.on_status("Twitch refused the connection: %s" % parsed["text"])
         elif command == "PRIVMSG":
+            bits = whole((parsed.get("tags") or {}).get("bits"))         # a cheer is a normal message with a hidden 'bits' tag
+            if bits:
+                name = clean((parsed["tags"].get("display-name")) or parsed["user"])
+                self.on_message(StreamEvent("cheer", name, bits, "twitch"))      # its own line in the chat window, before the message
             self.on_message(message_from(parsed, self.channel))
         elif command == "USERNOTICE":
             event = from_twitch(parsed)               # a sub, resub, gift, raid or watch streak: the bridge gives it to the director

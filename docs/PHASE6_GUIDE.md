@@ -2478,3 +2478,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * core/settings.py: `llm.banter` ("gentle" default | "cheeky" | "savage"); ui/settings_model.py: choice 'AI chat: banter level' (also in NEW_KEYS).
 * personality/llm.py: `BANTER_STYLE` (cheeky, savage: instructions plus example lines); `build_messages(..., banter="gentle")` appends it and, when not gentle, swaps 'never cruel' for 'never truly hurtful' in `SYSTEM`. Unknown values count as gentle. personality/brain.py passes the setting.
 * tests/test_llm.py: 2 new tests.
+
+## 0.96.165 - Cheers in the chat window
+
+* streaming/twitch.py `_handle`: a PRIVMSG with a `bits` tag first hands on a `StreamEvent("cheer", name, bits, "twitch")`, then the normal message.
+* streaming/feed.py `describe_event`: 'Ann cheered 100 bits' (shown in the chat window). 'cheer' is deliberately NOT in `streaming/events.py` KINDS, so `ChatDirector.react` ignores it and she says nothing.
+* tests/test_stream_cheers.py: 5 new tests.

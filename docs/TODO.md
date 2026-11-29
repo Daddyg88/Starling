@@ -256,6 +256,7 @@ Measured = a real size (metres per map unit) from tester marks. Provisional = on
 - [ ] 0.96.148: open any long settings page and check every grey explanation wraps (resize the window too). A tester confirmed AI chat on the graphics card works (7B answered in 0.2 s).
 - [ ] 0.96.149: land at Lorenz Leisure Site, Bray Leisure Complex, Kwon's Reception, Anyadike Fortress, Worster's Command, Kabbah Barracks or Ganguly Forge and check the map is already lined up; if wrong, say 'reset settlement map' and tell me.
 
+- Twitch cheers in the chat window (0.96.165): NOT TESTED in the real game. Connect Twitch chat, have someone cheer a few bits: a line 'Name cheered N bits' should appear before their message in the Starling chat window.
 - Banter level (0.96.164): NOT TESTED in the real game. Personality page, 'AI chat: banter level' Cheeky then Savage: does she tease, sulk and roast your flying, only about the game, still fond? Is the 3B model too soft or too much? Check Gentle is unchanged.
 - Spicy AI chat (0.96.163): NOT TESTED in the real game. Switch on 'Flirty and naughty' and 'Allow strong language', AI chat on, chat for a while: is she bawdy (never explicit), does she go too far or not far enough? Dark humour is on by default, so the default chat also gets a little gallows humour now.
 - Longer likes (0.96.162): NOT TESTED in the real game. Say 'Starling, I love flying a small ship through a quiet system': she should say she learned it. 'I like pizza but I hate mushrooms' must NOT be kept.

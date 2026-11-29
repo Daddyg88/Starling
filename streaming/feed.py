@@ -45,6 +45,8 @@ def describe_event(event):
         return "%s is on a %d stream watch streak" % (who, amount) if amount else ""
     if kind == "tip":
         return "%s sent a Super Chat" % who
+    if kind == "cheer":
+        return "%s cheered %d bit%s" % (who, amount, "" if amount == 1 else "s") if amount else "%s cheered" % who
     return ""                 # chat milestones are counted by the director, not shown here
 
 

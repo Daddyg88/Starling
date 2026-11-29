@@ -20,6 +20,7 @@ KINDS = {
     "raid": "StreamEvent_Raid",                # a raid; amount = viewers
     "streak": "StreamEvent_Streak",            # a viewer's watch streak milestone; amount = streams in a row
     "tip": "StreamEvent_Tip",                  # a YouTube Super Chat / Super Sticker (the amount of money is never read out)
+    # (a Twitch "cheer" is also a StreamEvent, but only for the chat window's feed: it is not in KINDS, so she does not speak about it)
     "chat_messages": "StreamEvent_ChatMessages",     # chat passed a round number of messages this stream; amount = messages
     "chat_people": "StreamEvent_ChatPeople",         # a round number of different people have chatted this stream; amount = people
 }
