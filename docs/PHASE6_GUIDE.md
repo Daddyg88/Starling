@@ -2484,3 +2484,7 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * streaming/twitch.py `_handle`: a PRIVMSG with a `bits` tag first hands on a `StreamEvent("cheer", name, bits, "twitch")`, then the normal message.
 * streaming/feed.py `describe_event`: 'Ann cheered 100 bits' (shown in the chat window). 'cheer' is deliberately NOT in `streaming/events.py` KINDS, so `ChatDirector.react` ignores it and she says nothing.
 * tests/test_stream_cheers.py: 5 new tests.
+
+## 0.96.166 - No more 'if I had a face'
+
+* voicepacks/default/callouts.json and personality.json: the two lines that said she has no face are rewritten (she has one on the hologram now). Eyes, hands and legs jokes are unchanged until it is decided what the hologram has.
