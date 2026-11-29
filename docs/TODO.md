@@ -256,6 +256,7 @@ Measured = a real size (metres per map unit) from tester marks. Provisional = on
 - [ ] 0.96.148: open any long settings page and check every grey explanation wraps (resize the window too). A tester confirmed AI chat on the graphics card works (7B answered in 0.2 s).
 - [ ] 0.96.149: land at Lorenz Leisure Site, Bray Leisure Complex, Kwon's Reception, Anyadike Fortress, Worster's Command, Kabbah Barracks or Ganguly Forge and check the map is already lined up; if wrong, say 'reset settlement map' and tell me.
 
+- Eyes/hands lines (0.96.167): NOT TESTED in the real game (rare lines). Still open: ears ('I'm all ears... I don't have any'), legs, smile/cry lines, once we know what the hologram has.
 - Face lines (0.96.166): NOT TESTED in the real game (rare lines). Decide what to do with the eyes / hands / legs 'I don't have any' jokes now that she has a hologram.
 - Twitch cheers in the chat window (0.96.165): NOT TESTED in the real game. Connect Twitch chat, have someone cheer a few bits: a line 'Name cheered N bits' should appear before their message in the Starling chat window.
 - Banter level (0.96.164): NOT TESTED in the real game. Personality page, 'AI chat: banter level' Cheeky then Savage: does she tease, sulk and roast your flying, only about the game, still fond? Is the 3B model too soft or too much? Check Gentle is unchanged.

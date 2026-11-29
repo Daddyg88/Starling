@@ -2488,3 +2488,7 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 ## 0.96.166 - No more 'if I had a face'
 
 * voicepacks/default/callouts.json and personality.json: the two lines that said she has no face are rewritten (she has one on the hologram now). Eyes, hands and legs jokes are unchanged until it is decided what the hologram has.
+
+## 0.96.167 - Eyes, arms and hands
+
+* voicepacks/default freechat, mining, tone (2), personality (2) and streaming: seven lines that said she has no hands or eyes are rewritten. Kept: 'Look, no hands' (showoff.json), 'all ears' (smalltalk.json), 'no legs' (freechat.json), 'if I could smile/cry/eat'.
