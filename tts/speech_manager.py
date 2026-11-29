@@ -216,7 +216,7 @@ class SpeechManager:
                 age = self.clock() - item.created
                 if item.priority != "critical" and age > (item.max_age if item.max_age is not None else self.max_age.get(item.priority, 8.0)):
                     self.dropped += 1
-                    log.debug("Dropped a stale line for %s (%.1fs old)", item.event_name, age)
+                    log.info("Dropped a stale line for %s (%.1fs old): %s", item.event_name, age, (item.text or "")[:60])
                 else:
                     self._speak(item)
             except Exception:

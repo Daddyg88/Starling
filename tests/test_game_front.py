@@ -78,5 +78,48 @@ class Overlays(unittest.TestCase):
         self.assertTrue(hack._wanted())
 
 
+
+class ScreensOpen(unittest.TestCase):
+    """Like the hologram, the overlays go away while a game screen is open (GuiFocus is not 0)."""
+    def setUp(self):
+        game_front.reset()
+        game_front.title_provider = lambda: "Elite - Dangerous (CLIENT)"
+        self.state = type("State", (), {"gui_focus": 0})()
+        game_front.state_getter = lambda: self.state
+
+    def tearDown(self):
+        game_front.title_provider = None
+        game_front.state_getter = None
+        game_front.reset()
+
+    def test_hidden_over_the_panels_and_the_galaxy_map(self):
+        s = Settings()
+        self.assertFalse(game_front.away(s, now=1.0))
+        for focus in (1, 2, 3, 4, 5, 6, 7, 9, 11):
+            self.state.gui_focus = focus
+            self.assertTrue(game_front.away(s, now=1.0), focus)
+        self.state.gui_focus = 0
+        self.assertFalse(game_front.away(s, now=1.0))
+
+    def test_the_switch_turns_it_off(self):
+        self.state.gui_focus = 6
+        self.assertFalse(game_front.away(Settings({"overlay.hide_on_screens": False}), now=1.0))
+
+    def test_the_route_map_and_hack_panel_can_ask_without_it(self):
+        self.state.gui_focus = 6
+        self.assertFalse(game_front.away(Settings(), now=1.0, screens=False))
+        self.assertTrue(game_front.away(Settings(), now=1.0))
+
+    def test_without_a_state_nothing_is_hidden(self):
+        game_front.state_getter = None
+        self.assertFalse(game_front.away(Settings(), now=1.0))
+
+    def test_the_other_window_rule_still_works_with_it_on(self):
+        game_front.title_provider = lambda: "Starling"
+        game_front.reset()
+        self.assertTrue(game_front.away(Settings(), now=1.0))
+        self.assertTrue(game_front.away(Settings({"overlay.hide_on_screens": False}), now=2.0))
+
+
 if __name__ == "__main__":
     unittest.main()

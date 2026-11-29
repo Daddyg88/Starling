@@ -63,8 +63,8 @@ class HackOverlay(RedAlertOverlay):
             return None
 
     def _wanted(self):
-        if game_watch.game_closed() or game_front.away(self.settings):
-            return False                  # you left the game, or Elite is not the window in front
+        if game_watch.game_closed() or game_front.away(self.settings, screens=False):
+            return False                  # you left the game, or Elite is not the window in front (it stays up over game screens: not tested in the real game)
         return self._snap() is not None
 
     def _tick(self):

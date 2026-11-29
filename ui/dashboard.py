@@ -93,6 +93,8 @@ class Dashboard:
 
         self._build_layout()
         try:
+            from ui import game_front
+            game_front.state_getter = lambda: app.state               # so every overlay can tell when a game screen is open
             from ui.bio_overlay import BioOverlay
             self.bio_overlay = BioOverlay(self.root, app.settings, lambda: app.state)
         except Exception:

@@ -2492,3 +2492,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 ## 0.96.167 - Eyes, arms and hands
 
 * voicepacks/default freechat, mining, tone (2), personality (2) and streaming: seven lines that said she has no hands or eyes are rewritten. Kept: 'Look, no hands' (showoff.json), 'all ears' (smalltalk.json), 'no legs' (freechat.json), 'if I could smile/cry/eat'.
+
+## 0.96.168 - Credits line kept, overlays follow game screens
+
+* personality/speaker.py: `COMPLETION_MAX_AGE` (45 s). A ScanOrganic event with `Complete` set (normal priority) is queued with `max_age`, so tts/speech_manager.py does not drop it as stale (normal lines go stale after 8 s) while the long third-sample line is still being made. tts/speech_manager.py: the stale drop is now an INFO log line with the first words of the line.
+* ui/game_front.py: `state_getter` (set in ui/dashboard.py), `screen_open(settings)`, `away(settings, now=None, screens=True)`. `overlay.hide_on_screens` (default True) hides the overlays while `state.gui_focus` is not 0. ui/route_overlay.py and ui/hack_overlay.py call `away(..., screens=False)`: the route map has its own `route_cockpit_only` rule (with the freshly-plotted exemption) and the hack panel is unchanged until the GuiFocus value while hacking is known.
+* tests/test_completion_wait.py (3), tests/test_game_front.py (5 new).

@@ -29,6 +29,7 @@ REACTION_CHANCE = 0.12             # how often a small 'Hm.' / 'Oh.' comes befor
 REPEAT_CHANCE = 0.30               # ... and how often 'Again.' comes before a line about something that keeps happening
 REPEAT_AFTER = 4                   # this many of the same event within REPEAT_WINDOW seconds counts as 'keeps happening'
 REPEAT_WINDOW = 600.0
+COMPLETION_MAX_AGE = 45.0          # "that's all three: you carry X credits" is worth waiting for behind the long third-sample line (normal lines go stale after 8 s)
 REACTION_REST = 90.0               # at least this long between two reactions
 
 _SKIP_PREFIXES = ("app.", "journal.", "speech.", "voice.", "personality.", "ask.")
@@ -132,6 +133,7 @@ class EventSpeaker:
             self.speech.say(text=summary, priority="critical", event_name=event.name)
             return
 
+        max_age = COMPLETION_MAX_AGE if (event.name == "ScanOrganic" and event.data.get("Complete") and event.priority == "normal") else None
         priority = event.priority
         if event.name == "Scan" and priority == "low":
             priority = "normal"     # only interesting bodies get this far, so let them be heard
@@ -148,6 +150,7 @@ class EventSpeaker:
             after_text=after or None,
             priority=priority,
             event_name=event.name,
+            max_age=max_age,
         )
 
     def _with_reaction(self, text, event, line, priority, mood, allow_mature, now):

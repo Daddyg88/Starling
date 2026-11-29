@@ -189,7 +189,7 @@ class RouteOverlay:
     def _update(self):
         state = self.state_provider()
         follower = self.follower_provider()
-        if game_front.away(self.settings) and time.monotonic() >= self.test_until:
+        if game_front.away(self.settings, screens=False) and time.monotonic() >= self.test_until:
             if self._signature is not None:                # Elite is not in front: go away like the hologram
                 self._signature = None
                 self._hide()

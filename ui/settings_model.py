@@ -417,6 +417,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="A small see-through box with an orange border: every planet in the system with life, how many signals, the estimated value (~ is a guess) and a flag for each signal that could be new to your codex: yellow = never found anywhere, blue = found in another galaxy region but not this one. Text is yellow, blue or orange (already found in this region) to match. It goes away when you leave the system, or say 'hide the bio overlay'. Elite must be in Borderless or Windowed mode"),
             Field("overlay.follow_game", "Hide the overlays when Elite is not in front", "toggle",
                   help="On = the biology list, route map, red alert banner, settlement map and hack panel go away when you switch to another window (the browser, OBS, Starling) and come back when Elite is in front again, the same as the hologram. The test buttons still show them. Off = they stay on screen whatever window you are in"),
+            Field("overlay.hide_on_screens", "Hide the overlays while a game screen is open", "toggle",
+                  help="On = the biology list, red alert banner, settlement map and hack panel go away while you have the left or right panel, comms, the galaxy map, system map or a station menu open, and come back when you are back in the cockpit or on foot, the same as the hologram. The route map has its own switch above. The test buttons still show them. Off = they stay up over those screens"),
             Field("overlay.screen", "Which screen the overlays go on", "choice", OVERLAY_SCREENS,
                   help="Automatic puts it on the screen Elite is running on. If it lands on the wrong one, pick a screen here (numbered left to right) and press the test button. Elite must be in Borderless or Windowed mode"),
             Field("overlay.bio_size", "Biology list: size", "choice", OVERLAY_SIZES),
@@ -690,7 +692,7 @@ hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn holog
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
 NEW_KEYS = frozenset("""gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
-hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter""".split())
+hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 
 def _matches(key, patterns):
