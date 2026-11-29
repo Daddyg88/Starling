@@ -2498,3 +2498,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * personality/speaker.py: `COMPLETION_MAX_AGE` (45 s). A ScanOrganic event with `Complete` set (normal priority) is queued with `max_age`, so tts/speech_manager.py does not drop it as stale (normal lines go stale after 8 s) while the long third-sample line is still being made. tts/speech_manager.py: the stale drop is now an INFO log line with the first words of the line.
 * ui/game_front.py: `state_getter` (set in ui/dashboard.py), `screen_open(settings)`, `away(settings, now=None, screens=True)`. `overlay.hide_on_screens` (default True) hides the overlays while `state.gui_focus` is not 0. ui/route_overlay.py and ui/hack_overlay.py call `away(..., screens=False)`: the route map has its own `route_cockpit_only` rule (with the freshly-plotted exemption) and the hack panel is unchanged until the GuiFocus value while hacking is known.
 * tests/test_completion_wait.py (3), tests/test_game_front.py (5 new).
+
+## 0.96.169 - Openers stay separate in the voice cache
+
+* tts/kokoro_tts.py: `known_openers()` (all pools of voicepacks/default/openers.json) and `sentences_of` no longer joins a known opener to the sentence after it. Before, 'Well.' + 'Can't jump, mass locked.' was one unit that was never prepared. `collect_texts` yields 2 fewer texts and 0 new ones (the merged opener combinations that were never used anyway).
+* tests/test_voice_openers.py: 3 new tests (opener split, other short sentences still joined, every opener plus a prepared line is fully prepared).
+* Not done (needs a decision): preparing species names in the ScanOrganic sentences (93 sentences x 117 species = 10,881 sentences, about a gigabyte).
+* Journal check, 29 Nov: every real genus on all 10 bodies was in her candidate list (zero misses, Fonticulua on the two icy argon moons included). She speaks only her top three guesses, so Fonticulua was cut from what she said, not from what she knew.

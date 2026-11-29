@@ -98,14 +98,36 @@ def split_sentences(part):
     return merged or [part]
 
 
+_openers_seen = None
+
+
+def known_openers():
+    """The little first words she sometimes puts in front of a line ('Well.', 'Again.', 'Another one.'): voicepacks/default/openers.json.
+    They are cached on their own and never joined to the line after them, so 'Well.' + a prepared line is two cache hits, not a new sentence."""
+    global _openers_seen
+    if _openers_seen is None:
+        found = set()
+        try:
+            import json
+            from core import paths
+            with open(paths.VOICEPACKS_DIR / "default" / "openers.json", encoding="utf-8") as handle:
+                for pool in json.load(handle).values():
+                    if isinstance(pool, list):
+                        found.update(str(item).strip() for item in pool)
+        except Exception:
+            pass
+        _openers_seen = frozenset(item for item in found if item)
+    return _openers_seen
+
+
 def sentences_of(part, shortest=14):
     """'Neutron star reached. Supercharge, then head for Foo, 4 jumps.' -> ['Neutron star reached.', 'Supercharge, then head for Foo, 4 jumps.']
     Each sentence is cached on its own, so the fixed sentence of a line with a changing name or number plays at once.
-    A very short sentence is joined to the next one so the voice does not sound chopped up."""
+    A very short sentence is joined to the next one so the voice does not sound chopped up, except a known opener ('Well.', 'Again.')."""
     pieces = [p.strip() for p in re.split(r"(?<=[.!?])\s+", part) if p.strip()]
     merged = []
     for piece in pieces:
-        if merged and len(merged[-1]) < shortest:
+        if merged and len(merged[-1]) < shortest and merged[-1] not in known_openers():
             merged[-1] += " " + piece
         else:
             merged.append(piece)

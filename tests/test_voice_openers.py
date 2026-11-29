@@ -92,3 +92,24 @@ class Openers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpenerSplitTests(unittest.TestCase):
+    """A random opener ('Well.', 'Again.') in front of a prepared line must be two cache hits, not a new sentence made on the spot."""
+
+    def test_an_opener_is_not_joined_to_the_line_after_it(self):
+        self.assertEqual(kokoro_tts.sentences_of("Well. Can't jump, mass locked."), ["Well.", "Can't jump, mass locked."])
+        self.assertEqual(kokoro_tts.sentences_of("Another one. On foot."), ["Another one.", "On foot."])
+
+    def test_other_very_short_sentences_are_still_joined(self):
+        self.assertEqual(kokoro_tts.sentences_of("Yes. Fuel is low."), ["Yes. Fuel is low."])
+
+    def test_every_opener_plus_a_prepared_line_is_fully_prepared(self):
+        from tests.test_dialogue import real_dialogue
+        settings = Settings(Path(tempfile.gettempdir()) / "nope.json").load()
+        prepared = set(collect_texts(real_dialogue(), True, settings))
+        self.assertGreaterEqual(len(kokoro_tts.known_openers()), 10)
+        for opener in kokoro_tts.known_openers():
+            for line in ("Can't jump, mass locked.", "Off the deck.", "On foot."):
+                for unit in kokoro_tts.sentences_of("%s %s" % (opener, line)):
+                    self.assertIn(unit, prepared, "%s + %s" % (opener, line))

@@ -112,7 +112,7 @@ class SnappyVoiceTests(unittest.TestCase):
         from tts.kokoro_tts import sentences_of
         self.assertEqual(sentences_of("Neutron star reached. Supercharge, then head for Foo, 4 jumps."),
                          ["Neutron star reached.", "Supercharge, then head for Foo, 4 jumps."])
-        self.assertEqual(sentences_of("Oh. That was close, Commander."), ["Oh. That was close, Commander."])   # too short to stand alone
+        self.assertEqual(sentences_of("Yes. That was close, Commander."), ["Yes. That was close, Commander."])   # too short to stand alone
         self.assertEqual(sentences_of("One line only"), ["One line only"])
 
     def test_mining_lines_are_prepared_for_favourites(self):
