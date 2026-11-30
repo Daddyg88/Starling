@@ -2505,3 +2505,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_voice_openers.py: 3 new tests (opener split, other short sentences still joined, every opener plus a prepared line is fully prepared).
 * Not done (needs a decision): preparing species names in the ScanOrganic sentences (93 sentences x 117 species = 10,881 sentences, about a gigabyte).
 * Journal check, 29 Nov: every real genus on all 10 bodies was in her candidate list (zero misses, Fonticulua on the two icy argon moons included). She speaks only her top three guesses, so Fonticulua was cut from what she said, not from what she knew.
+
+## 0.96.171 - Route map frame and text
+
+* ui/route_overlay.py: the orange frame is drawn after the map picture (the picture was exactly as wide as the window and covered the frame's right side); new `fit_pixels(text, max_px, measure)` cuts the text lines by real pixel width, `RouteOverlay._measurer` gives the measure from tkinter's font (falls back to 7.4 px per letter).
+* tests/test_route_map.py: class FrameAndText (text cut by pixels; frame is the last thing drawn and drawn once).
+* 30 Nov log: no errors; no slow starts; 62 plots, 61 done, 1 failed (21:40:36, the galaxy map was already opening when the macro pressed the map key; see TODO).

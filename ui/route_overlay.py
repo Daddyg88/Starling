@@ -51,6 +51,16 @@ def fit_text(text, limit):
     return text if len(text) <= limit else text[:max(1, limit - 1)].rstrip() + "…"
 
 
+def fit_pixels(text, max_px, measure):
+    """Like fit_text but by real width: measure(text) gives the pixels a text needs. Cuts with '…' so it never runs past the frame."""
+    text = str(text or "")
+    if measure(text) <= max_px:
+        return text
+    while len(text) > 1 and measure(text.rstrip() + "…") > max_px:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
 FRESH_SECONDS = 25           # a new route is shown for this long even when a game screen (the galaxy map) is open
 
 
@@ -264,7 +274,6 @@ class RouteOverlay:
         height = size + 8 + line_h * len(lines) + 6
         width = size
         canvas.configure(width=width, height=height)
-        canvas.create_rectangle(1, 1, width - 2, height - 2, fill=KEY, outline=BORDER, width=2)       # see-through, orange frame
         self.photo = self._picture(tk, scene["background"])
         canvas.create_image(1, 1, image=self.photo, anchor="nw")
         for x1, y1, x2, y2, colour, w, dash in scene["lines"]:
@@ -273,11 +282,12 @@ class RouteOverlay:
             canvas.create_oval(x - r, y - r, x + r, y + r, fill=fill or "", outline=outline or fill, width=2 if outline else 1)
         for x, y, text, colour, anchor in scene["labels"]:
             canvas.create_text(x, y, text=text, fill=colour, anchor=anchor, font=("Segoe UI", 8, "bold"))
-        limit = max(24, int(size / 6.3))
         y = size + 10
+        measure = self._measurer(tk)
         for text, colour in lines:
-            canvas.create_text(8, y + line_h // 2, text=fit_text(text, limit), anchor="w", fill=colour, font=("Segoe UI", 9, "bold"))
+            canvas.create_text(8, y + line_h // 2, text=fit_pixels(text, width - 18, measure), anchor="w", fill=colour, font=("Segoe UI", 9, "bold"))
             y += line_h
+        canvas.create_rectangle(1, 1, width - 2, height - 2, outline=BORDER, width=2)       # the orange frame goes on LAST so the map picture cannot cover its right side
         origin_x, origin_y, screen_w, screen_h = self._rect or self._screen_rect()
         x, top = placement(screen_w, screen_h, width, height, self.settings.get("overlay.route_right", 2),
                            self.settings.get("overlay.route_top", 10))
@@ -285,6 +295,15 @@ class RouteOverlay:
         self.window.deiconify()
         self.window.attributes("-topmost", True)
         self.window.lift()
+
+    def _measurer(self, tk):
+        """A function giving how many pixels a text needs in the overlay's font (a rough guess if tkinter cannot say)."""
+        try:
+            from tkinter import font as tkfont
+            face = tkfont.Font(root=self.root, family="Segoe UI", size=9, weight="bold")
+            return face.measure
+        except Exception:
+            return lambda text: int(len(text) * 7.4)
 
     @staticmethod
     def _picture(tk, rows):

@@ -201,3 +201,47 @@ class RouteZoom(unittest.TestCase):
         self.assertGreaterEqual(gm.route_view(pts, 4).span, gm.MIN_SPAN_LY)
         far = [dict(p, x=p["x"] * 20) for p in pts]
         self.assertLessEqual(gm.route_view(far, 0).span, gm.GALAXY_SPAN)
+
+
+class FrameAndText(unittest.TestCase):
+    """The orange frame must be drawn after the map picture (it covered the frame's right side), and text must fit the frame."""
+
+    def test_text_is_cut_by_pixels_not_letters(self):
+        measure = lambda text: len(text) * 7
+        self.assertEqual(ro.fit_pixels("short", 100, measure), "short")
+        cut = ro.fit_pixels("Via Temple > Inner Scutum Centaurus Arm > Norma Arm", 282, measure)
+        self.assertLessEqual(measure(cut), 282)
+        self.assertTrue(cut.endswith("…"))
+        self.assertEqual(ro.fit_pixels("", 10, measure), "")
+
+    def test_the_frame_is_drawn_last(self):
+        calls = []
+
+        class Canvas:
+            def delete(self, *a): pass
+            def configure(self, **k): pass
+            def create_rectangle(self, *a, **k): calls.append("frame")
+            def create_image(self, *a, **k): calls.append("picture")
+            def create_line(self, *a, **k): calls.append("line")
+            def create_oval(self, *a, **k): calls.append("dot")
+            def create_text(self, *a, **k): calls.append("text")
+
+        class Window:
+            def geometry(self, *a): pass
+            def deiconify(self): pass
+            def attributes(self, *a): pass
+            def lift(self): pass
+
+        overlay = ro.RouteOverlay.__new__(ro.RouteOverlay)
+        overlay.window, overlay.canvas, overlay.settings = Window(), Canvas(), Settings()
+        overlay._rect = (0, 0, 1920, 1080)
+        overlay._picture = lambda tk, rows: object()
+        overlay._measurer = lambda tk: (lambda text: len(text) * 7)
+        scene = gm.build_scene(gm.test_route(), 1, (0, 0, 0), "Colonia", 3, 5, 300)
+        import sys, types
+        from unittest import mock
+        with mock.patch.dict(sys.modules, {"tkinter": types.ModuleType("tkinter")}):       # no real window is needed for the drawing order
+            overlay._draw(scene)
+        self.assertEqual(calls[-1], "frame")
+        self.assertEqual(calls.count("frame"), 1)
+        self.assertLess(calls.index("picture"), calls.index("frame"))
