@@ -2511,3 +2511,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * ui/route_overlay.py: the orange frame is drawn after the map picture (the picture was exactly as wide as the window and covered the frame's right side); new `fit_pixels(text, max_px, measure)` cuts the text lines by real pixel width, `RouteOverlay._measurer` gives the measure from tkinter's font (falls back to 7.4 px per letter).
 * tests/test_route_map.py: class FrameAndText (text cut by pixels; frame is the last thing drawn and drawn once).
 * 30 Nov log: no errors; no slow starts; 62 plots, 61 done, 1 failed (21:40:36, the galaxy map was already opening when the macro pressed the map key; see TODO).
+
+## 0.96.172 - Answers to chat questions wait their turn
+
+* personality/brain.py: `ANSWER_MAX_AGE = 45.0`; `_say` passes `max_age=ANSWER_MAX_AGE` so a brain line (an answer to a person, or her 'one moment, checking') is not dropped as stale after 8 s. Cause: `chat_pin` reads the question out first (about 10 s), so the answer was already older than 8 s when its turn came.
+* tests/test_answer_wait.py: 2 tests.
+* 1 Dec log: 13 stale drops, 4 of them brain answers; the others were BioTopHint (3, 15 s limit) and FSSAllBodiesFound (4), which are fine to drop. 0 slow starts, 0 warnings.

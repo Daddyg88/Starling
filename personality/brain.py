@@ -71,6 +71,8 @@ def strip_address(tidy):
     return re.sub(r"^(?:hey |hi |ok |okay |oi )?(?:starling )", "", tidy) or tidy
 
 
+ANSWER_MAX_AGE = 45.0     # an answer to a person must not go stale behind her reading their question aloud (normal lines are dropped after 8 s)
+
 class Brain:
     def __init__(self, speech, dialogue, settings, state_provider=None, chitchat=None, facts=None, intents=None,
                  clock=time.monotonic, rng=None, now=datetime.now, mining=None, prices=None, ask=None, merit=None, services=None, stats=None, meaning=None, profile=None, llm=None, knowledge=None, lookup=None, unanswered=None, people=None, ships=None):
@@ -774,7 +776,7 @@ class Brain:
     def _say(self, text):
         text = personalise(text.replace("{name}", "Starling"), self.settings)
         if self.speech is not None and self.settings.get("speech.enabled", True):
-            self.speech.say(text=text, priority="normal", event_name="brain")
+            self.speech.say(text=text, priority="normal", event_name="brain", max_age=ANSWER_MAX_AGE)
         return text.replace("||", " ")
 
     def _say_pool(self, key, values, remember=False):
