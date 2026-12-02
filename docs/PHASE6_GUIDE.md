@@ -2530,3 +2530,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * config/pronunciations.json: favourite/Favourite/favourites/Favourites -> favorite/Favorite/favorites/Favorites; the old 'fay-vuh-rit' entries for the American spelling are gone (the voice says 'favorite' natively). The hyphens made it choppy, same as 'scoopable' in 0.96.173.
 * tests/test_live_word.py test_favourite updated.
 * About 130 dialogue lines contain it, so they are new sentences for the voice cache.
+
+## 0.96.175 - Exobiology names in one word
+
+* config/pronunciations.json: the 90 respellings of exobiology words (genus and species words) had their spaces removed ('fon tick you lah' -> 'fontickyoulah'); Acies is 'ayseez'. Spaces and hyphens make the voice say separate little words.
+* tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
+* Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).

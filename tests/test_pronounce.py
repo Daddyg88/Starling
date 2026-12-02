@@ -32,7 +32,7 @@ class UnitTests(unittest.TestCase):
 
 class WordTests(unittest.TestCase):
     def test_latin_respelt_for_every_voice(self):
-        self.assertEqual(prepare("Stratum Tectonicas"), "Stratum tec tonic ahs")
+        self.assertEqual(prepare("Stratum Tectonicas"), "Stratum tectonicahs")
         self.assertIn("terra formable", prepare("a terraformable world"))
 
     def test_metres_only_for_the_australian_voice(self):
@@ -109,3 +109,20 @@ class DeniedWord(unittest.TestCase):
         pronounce.reload()
         self.assertEqual(pronounce.prepare("Docking denied.", "kokoro"), "Docking dih nide.")
         self.assertIn("dih nide", pronounce.prepare("Denied", "kokoro"))
+
+
+class ExobiologyNamesAreOneWord(unittest.TestCase):
+    """Respellings with spaces or hyphens were said as separate chopped words ('all 89 sound choppy', 2 Dec): each name is now one word."""
+
+    def test_no_exobiology_respelling_has_a_space_or_hyphen(self):
+        import json
+        from core import paths
+        words = json.loads((paths.CONFIG_DIR / "pronunciations.json").read_text(encoding="utf-8"))["words"]
+        names = {w for n in json.loads((paths.CONFIG_DIR / "exobiology_values.json").read_text(encoding="utf-8"))["values"] for w in n.split()}
+        found = [k for k, v in words.items() if k in names and (" " in v or "-" in v)]
+        self.assertEqual(found, [])
+        self.assertGreaterEqual(len([k for k in words if k in names]), 85)
+
+
+if __name__ == "__main__":
+    unittest.main()
