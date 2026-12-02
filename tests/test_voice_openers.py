@@ -113,3 +113,14 @@ class OpenerSplitTests(unittest.TestCase):
             for line in ("Can't jump, mass locked.", "Off the deck.", "On foot."):
                 for unit in kokoro_tts.sentences_of("%s %s" % (opener, line)):
                     self.assertIn(unit, prepared, "%s + %s" % (opener, line))
+
+
+class ScoopableSaidInOneWord(unittest.TestCase):
+    """'skoo-puh-bul' was said in three chopped bits (30 Nov-2 Dec: 'it sounds choppy'): it is now one word with no hyphens."""
+
+    def test_scoopable_is_respelt_as_one_word(self):
+        from tts import pronounce
+        pronounce.reload()
+        self.assertEqual(pronounce.prepare("The star is scoopable.", "kokoro_af_heart"), "The star is skoopable.")
+        self.assertEqual(pronounce.prepare("Scoopable star waiting for us.", "kokoro_af_heart"), "Skoopable star waiting for us.")
+        self.assertEqual(pronounce.prepare("An unscoopable star.", "kokoro_af_heart"), "An unskoopable star.")

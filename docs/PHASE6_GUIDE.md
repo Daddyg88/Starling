@@ -2517,3 +2517,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * personality/brain.py: `ANSWER_MAX_AGE = 45.0`; `_say` passes `max_age=ANSWER_MAX_AGE` so a brain line (an answer to a person, or her 'one moment, checking') is not dropped as stale after 8 s. Cause: `chat_pin` reads the question out first (about 10 s), so the answer was already older than 8 s when its turn came.
 * tests/test_answer_wait.py: 2 tests.
 * 1 Dec log: 13 stale drops, 4 of them brain answers; the others were BioTopHint (3, 15 s limit) and FSSAllBodiesFound (4), which are fine to drop. 0 slow starts, 0 warnings.
+
+## 0.96.173 - 'Scoopable' in one word
+
+* config/pronunciations.json: scoopable/Scoopable/unscoopable/Unscoopable now 'skoopable'/'Skoopable'/'unskoopable'/'Unskoopable' (were hyphenated 'skoo-puh-bul', which the voice said in three chopped bits).
+* tests/test_voice_openers.py: class ScoopableSaidInOneWord.
+* The 27 dialogue lines that contain the word are new sentences for the voice cache (made on first use or by the background warmer).
+* 2 Dec log: 21 jumps to scoopable stars, 16 lines contain the word; 5 say 'fuel star' / 'top up' / 'fuel's available' instead (not changed).
