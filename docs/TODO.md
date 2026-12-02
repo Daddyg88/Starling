@@ -256,6 +256,7 @@ Measured = a real size (metres per map unit) from tester marks. Provisional = on
 - [ ] 0.96.148: open any long settings page and check every grey explanation wraps (resize the window too). A tester confirmed AI chat on the graphics card works (7B answered in 0.2 s).
 - [ ] 0.96.149: land at Lorenz Leisure Site, Bray Leisure Complex, Kwon's Reception, Anyadike Fortress, Worster's Command, Kabbah Barracks or Ganguly Forge and check the map is already lined up; if wrong, say 'reset settlement map' and tell me.
 
+- 'Favourite' (0.96.174): NOT HEARD. Listen for her saying favourite: it should be one smooth word. If not, try 'fayv-rit' in config/pronunciations.json. Also: other hyphenated respellings in that file may sound choppy too (didgeridoo 'dij-uh-ree-doo'); tell me which words sound strange.
 - 'Scoopable' (0.96.173): NOT HEARD. Jump to a scoopable star and listen: it should be one smooth word. If not, try 'skoop-uh-buhl' or 'scoop-a-bul' in config/pronunciations.json.
 - Answers to chat questions (0.96.172): NOT TESTED in the real game. After she reads a viewer's question out, her whole answer should follow (no more missing or half answers). Open question: if her answer is slow to make (AI chat), a long wait before it may feel odd; watch for that.
 - Route map frame and text (0.96.171): NOT TESTED in the real game. All four sides of the orange frame should show and the last text line should end with '...' inside the frame at Small, Medium and Large.

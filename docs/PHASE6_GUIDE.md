@@ -2524,3 +2524,9 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_voice_openers.py: class ScoopableSaidInOneWord.
 * The 27 dialogue lines that contain the word are new sentences for the voice cache (made on first use or by the background warmer).
 * 2 Dec log: 21 jumps to scoopable stars, 16 lines contain the word; 5 say 'fuel star' / 'top up' / 'fuel's available' instead (not changed).
+
+## 0.96.174 - 'Favourite' in one word
+
+* config/pronunciations.json: favourite/Favourite/favourites/Favourites -> favorite/Favorite/favorites/Favorites; the old 'fay-vuh-rit' entries for the American spelling are gone (the voice says 'favorite' natively). The hyphens made it choppy, same as 'scoopable' in 0.96.173.
+* tests/test_live_word.py test_favourite updated.
+* About 130 dialogue lines contain it, so they are new sentences for the voice cache.

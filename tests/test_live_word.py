@@ -36,9 +36,9 @@ class LiveWordTests(unittest.TestCase):
             self.assertIn("lyve", say("Going live.", voice))
 
     def test_favourite(self):
-        self.assertEqual(say("My favourite ship."), "My fay-vuh-rit ship.")
-        self.assertEqual(say("Your favorites."), "Your fay-vuh-rits.")
-        self.assertEqual(say("Favourite colour?"), "Fay-vuh-rit colour?")
+        self.assertEqual(say("My favourite ship."), "My favorite ship.")
+        self.assertEqual(say("Your favorites."), "Your favorites.")
+        self.assertEqual(say("Favourite colour?"), "Favorite colour?")
 
 
 if __name__ == "__main__":
