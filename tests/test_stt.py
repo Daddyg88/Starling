@@ -352,6 +352,31 @@ class WhisperTests(unittest.TestCase):
         self.assertEqual(model.calls[0]["beam_size"], 1)
         self.assertEqual(model.calls[0]["language"], "en")
 
+    def test_graphics_card_failure_falls_back_to_the_processor(self):
+        class Broken:
+            def transcribe(self, audio, **kw):
+                raise RuntimeError("Library cublas64_12.dll is not found")
+        good = self.FakeModel()
+        models = [Broken(), good]
+        stt = FasterWhisperSTT(model_factory=lambda: models.pop(0), use_gpu=True)
+        stt.load()
+        stt.on_gpu = True                       # as if the card had been chosen
+        self.assertEqual(stt.transcribe(np.zeros(RATE, dtype=np.float32)), "Starling, hello")
+        self.assertFalse(stt.on_gpu)
+        self.assertFalse(stt.use_gpu)
+
+    def test_processor_errors_are_not_hidden(self):
+        class Broken:
+            def transcribe(self, audio, **kw):
+                raise RuntimeError("boom")
+        stt = FasterWhisperSTT(model_factory=lambda: Broken())
+        with self.assertRaises(RuntimeError):
+            stt.transcribe(np.zeros(RATE, dtype=np.float32))
+
+    def test_gpu_check_never_raises(self):
+        from stt.faster_whisper_stt import cuda_ready
+        self.assertIn(cuda_ready(), (True, False))
+
     def test_unavailable_without_the_package(self):
         import sys
         if "faster_whisper" in sys.modules:

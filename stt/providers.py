@@ -8,7 +8,7 @@ from stt.windows_stt import WindowsSTT
 def build_stt_providers(settings=None):
     size = settings.get("stt.model", "tiny.en") if settings else "tiny.en"
     providers = {}
-    for provider in (FasterWhisperSTT(size), WhisperSTT(), WindowsSTT()):
+    for provider in (FasterWhisperSTT(size, use_gpu=bool(settings.get("stt.use_gpu", True)) if settings else False), WhisperSTT(), WindowsSTT()):
         providers[provider.name] = provider
     return providers
 

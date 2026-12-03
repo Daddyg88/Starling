@@ -221,6 +221,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Pick the microphone you talk into"),
             Field("stt.model", "Listening quality", "choice", LISTEN_QUALITY, restart=True,
                   help="Bigger understands accents better but uses more memory and CPU (the Best one downloads about 1.5 GB once)"),
+            Field("stt.use_gpu", "Listen on the graphics card (NVIDIA)", "toggle", restart=True,
+                  help="Needs 'Run her voice on the graphics card' done once (Voice page). If the card cannot do it she uses the processor by herself"),
             Field("stt.energy_threshold", "Microphone sensitivity", "choice", SENSITIVITY, restart=True),
             Field("stt.wake_phrase", "Wake word", "text", restart=True,
                   placeholder="Leave empty to use her name",

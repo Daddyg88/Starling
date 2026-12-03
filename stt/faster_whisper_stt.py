@@ -49,14 +49,36 @@ def allowing_download(make):
                 constants.HF_HUB_OFFLINE = saved_flag
 
 
+def cuda_ready():
+    """True when listening can run on an NVIDIA card. The CUDA libraries come with the graphics-card voice (data/torch_gpu, installed
+    by 'Run her voice on the graphics card'), so that folder's DLLs are made visible first. Never raises."""
+    try:
+        import os
+        from tts import gpu_torch
+        base = gpu_torch.folder()
+        lib = os.path.join(str(base), "torch", "lib")
+        if gpu_torch.installed() and os.path.isdir(lib):
+            if hasattr(os, "add_dll_directory"):
+                os.add_dll_directory(lib)
+            os.environ["PATH"] = lib + os.pathsep + os.environ.get("PATH", "")
+        import ctranslate2
+        return ctranslate2.get_cuda_device_count() > 0
+    except Exception as error:
+        log.info("Listening on the graphics card is not available (%s: %s): using the processor.", type(error).__name__, error)
+        return False
+
+
 class FasterWhisperSTT(BaseSTT):
     name = "faster_whisper"
     label = "Faster-Whisper (offline)"
 
-    def __init__(self, model_size="tiny.en", cpu_threads=2, model_factory=None):
+    def __init__(self, model_size="tiny.en", cpu_threads=2, model_factory=None, use_gpu=False, gpu_check=None):
         self.model_size = model_size or "tiny.en"
         self.cpu_threads = cpu_threads        # kept small so the game keeps its speed
         self._model_factory = model_factory   # tests pass a fake here
+        self.use_gpu = bool(use_gpu)          # setting stt.use_gpu: try the NVIDIA card, fall back to the processor by herself
+        self._gpu_check = gpu_check or cuda_ready
+        self.on_gpu = False
         self._model = None
         self._lock = threading.Lock()
         self.hint_words = None                # set by the app: returns (her name, [phrases this player says most])
@@ -80,9 +102,26 @@ class FasterWhisperSTT(BaseSTT):
                 return
             from faster_whisper import WhisperModel
             log.info("Loading the %s listening model (first time downloads it)...", self.model_size)
+            if self.use_gpu and self._gpu_check():
+                try:
+                    self._model = allowing_download(lambda: WhisperModel(self.model_size, device="cuda", compute_type="float16"))
+                    self.on_gpu = True
+                    log.info("Listening model ready (on the graphics card).")
+                    return
+                except Exception as error:
+                    log.warning("Listening could not start on the graphics card (%s: %s): using the processor.", type(error).__name__, error)
             self._model = allowing_download(lambda: WhisperModel(self.model_size, device="cpu", compute_type="int8",
                                                                  cpu_threads=self.cpu_threads))
+            self.on_gpu = False
             log.info("Listening model ready.")
+
+    def _fall_back_to_cpu(self, error):
+        """The card failed while listening (a missing library only shows on the first sentence): switch to the processor for good."""
+        log.warning("Listening on the graphics card failed (%s: %s): switching to the processor.", type(error).__name__, error)
+        self.use_gpu = False
+        self.on_gpu = False
+        self._model = None
+        self.load()
 
     def current_hint(self):
         if self.hint_words is None:
@@ -96,10 +135,18 @@ class FasterWhisperSTT(BaseSTT):
     def transcribe(self, audio):
         if self._model is None:
             self.load()
+        try:
+            return self._run(audio)
+        except Exception as error:
+            if not self.on_gpu:
+                raise
+            self._fall_back_to_cpu(error)
+            return self._run(audio)
+
+    def _run(self, audio):
         segments, _info = self._model.transcribe(
             audio, language="en", beam_size=self.beam_size, vad_filter=False,
             condition_on_previous_text=False, initial_prompt=self.current_hint(),
             temperature=0.0, no_speech_threshold=0.6,
         )
-        text = " ".join(segment.text.strip() for segment in segments).strip()
-        return text
+        return " ".join(segment.text.strip() for segment in segments).strip()

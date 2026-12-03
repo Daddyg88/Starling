@@ -2537,7 +2537,7 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
-## 0.96.182 - Take us home, and a carrier owner's lines
+## 0.96.183 - Listening on the graphics card\n\nstt/faster_whisper_stt.py tries device=cuda (float16) when stt.use_gpu is on and cuda_ready() says an NVIDIA card plus the torch_gpu libraries are there, and falls back to the processor on any load or first-sentence failure. NOT TESTED on a real card.\n\n## 0.96.182 - Take us home, and a carrier owner's lines
 
 'Take us home' plots to the Home bookmark (or your fleet carrier if Home is empty) with the 1500 ly rule (navigation/voice.py go_home). Carrier trips use the rule too. Brain_Carriers_Own lines are used once the journal shows you own a carrier (personality/brain.py _owns_carrier). NOT TESTED in the real game.
 
