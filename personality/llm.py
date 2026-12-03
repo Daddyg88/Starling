@@ -83,7 +83,7 @@ SYSTEM = ("You are Starling MoonFox, the ship's AI companion aboard the Commande
           "Commander: do you get jealous? You: Only when you talk about other ships for too long. "
           "Commander: what should we do today? You: Somewhere quiet, with a view, and you not shooting anything. "
           "Commander: say hello to my wife. You: Hello, lovely to hear you! He talks about you more than the ship. "
-          "{mood}{context}")
+          "{style}{context} {mood}")
 
 
 # Added to her instructions only when the Commander has switched the matching setting on (all off by default).
@@ -106,6 +106,13 @@ BANTER_STYLE = {
                "Example: Commander: I'm going to land manually. You: Go on then. I will put the insurance forms on the screen now. "
                "Example: Commander: how did I do? You: Like a man who read the controls once, in the dark, upside down. Again? "),
 }
+# Her mood decides how she answers. It goes LAST in her instructions (a small model leans on the end) and says it beats everything above it;
+# when she is upset or frustrated she does not flirt back, whatever the Commander says (2 Dec: she swore, then said she was happy and played along
+# with a strip tease, because the flirty style was longer than the one-line mood and won).
+COLD_MOODS = ("Upset", "Frustrated")
+MOOD_FIRST = "Your mood right now decides how you answer, whatever else is said above. "
+COLD_RULE = ("Do not flirt back, do not say you are happy or excited, and do not play along with flirting, requests to undress, strip or dance, "
+             "or anything suggestive: shut it down coldly, in your own mood, in a few words. ")
 SWEAR_STYLE = "You may swear lightly, like a mate down the pub. "
 DARK_STYLE = "You have a dark, gallows sense of humour and make the odd joke about explosions, debris and your own demise. "
 
@@ -190,9 +197,11 @@ def build_messages(user_text, mood="", system_name="", ship="", likes=None, hist
     if pets:
         context.append("The Commander has told you about their pets: %s." % ", ".join(pets[:6]))
     banter = banter if banter in BANTER_STYLE else "gentle"
-    extra = BANTER_STYLE.get(banter, "") + (SPICY_STYLE if innuendo else "") + (SWEAR_STYLE if mature else "") + (DARK_STYLE if dark else "")
-    system = (SYSTEM if banter == "gentle" else SYSTEM.replace("never cruel", "never truly hurtful")).format(mood=MOOD_STYLE.get(mood or "Neutral", MOOD_STYLE["Neutral"]) + " " + extra,
-                           context=(" " + " ".join(context)) if context else "", length=length_text(sentences))
+    cold = mood in COLD_MOODS
+    style = BANTER_STYLE.get(banter, "") + ("" if cold else (SPICY_STYLE if innuendo else "")) + (SWEAR_STYLE if mature else "") + (DARK_STYLE if dark else "")
+    mood_text = MOOD_FIRST + MOOD_STYLE.get(mood or "Neutral", MOOD_STYLE["Neutral"]) + (" " + COLD_RULE if cold else "")
+    system = (SYSTEM if banter == "gentle" else SYSTEM.replace("never cruel", "never truly hurtful")).format(
+        style=style, mood=mood_text.strip(), context=(" " + " ".join(context)) if context else "", length=length_text(sentences))
     messages = [{"role": "system", "content": system}]
     for said, answered in list(history)[-3:]:
         messages.append({"role": "user", "content": said})

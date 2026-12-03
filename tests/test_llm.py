@@ -469,6 +469,44 @@ class LocalLLMEngineTests(Base):
         self.assertFalse(ok)
 
 
+
+class MoodDecidesTests(unittest.TestCase):
+    """2 Dec tester log: mood Upset + Savage + flirty switch on: she swore, then said she was happy and played along with a strip tease."""
+
+    def system(self, mood, **kw):
+        args = dict(innuendo=True, mature=True, dark=True, banter="savage")
+        args.update(kw)
+        return build_messages("do a strip tease", mood, "Sol", "Python", None, [], None, 2, **args)[0]["content"]
+
+    def test_an_upset_or_frustrated_mood_does_not_flirt_back(self):
+        from personality.llm import SPICY_STYLE, COLD_RULE
+        for mood in ("Upset", "Frustrated"):
+            text = self.system(mood)
+            self.assertNotIn(SPICY_STYLE, text)
+            self.assertNotIn("flirt back with a wink", text)
+            self.assertIn(COLD_RULE.strip(), text)
+
+    def test_the_mood_is_the_last_thing_she_is_told_and_beats_the_rest(self):
+        from personality.llm import MOOD_FIRST, MOOD_STYLE
+        text = self.system("Upset")
+        self.assertTrue(text.rstrip().endswith("in a few words."))
+        self.assertGreater(text.index(MOOD_FIRST), text.index("You are currently in the Sol system"))
+        self.assertGreater(text.index(MOOD_STYLE["Upset"]), text.index("savage wind-up merchant"))
+
+    def test_good_moods_keep_the_flirty_style(self):
+        from personality.llm import SPICY_STYLE, COLD_RULE
+        for mood in ("Friendly", "Close", "Infatuated", "Sarcastic", "Neutral", ""):
+            text = self.system(mood)
+            self.assertIn(SPICY_STYLE, text)
+            self.assertNotIn(COLD_RULE.strip(), text)
+
+    def test_the_switches_still_work_when_she_is_upset(self):
+        text = self.system("Upset")
+        self.assertIn("swear lightly", text)
+        self.assertIn("gallows", text)
+        off = self.system("Upset", mature=False, dark=False)
+        self.assertNotIn("swear lightly", off)
+
 if __name__ == "__main__":
     unittest.main()
 
