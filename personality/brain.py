@@ -723,6 +723,14 @@ class Brain:
             return ""
         return effective_mood(self.settings) or ""
 
+    def _owns_carrier(self):
+        """True once the journal has shown that the Commander has a fleet carrier of their own."""
+        try:
+            state = self.state_provider()
+            return bool(getattr(state, "fleet_carrier_callsign", None) or getattr(state, "fleet_carrier_name", None))
+        except Exception:
+            return False
+
     def _allow(self):
         return bool(self.settings.get("speech.allow_mature", False))
 
@@ -732,6 +740,8 @@ class Brain:
             return self._follow_up(kind)
         handler = getattr(self, "_do_" + kind, None)
         if handler is None:
+            if key == "Brain_Carriers" and self._owns_carrier():
+                key = "Brain_Carriers_Own"                  # you have one: she loves being there, she does not wish for one
             reply = self._say_pool(key, {}, remember=True)
         else:
             reply = handler(item, found, tidy)

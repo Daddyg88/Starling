@@ -462,6 +462,30 @@ class VoiceTests(unittest.TestCase):
         v.try_handle("take me there")
         self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
 
+    def test_take_us_home_uses_the_home_bookmark_and_the_rule(self):
+        for phrase in ("take us home", "take me home", "go home", "head home", "plot a route home", "fly us home", "get us home",
+                       "let's go home", "take us back home", "set a course for home", "take us to my home system"):
+            v = self._rule(400)
+            v.known.learn("Home Star", (400.0, 0.0, 0.0))
+            v.settings.set("bookmarks.home", "Home Star")
+            self.assertIsNotNone(v.try_handle(phrase), phrase)
+            self.assertEqual(self.macro, ["Home Star"], phrase)
+            self.assertEqual(self.keys(), ["RoutePlotted"], phrase)
+
+    def test_take_us_home_far_away_is_a_neutron_route(self):
+        v = self._rule(5000)
+        v.known.learn("Home Star", (5000.0, 0.0, 0.0))
+        v.settings.set("bookmarks.home", "Home Star")
+        v.try_handle("take us home")
+        self.assertEqual(self.macro, [])
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+
+    def test_take_us_home_with_no_home_set(self):
+        v = self._rule(400)
+        v.settings.set("bookmarks.home", "")
+        v.try_handle("take us home")
+        self.assertEqual(self.keys(), ["RouteBookmarkEmpty"])
+
     def test_nothing_picked_in_the_game(self):
         v = self._rule(400)
         v.game_target = lambda: ""
@@ -470,7 +494,7 @@ class VoiceTests(unittest.TestCase):
 
     def test_other_sentences_still_go_elsewhere(self):
         v = self._rule(400)
-        for phrase in ("take me to the galaxy map", "go to the system map", "take it", "go home", "plot a route", "fly the ship",
+        for phrase in ("take me to the galaxy map", "go to the system map", "take it", "go home on the panel", "plot a route", "fly the ship",
                        "take me to the station", "head to the bar"):
             self.assertIsNone(v.try_handle(phrase), phrase)
 

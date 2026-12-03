@@ -66,6 +66,11 @@ _TARGET_WORDS = (r"(?:here|there|that star|that system|this star|this system|the
                  r"(?:picked|selected|chose|set|targeted)|where (?:i|we) (?:picked|selected|chose|set))")
 _GO_TARGET = re.compile(r"^(?:let s )?(?:\w+ ){0,2}?(?:take|bring|fly|lead|guide|navigate|head|go|travel|plot|route|set a course|lay in a course)(?: me| us)?"
                         r"(?: a (?:route|course))?(?: over| out)?(?: to| for| towards?)? " + _TARGET_WORDS + "$")
+# "take us home" / "go home" / "head home" / "plot a route home" / "get me home": the Home bookmark (or your carrier if Home is empty)
+_HOME_WORDS = r"(?:home|back home|my home|our home|home base|the home system|my home system|our home system|home system|back to base)"
+_GO_HOME = re.compile(r"^(?:let s |can we |can you |please )?(?:\w+ ){0,2}?(?:take|bring|fly|lead|guide|navigate|head|go|travel|plot|route|get|set a course|lay in a course|"
+                      r"carry|run|jump|make our way|make my way|start)(?: me| us)?(?: a (?:neutron )?(?:route|course))?(?: over| out| straight| back)?"
+                      r"(?: to| for| towards?)? " + _HOME_WORDS + r"$")
 _GO_IT = re.compile(r"^(?:\w+ ){0,2}?(?:plot|route|navigate|set a course for|lay in a course for) (?:it|that|that one|this one)$")
 _HOW_FAR_TARGET = re.compile(r"^how far (?:away )?(?:is|s) (?:it|that|there|that star|that system|the target|my target|the destination|my destination)(?: away)?$|"
                              r"^how far (?:is it )?(?:to|from here to) (?:the )?(?:target|destination|there)$|"
@@ -314,6 +319,8 @@ class RouteVoice:
         saved = self._save_bookmark(said)
         if saved is not None:
             return saved
+        if _GO_HOME.match(said):
+            return self.go_home(neutron=bool(_FORCE_NEUTRON.search(said)))
         if _GO_TARGET.match(said) or _GO_IT.match(said):         # before the engineers: 'the target' sounds a bit like 'The Sarge'
             return self.plot("my target", neutron=False)             # the star picked in the galaxy map
         asked_titan = titans.parse(self.titans, said)
@@ -812,7 +819,13 @@ class RouteVoice:
         self.narrator.say("CarrierSquadUnknown" if squad else "CarrierNoSquad", {"squadron": squad})
         return "I don't know where the squad carrier is."
 
-    def _plot_carrier(self, key):
+    def go_home(self, neutron=False):
+        """'Take us home': the Home bookmark, plotted with the 1500 ly rule. Home empty but you own a carrier: home is the carrier."""
+        if not str(self.settings.get("bookmarks.home", "") or "").strip() and self.carrier_system("fleet"):
+            return self._plot_carrier("fleet", neutron=neutron)
+        return self.plot("home", neutron=neutron)
+
+    def _plot_carrier(self, key, neutron=False):
         name = self.carrier_system(key)
         state = self.state_provider()
         if not name:
@@ -834,7 +847,7 @@ class RouteVoice:
         self._busy = True
         label = (str(getattr(state, "fleet_carrier_name", "") or "").strip() if key == "fleet" else "") or slot_name(key).lower()
         self.narrator.say("CarrierPlotting", {"destination": name, "carrier": label})
-        self.spawn(lambda: self._plot_now(name))
+        self.spawn(lambda: self._plot_now(name, rule=not neutron))
         return "Plotting a route to the %s in %s" % (slot_name(key).lower(), name)
 
     def _my_favourites(self):

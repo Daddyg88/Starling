@@ -1403,5 +1403,20 @@
   "Bye, chat! Sleep well and fly safe. We'll see you next time.",
   "That's all for tonight, friends. Thank you so much for being here. Take care!",
   "Goodbye, everyone. It's been such a joy. Get some rest, and see you soon."
+ ],
+ "Brain_Carriers_Own": [
+  "I love being at our carrier, Commander. It's the closest thing I have to a home.",
+  "Our carrier is my favourite place in the whole galaxy. Everything feels right when we're parked up there.",
+  "Home is wherever the carrier is parked. I'm so glad we have it."
+ ],
+ "Brain_Carriers_Own_Sarcastic": [
+  "Our flying money pit? I adore it. Mind the weekly bills, though."
+ ],
+ "Brain_Carriers_Own_Close": [
+  "Being at our carrier with you is my favourite thing. Let's go home soon."
+ ],
+ "Brain_Carriers_Own_More": [
+  "I like it when we're docked there and everything goes quiet.",
+  "Keep the tritium topped up and I'll love it even more."
  ]
 }
