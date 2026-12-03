@@ -25,6 +25,8 @@ class StartJump(BaseEvent):
 
     def update_state(self, entry, state):
         if str(entry.get("JumpType") or "").lower() == "hyperspace":
+            # the arrival star's class: the game's FSDJump entry does not carry it, this one does (the fuel watch needs it on arrival)
+            state.jump_star = (str(entry.get("StarSystem") or ""), str(entry.get("StarClass") or "").strip())
             try:
                 state.bio.start_leaving()          # the biology overlay goes now, not when you arrive
             except Exception:

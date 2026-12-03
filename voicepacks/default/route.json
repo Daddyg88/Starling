@@ -206,5 +206,10 @@
  "RouteFuelNeed": [
   "Fuel check: the tank covers about {possible} of these {jumps} jumps. Plan to scoop about {scoops} time{s} on the way.",
   "Heads up, this route is {jumps} jumps and our fuel covers about {possible}. You'll want to scoop about {scoops} time{s}."
+ ],
+ "FuelWatchHalf": [
+  "Fuel's at half, about {jumps} jumps in the tank. A good time to start looking for a scoopable star.",
+  "Half a tank, Commander. About {jumps} jumps left, so keep an eye out for a star to scoop.",
+  "We're at {percent} percent fuel. Not urgent, but now's the time to start looking for somewhere to scoop."
  ]
 }

@@ -513,6 +513,16 @@ class VoiceTests(unittest.TestCase):
         self.v.on_arrival(Ev())
         self.assertIn("FuelWatchScoop", self.keys())
 
+    def test_fuel_watch_takes_the_star_class_from_the_start_jump(self):
+        self.build()
+        self.state.fuel_capacity = 32.0
+        self.state.jump_star = ("Somewhere", "K")
+        self.f.set_route([dict(w) for w in ROUTE], "Colonia", "Sol")
+        class Ev:
+            data = {"StarSystem": "Somewhere", "FuelUsed": 2.0, "FuelLevel": 10.0}      # the real FSDJump has no StarClass
+        self.v.on_arrival(Ev())
+        self.assertIn("FuelWatchScoop", self.keys())
+
     def test_fuel_watch_is_quiet_without_a_route(self):
         self.build()
         class Ev:

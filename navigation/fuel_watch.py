@@ -12,13 +12,16 @@ import math
 
 SCOOPABLE = frozenset("OBAFGKM")       # the journal's StarClass for the stars a fuel scoop works on
 LOW_PERCENT = 60                       # say "scoop here" below this much tank
-WARN_JUMPS = 3                         # warn at an unscoopable star when this few jumps of fuel are left
+WARN_JUMPS = 5                         # warn at an unscoopable star when this few jumps of fuel are left
+HALF_PERCENT = 50                      # one gentle nudge when the tank drops to half: the best time to START looking for a scoopable star
+REARM_PERCENT = 60                     # the nudge can speak again after the tank has been filled above this
 RECENT = 5                             # the dearest of the last few jumps is the safe guess for the next one
 
 
 class FuelWatch:
     def __init__(self):
         self.used = []
+        self.half_said = False
 
     def per_jump(self):
         return max(self.used[-RECENT:]) if self.used else None
@@ -55,10 +58,16 @@ class FuelWatch:
             return None                                    # the tank covers the rest of the route
         star = str(data.get("StarClass") or "").strip()
         percent = int(round(100.0 * level / float(capacity))) if capacity else None
+        if percent is not None and percent >= REARM_PERCENT:
+            self.half_said = False
         if star in SCOOPABLE:
             if percent is not None and percent < LOW_PERCENT:
+                self.half_said = True              # "scoop here" is better than a nudge
                 return "FuelWatchScoop", {"percent": percent, "jumps": possible, "star": star}
             return None
+        if percent is not None and percent <= HALF_PERCENT and not self.half_said and possible > WARN_JUMPS:
+            self.half_said = True
+            return "FuelWatchHalf", {"percent": percent, "jumps": possible}
         if possible <= WARN_JUMPS:
             return "FuelWatchNoScoop", {"jumps": possible, "s": "" if possible == 1 else "s"}
         return None

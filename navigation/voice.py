@@ -982,7 +982,12 @@ class RouteVoice:
                 return
             state = self.state_provider()
             left = self.follower.total_jumps_left() if self.follower.active else None
-            said = self.fuel.on_jump(getattr(event, "data", None) or {}, getattr(state, "fuel_capacity", None), left)
+            data = dict(getattr(event, "data", None) or {})
+            if not data.get("StarClass"):               # the game's FSDJump has no star class: take it from the StartJump of this jump
+                charged = getattr(state, "jump_star", None)
+                if charged and str(charged[0]).casefold() == str(data.get("StarSystem") or "").casefold():
+                    data["StarClass"] = charged[1]
+            said = self.fuel.on_jump(data, getattr(state, "fuel_capacity", None), left)
             if said:
                 self.narrator.say(said[0], said[1])
         except Exception:

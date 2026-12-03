@@ -51,5 +51,30 @@ class FuelWatchTests(unittest.TestCase):
         self.assertIsNone(FuelWatch().plan(30.0, 32, 40))   # nothing learned yet: no guess
 
 
+    def test_half_tank_nudge_once(self):
+        w = FuelWatch()
+        said = w.on_jump(jump(2.0, level=15.0, star="N"), 32, 40)             # 47% at a neutron star, 7 jumps left in the tank
+        self.assertEqual(said[0], "FuelWatchHalf")
+        self.assertIsNone(w.on_jump(jump(2.0, level=13.0, star="N"), 32, 39))   # not again straight away
+
+    def test_half_tank_nudge_can_come_back_after_a_refill(self):
+        w = FuelWatch()
+        w.on_jump(jump(2.0, level=15.0, star="N"), 32, 40)
+        w.on_jump(jump(2.0, level=31.0, star="K"), 32, 39)                    # scooped back up
+        self.assertEqual(w.on_jump(jump(2.0, level=15.0, star="N"), 32, 30)[0], "FuelWatchHalf")
+
+    def test_scoop_here_beats_the_half_nudge(self):
+        w = FuelWatch()
+        self.assertEqual(w.on_jump(jump(2.0, level=15.0, star="K"), 32, 40)[0], "FuelWatchScoop")
+        self.assertIsNone(w.on_jump(jump(2.0, level=13.0, star="N"), 32, 39))
+
+    def test_warning_comes_at_five_jumps(self):
+        said = FuelWatch().on_jump(jump(2.0, level=10.0, star="N"), 32, 40)   # 5 jumps of fuel, 31%
+        self.assertIn(said[0], ("FuelWatchNoScoop", "FuelWatchHalf"))
+
+    def test_no_nudge_when_the_tank_covers_the_route(self):
+        self.assertIsNone(FuelWatch().on_jump(jump(2.0, level=15.0, star="N"), 32, 5))
+
+
 if __name__ == "__main__":
     unittest.main()
