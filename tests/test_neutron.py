@@ -486,6 +486,49 @@ class VoiceTests(unittest.TestCase):
         v.try_handle("take us home")
         self.assertEqual(self.keys(), ["RouteBookmarkEmpty"])
 
+    def test_selected_star_position_comes_from_the_game_number(self):
+        """'Take me here' used to guess a small-size system's position from its name (wrongly) and plot a neutron route to a star next door."""
+        v = self._rule(400)
+        self.state.fsd_target = "Dryao Chroa RZ-O e6-0"
+        self.state.fsd_target_address = 1558243964          # the real number for that system
+        self.state.star_pos = (9456.0 + 300.0, 1147.0, 29571.0)
+        v.game_target = lambda: "Dryao Chroa RZ-O e6-0"
+        v.try_handle("take me here")
+        self.assertEqual(self.macro, ["Dryao Chroa RZ-O e6-0"])
+        self.assertEqual(self.keys(), ["RoutePlotted"])
+
+    def test_hand_named_target_ignores_the_game_number(self):
+        v = self._rule(400)
+        self.state.fsd_target = "Colonia"
+        self.state.fsd_target_address = 1558243964
+        v._learn_target_position("Colonia")
+        self.assertIsNone(v.known.get("Colonia"))
+
+    def test_fuel_watch_speaks_while_a_route_is_active(self):
+        self.build()
+        self.state.fuel_capacity = 32.0
+        self.f.set_route([dict(w) for w in ROUTE], "Colonia", "Sol")
+        class Ev:
+            data = {"StarSystem": "Somewhere", "FuelUsed": 2.0, "FuelLevel": 10.0, "StarClass": "K"}
+        self.v.on_arrival(Ev())
+        self.assertIn("FuelWatchScoop", self.keys())
+
+    def test_fuel_watch_is_quiet_without_a_route(self):
+        self.build()
+        class Ev:
+            data = {"StarSystem": "Somewhere", "FuelUsed": 2.0, "FuelLevel": 2.0, "StarClass": "N"}
+        self.v.on_arrival(Ev())
+        self.assertEqual(self.keys(), [])
+
+    def test_fuel_watch_can_be_switched_off(self):
+        self.build(**{"neutron__fuel_watch": False})
+        self.state.fuel_capacity = 32.0
+        self.f.set_route([dict(w) for w in ROUTE], "Colonia", "Sol")
+        class Ev:
+            data = {"StarSystem": "Somewhere", "FuelUsed": 2.0, "FuelLevel": 10.0, "StarClass": "K"}
+        self.v.on_arrival(Ev())
+        self.assertEqual(self.keys(), [])
+
     def test_nothing_picked_in_the_game(self):
         v = self._rule(400)
         v.game_target = lambda: ""

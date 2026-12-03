@@ -23,6 +23,7 @@ from core import paths
 from core.identity import personalise
 from core.logger import get_logger
 from navigation.known_positions import KnownPositions
+from navigation.fuel_watch import FuelWatch
 from navigation.edastro import EdAstro, EdAstroError, distance
 from navigation.engineers import EngineerBook, distance as engineer_distance
 from navigation import dssa, guardian, titans
@@ -242,6 +243,7 @@ class RouteVoice:
         self._ignore_until = 0.0         # her own galaxy map macro sets targets too: ignore those
         self._last_auto = ""
         self._home_said = None
+        self.fuel = FuelWatch()
         self.known = KnownPositions(paths.DATA_DIR / "known_positions.json")    # where systems are, remembered for her own plotter
         self._arrivals = 0
         self.edastro = EdAstro(cache_file=paths.DATA_DIR / "poi_cache.json")
@@ -289,10 +291,30 @@ class RouteVoice:
         try:
             name = str(self.game_target() or "").strip() if self.game_target else ""
             log.info("The destination set in the game's galaxy map: %s", name or "(none: no plotted course and no target set)")
+            self._learn_target_position(name)
             return name
         except Exception:
             log.exception("Could not read the game's route")
             return ""
+
+    def _learn_target_position(self, name):
+        """The star picked in the galaxy map: the game's number for it (FSDTarget) says exactly where it is, so 'take me there' knows the
+        distance even when the name alone cannot tell (small size codes) and Spansh has never heard of it."""
+        try:
+            state = self.state_provider()
+            address = getattr(state, "fsd_target_address", None)
+            picked = str(getattr(state, "fsd_target", "") or "")
+            if not name or not address or picked.casefold() != str(name).casefold() or self.known.get(name):
+                return
+            from navigation.system_address import decode_address
+            from navigation.system_names import SPOKEN
+            if not SPOKEN.match(" ".join(str(name).split())):
+                return                                   # hand-named systems (Colonia, Sol) do not follow the numbering
+            found = decode_address(address)
+            if found:
+                self.known.learn(name, found[0])
+        except Exception:
+            log.exception("Could not read the position of the selected star")
 
     def supercharge(self):
         """x6 in the Caspian Explorer (the only ship that gets it), otherwise whatever the dashboard says."""
@@ -953,6 +975,31 @@ class RouteVoice:
                 log.info("Plot compare: her own plotter could not do this trip (%s)", error)
         self.spawn(work)
 
+    def _fuel_on_arrival(self, event):
+        """Fuel watch: learns what a jump costs, and speaks up (scoop here / careful) while one of her routes is active."""
+        try:
+            if not self.settings.get("neutron.fuel_watch", True):
+                return
+            state = self.state_provider()
+            left = self.follower.total_jumps_left() if self.follower.active else None
+            said = self.fuel.on_jump(getattr(event, "data", None) or {}, getattr(state, "fuel_capacity", None), left)
+            if said:
+                self.narrator.say(said[0], said[1])
+        except Exception:
+            log.exception("Fuel watch failed")
+
+    def _fuel_plan(self):
+        """At plot time: does the tank cover the route? Says so only when it does not."""
+        try:
+            if not self.settings.get("neutron.fuel_watch", True) or not self.follower.active:
+                return
+            state = self.state_provider()
+            said = self.fuel.plan(getattr(state, "fuel_main", None), getattr(state, "fuel_capacity", None), self.follower.total_jumps_left())
+            if said:
+                self.narrator.say(said[0], said[1])
+        except Exception:
+            log.exception("Fuel plan failed")
+
     def _remember_arrival(self, event):
         data = getattr(event, "data", None) or {}
         system, pos = data.get("StarSystem"), data.get("StarPos")
@@ -1022,6 +1069,7 @@ class RouteVoice:
                 self.narrator.say("RouteReadyDssa", {**self.follower.fields(), "carrier": note["carrier"], "system": note["system"]})
             else:
                 self.narrator.say("RouteReady", self.follower.fields())
+            self._fuel_plan()
             self.follower.maybe_auto_plot()
         except SpanshError as error:
             self._route_note = None
@@ -1173,6 +1221,7 @@ class RouteVoice:
     def on_arrival(self, event):
         """Arrived somewhere: if it is the landmark from the emergency protocol, plot the neutron route to the real destination."""
         self._remember_arrival(event)
+        self._fuel_on_arrival(event)
         waiting = self._emergency
         system = str((getattr(event, "data", None) or {}).get("StarSystem") or "")
         self._welcome_home(system)

@@ -58,6 +58,7 @@ class GameState:
     star_pos: Optional[tuple] = None        # galaxy coordinates (x, y, z) of the system you are in, from FSDJump / Location
     favourite_ship: Optional[str] = None    # code name of the ship she likes best (personality/favourite_ship.py)
     fsd_target: Optional[str] = None        # the system selected as the jump target (FSDTarget): what "Set Target" does
+    fsd_target_address: Optional[int] = None    # its SystemAddress: the game's number for it, which holds its position
     route_jumps_left: Optional[int] = None  # RemainingJumpsInRoute from the last FSDTarget
     fleet_carrier_callsign: Optional[str] = None   # your own fleet carrier (CarrierStats), so we know which carrier is yours
     fleet_carrier_name: Optional[str] = None       # its name (CarrierStats), which she says instead of the serial

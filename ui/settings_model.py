@@ -416,6 +416,8 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("neutron.local_first", "Use her own neutron plotter first (no waiting for Spansh)", "toggle",
                   help="Needs the neutron list (data/neutron_stars.csv.gz, see the guide). She plots from her own list in about a second, "
                        "and still asks Spansh if her own list can't do it. Off = Spansh first, her own list only as the backup"),
+            Field("neutron.fuel_watch", "Fuel watch on a route (tells you when to scoop)", "toggle",
+                  help="On a plotted route she works out what a jump costs from your own jumps, says at plot time if the tank will not cover the route, says 'scoop here' at a scoopable star when the tank is low, and warns at a star you cannot scoop when only a few jumps of fuel are left"),
             Field("neutron.compare_log", "Check her own plotter against Spansh in the log", "toggle",
                   help="After Spansh answers she quietly plots the same trip with her own list and writes both jump counts to the log, "
                        "so you can see how close she is. Nothing is sent anywhere. Needs the neutron list"),

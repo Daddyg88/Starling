@@ -192,5 +192,19 @@
  "RouteDistance": [
   "{destination} is about {distance} light years from here. {kind}",
   "It's {distance} light years to {destination}. {kind}"
+ ],
+ "FuelWatchScoop": [
+  "This star is scoopable and the tank is at {percent} percent. Top up here before the next jump.",
+  "Scoopable star, Commander, and we're down to {percent} percent. Scoop now, there's plenty of route left.",
+  "Good star to scoop at. Tank's at {percent} percent, and the route is longer than our fuel."
+ ],
+ "FuelWatchNoScoop": [
+  "Careful, we can't scoop this star and there's only fuel for about {jumps} more jump{s}. Find a scoopable star soon.",
+  "Fuel for about {jumps} more jump{s}, and this star won't refuel us. Look for a scoopable one.",
+  "Heads up. Only about {jumps} jump{s} of fuel left and this isn't a scoopable star."
+ ],
+ "RouteFuelNeed": [
+  "Fuel check: the tank covers about {possible} of these {jumps} jumps. Plan to scoop about {scoops} time{s} on the way.",
+  "Heads up, this route is {jumps} jumps and our fuel covers about {possible}. You'll want to scoop about {scoops} time{s}."
  ]
 }

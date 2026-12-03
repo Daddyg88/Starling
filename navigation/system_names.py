@@ -39,7 +39,7 @@ def decode(name, sectors):
     if sector is None:
         return None
     size = boxel_size(code)
-    if size * 0.87 > MAX_ERROR:
+    if code not in "def" or size * 0.87 > MAX_ERROR:      # only d, e and f were checked against real systems; a, b and c are not trusted
         return None
     number = (ord(l12[0]) - 65) + 26 * (ord(l12[1]) - 65) + 676 * (ord(l3) - 65) + 17576 * int(n1 or 0)
     boxel = (number % 128, (number // 128) % 128, number // 16384)

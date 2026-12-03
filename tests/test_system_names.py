@@ -68,5 +68,24 @@ class DecodeFromName(unittest.TestCase):
         self.assertIsNone(router.locate("Sol"))
 
 
+
+
+class AddressTests(unittest.TestCase):
+    def test_real_system_number(self):
+        from navigation.system_address import decode_address
+        (x, y, z), error = decode_address(1558243964)          # Dryao Chroa RZ-O e6-0, listed at (9456.8, 1147.6, 29571.9)
+        self.assertLess(abs(x - 9456.8) + abs(y - 1147.6) + abs(z - 29571.9), 3 * error)
+
+    def test_rubbish_numbers(self):
+        from navigation.system_address import decode_address
+        self.assertIsNone(decode_address(None))
+        self.assertIsNone(decode_address("x"))
+        self.assertIsNone(decode_address(0))
+
+    def test_small_size_names_are_not_trusted(self):
+        from navigation.system_names import decode
+        self.assertIsNone(decode("Dryao Chroa CX-A c27-6", {"Dryao Chroa": (7, 32, 23)}))
+
+
 if __name__ == "__main__":
     unittest.main()
