@@ -271,6 +271,22 @@ class VoiceTests(unittest.TestCase):
         self.assertIn("Spansh", self.narr.said[-1][1]["reason"])
         self.assertFalse(self.v._busy)
 
+    def test_unknown_to_spansh_uses_our_own_plotter(self):
+        self.build(spansh=FakeSpansh(SpanshError("Spansh doesn't know a system called X.")))
+        asked = []
+        self.v._local_route = lambda here, target, rng: asked.append((here, target, rng)) or [dict(w) for w in ROUTE]
+        self.v.try_handle("plot a neutron route to Greou Eorg KX-U e2-0")
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(asked[0][0], "Sol")
+        self.assertEqual(self.keys()[-1], "RouteReady")
+
+    def test_unknown_to_spansh_and_no_local_answer_still_fails_politely(self):
+        self.build(spansh=FakeSpansh(SpanshError("Spansh doesn't know a system called X.")))
+        self.v._local_route = lambda here, target, rng: None
+        self.v.try_handle("plot a neutron route to Nowhere Land AB-C d1")
+        self.assertNotIn("RouteReady", self.keys())          # the old failure handling (including the emergency protocol) still runs
+        self.assertFalse(self.v._busy)
+
     def test_next_status_cancel_replot(self):
         self.build()
         self.v.try_handle("plot a neutron route to colonia")

@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.178 - Plotting to a system Spansh doesn't know
+
+When the Spansh lookup of the destination fails (Spansh is down, or nobody has visited that system), her own plotter is now tried, using the system's name to work out where it is. The empty cross through the galaxy centre is the "suppression cross": real, and she already hops over it. How to test: block Spansh and plot to a made-up but correctly formed name like "Greou Eorg KX-U e2-0".
+
 ## 0.96.177 - Her own neutron plotter: fast, gap-proof, no internet for the destination
 
 Tested on the real list of 3,861,367 neutron systems. What was wrong, and what changed:

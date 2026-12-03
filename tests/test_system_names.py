@@ -32,6 +32,12 @@ class DecodeFromName(unittest.TestCase):
         self.assertIsNone(sn.decode("Sol", table()))
         self.assertIsNone(sn.decode("", table()))
 
+    def test_any_capital_letters_work(self):
+        sectors = table()
+        a = sn.decode("Eorgh Prooe CQ-Y f0", sectors)
+        self.assertEqual(sn.decode("eorgh prooe cq-y f0", sectors), a)
+        self.assertEqual(sn.decode("EORGH PROOE CQ-Y F0", sectors), a)
+
     def test_big_cubes_are_too_rough(self):
         self.assertIsNone(sn.decode("Greou Eorg AA-A h0", table()))
 

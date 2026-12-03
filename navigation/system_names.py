@@ -14,6 +14,7 @@ import re
 ORIGIN = (-49985.0, -40985.0, -24105.0)       # the corner of sector (0, 0, 0)
 SECTOR = 1280.0
 NAME = re.compile(r"^(.*) ([A-Z]{2})-([A-Z]) ([a-h])(?:(\d+)-)?(\d+)$")
+SPOKEN = re.compile(r"^(.*) ([a-z]{2})-([a-z]) ([a-h])(?:(\d+)-)?(\d+)$", re.I)      # typed or heard in any case
 MAX_ERROR = 400.0                              # sizes a..f are always inside this; g and h are too rough
 
 
@@ -27,11 +28,14 @@ def sector_of(position):
 
 def decode(name, sectors):
     """((x, y, z), error in ly) for a procedural system name, or None. sectors: {sector name: (i, j, k) or None}."""
-    match = NAME.match(" ".join(str(name or "").split()))
+    match = SPOKEN.match(" ".join(str(name or "").split()))
     if not match:
         return None
     sector_name, l12, l3, code, n1, _ = match.groups()
+    l12, l3, code = l12.upper(), l3.upper(), code.lower()
     sector = sectors.get(sector_name)
+    if sector is None and hasattr(sectors, "folded"):
+        sector = sectors.folded(sector_name)
     if sector is None:
         return None
     size = boxel_size(code)
@@ -46,9 +50,18 @@ def decode(name, sectors):
     return position, size * 0.87
 
 
+class Sectors(dict):
+    """The sector table, which can also be asked without caring about capital letters."""
+
+    def folded(self, name):
+        if not hasattr(self, "_fold"):
+            self._fold = {key.casefold(): value for key, value in self.items()}
+        return self._fold.get(str(name).casefold())
+
+
 def learn_sectors(rows):
     """{sector name: sector (i, j, k)} from (name, (x, y, z)) rows. A name that lands in two places is dropped."""
-    table = {}
+    table = Sectors()
     for name, position in rows:
         match = NAME.match(name)
         if not match:

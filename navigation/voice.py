@@ -819,14 +819,23 @@ class RouteVoice:
             if rng <= 0:
                 self.narrator.say("RouteNoRange")
                 return
-            target = self.spansh.find_system(name)
             try:
-                waypoints = self.spansh.neutron_route(
-                    here, target, rng, self.settings.get("neutron.efficiency", 60), self.supercharge())
+                target = self.spansh.find_system(name)
             except SpanshError as error:
-                waypoints = self._local_route(here, target, rng)          # backup: our own list, if there is one
+                # Spansh is down, or has never heard of this system (nobody has been there): try our own list and the
+                # name itself, which says roughly where a system is.
+                target = " ".join(str(name or "").split())
+                waypoints = self._local_route(here, target, rng)
                 if waypoints is None:
                     raise error
+            else:
+                try:
+                    waypoints = self.spansh.neutron_route(
+                        here, target, rng, self.settings.get("neutron.efficiency", 60), self.supercharge())
+                except SpanshError as error:
+                    waypoints = self._local_route(here, target, rng)          # backup: our own list, if there is one
+                    if waypoints is None:
+                        raise error
             self.follower.set_route(waypoints, target, here)
             if not self.follower.active:
                 self.narrator.say("RouteArrived", {"destination": target})
