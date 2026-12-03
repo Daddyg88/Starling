@@ -166,7 +166,10 @@ class Brain:
         if reply is not None:
             return reply
         spoke_for = False                      # a follow-up ("tell me more") with nothing to follow up must not turn into chat
+        fact_ready = self._fact_ready(tidy)    # a real fact for this question beats her chatty opinions ("what is a fleet carrier" is not "carriers are lovely")
         for item, patterns in self.intents:
+            if fact_ready and not item.get("kind"):
+                continue
             for pattern in patterns:
                 found = pattern.search(tidy)
                 if found:
@@ -179,6 +182,21 @@ class Brain:
         if spoke_for:
             return None
         return self._know(tidy, text) or self._by_meaning(tidy) or self._look_up(tidy) or (self._free_chat(tidy) if deliberate else None)
+
+    def _fact_ready(self, tidy):
+        """True when this is a question and her library has a fact for it."""
+        library = self.knowledge
+        if library is None or not self.settings.get("brain.knowledge", True):
+            return False
+        try:
+            from personality.knowledge import DEFINE
+            if library.looks_like_question(tidy) != "question" and not DEFINE.match(tidy):
+                return False
+            hit = library.lookup(tidy)
+            return bool(hit and hit[0] == "fact")
+        except Exception:
+            log.exception("Checking her facts failed")
+            return False
 
     def _people_turn(self, tidy, raw):
         """'My friend Andrew is from Germany' (learn), 'who is Andrew?', 'where is Andrew from?', 'who do you know?', 'forget Andrew'."""

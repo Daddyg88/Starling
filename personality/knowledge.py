@@ -28,6 +28,13 @@ QUESTION_START = {"what", "whats", "who", "whos", "where", "wheres", "when", "wh
 LEADS = ("do you know ", "can you tell me ", "could you tell me ", "tell me ", "i was wondering ", "quick question ", "just wondering ",
          "i wonder ", "hey ", "ok ", "okay ", "so ", "right ", "um ", "erm ", "uh ")
 SHORT_ANSWER_WORDS = 6
+ELITE_FILES = frozenset({"elite", "canonn"})            # facts about the game itself
+GAME_WORDS = frozenset({"elite", "dangerous"})          # 'in Elite': a real-world fact is not the answer to that
+# asking what something is, in any of the usual ways
+DEFINE = re.compile(r"^(?:what|whats|who|whos|explain|describe|define|tell me about|how (?:does|do|is)|what do you know about)\b")
+YOU = re.compile(r"\b(?:you|your|yours|yourself)\b")                  # "what do you think of ..." is about her, not a fact
+FUNCTION_WORDS = frozenset(["what", "is", "are", "a", "an", "the", "doe", "do", "did", "who", "how", "work", "mean", "explain", "tell", "about",
+                            "describe", "define", "wa", "wer"])
 
 
 def stem(word):
@@ -37,19 +44,90 @@ def stem(word):
 
 
 SAME_WORD = {"man": "human", "men": "human", "humans": "human", "people": "human", "person": "human", "astronaut": "human", "astronauts": "human",
-             "colour": "color", "colours": "color", "colors": "color", "centre": "center", "favourite": "favorite"}
+             "colour": "color", "colours": "color", "colors": "color", "favourite": "favorite",
+             "boosted": "boost",
+             "boosting": "boost",
+             "boosts": "boost",
+             "build": "make",
+             "builds": "make",
+             "built": "make",
+             "centers": "center",
+             "centre": "center",
+             "centres": "center",
+             "core": "center",
+             "create": "make",
+             "created": "make",
+             "creates": "make",
+             "creator": "make",
+             "creators": "make",
+             "develop": "make",
+             "developed": "make",
+             "developer": "make",
+             "developers": "make",
+             "develops": "make",
+             "distance": "far",
+             "distances": "far",
+             "heart": "center",
+             "invent": "make",
+             "invented": "make",
+             "invents": "make",
+             "launch": "release",
+             "launched": "release",
+             "launching": "release",
+             "made": "make",
+             "makes": "make",
+             "meaning": "mean",
+             "means": "mean",
+             "middle": "center",
+             "original": "first",
+             "originally": "first",
+             "planets": "planet",
+             "refuel": "scoop",
+             "refueling": "scoop",
+             "refuelling": "scoop",
+             "refuels": "scoop",
+             "released": "release",
+             "releases": "release",
+             "scooped": "scoop",
+             "scooping": "scoop",
+             "scoops": "scoop",
+             "short": "mean",
+             "stand": "mean",
+             "supercharge": "boost",
+             "supercharged": "boost",
+             "supercharges": "boost",
+             "supercharging": "boost",
+             "valuable": "worth",
+             "value": "worth",
+             "values": "worth"}
+SAME_WORD.update({"honking": "honk", "honks": "honk", "honked": "honk", "mining": "mine", "mined": "mine", "mines": "mine", "miner": "mine",
+                  "hunter": "hunting", "hunters": "hunting", "hunt": "hunting", "top": "highest", "best": "highest", "greatest": "highest",
+                  "maximum": "highest", "biggest": "highest", "aliens": "alien", "bounties": "bounty", "guardians": "guardian",
+                  "thargoids": "thargoid", "carriers": "carrier", "hardpoints": "hardpoint", "engineers": "engineer",
+                  "ranks": "rank", "classes": "class", "stars": "star", "sinks": "sink", "wings": "wing", "wasnt": "wa"})
 WHEN = re.compile(r"\b(?:what|which) (?:year|date|day)\b")
 
 
+# "what's" is "what is": the key words of a fact say "what is X", so a question said as "what's X" must count the same
+CONTRACTIONS = {"whats": ("what", "is"), "whos": ("who", "is"), "wheres": ("where", "is"), "hows": ("how", "is"), "whens": ("when", "is"),
+                "whys": ("why", "is"), "thats": ("that", "is"), "theres": ("there", "is"), "whatre": ("what", "are"), "whore": ("who", "are"),
+                "heatsink": ("heat", "sink"), "heatsinks": ("heat", "sink"), "powerplay": ("power", "play"), "hardpoint": ("hard", "point"),
+                "hardpoints": ("hard", "point"), "supercruise": ("super", "cruise")}
+
+
 def words_of(text):
-    text = WHEN.sub("when", (text or "").lower().replace("'", ""))
-    return [SAME_WORD.get(w) or stem(w) for w in re.findall(r"[a-z0-9]+", text)]
+    text = WHEN.sub("when", (text or "").lower().replace("'", "").replace("\u2019", ""))
+    out = []
+    for word in re.findall(r"[a-z0-9]+", text):
+        for part in CONTRACTIONS.get(word, (word,)):
+            out.append(SAME_WORD.get(part) or stem(part))
+    return out
 
 
 # Little words say nothing about WHAT is being asked. Before a fact is used, the thing the question is really about (the words before
 # "in / to / of / from ...": "the nearest star" in "the nearest star to our solar system") must all be in the fact's key words.
 LITTLE_WORDS = frozenset(words_of("is are was were be been am what whats which who whom where when why how the a an and or our your my me you it its "
-                                  "this that these those there their do does did have has had can could will would should tell about please many "
+                                  "this that these those there their do does did have has had can could will would should tell about please many explain describe define mean meaning thing things called named name out system away game come came "
                                   "much some any find show give say know want need like good great nice easy simple quick s take make go get long happen become call work first i we us one only ever still just really also im ive start begin end finish stop")) | {"doe", "ha", "wa"}
 _NUMBER_WORDS_SET = frozenset("zero one two three four five six seven eight nine ten eleven twelve hundred thousand million first second third".split())
 PREPOSITIONS = frozenset(words_of("in to of from on at around near by for within with than into between across inside outside"))
@@ -237,6 +315,8 @@ class Knowledge:
     def __init__(self, folder=None):
         folder = folder or (paths.CONFIG_DIR / "knowledge")
         self.entries = []                   # [(alternatives as sets of stems, answer)]
+        self.answer_words = []              # for each entry, the words its answer uses
+        self.about_elite = []               # for each entry, whether it is about the game (so 'in elite' belongs to it)
         self.capitals, self.aliases, self.by_city = {}, {}, {}
         self.languages, self.lang_words, self.lang_answers = {}, [], []
         self.style = {}
@@ -250,14 +330,16 @@ class Knowledge:
                 except Exception:
                     log.exception("Could not read %s", path)
                     continue
-                self._add(data)
+                self._add(data, elite=path.stem in ELITE_FILES)
         self._place_names = sorted(list(self.capitals) + list(self.aliases), key=lambda n: -len(n))
 
-    def _add(self, data):
+    def _add(self, data, elite=False):
         for entry in data.get("entries", []):
             alternatives = [frozenset(words_of(" ".join(alt))) for alt in entry.get("k", [])]
             if alternatives and entry.get("a"):
                 self.entries.append((alternatives, entry["a"]))
+                self.answer_words.append(frozenset(words_of(entry["a"])))
+                self.about_elite.append(elite)
         if "capitals" in data:
             self.capitals = {k.lower(): (k, v) for k, v in data["capitals"].items()}
             self.aliases = {k.lower(): v.lower() for k, v in data.get("aliases", {}).items()}
@@ -303,10 +385,26 @@ class Knowledge:
         have = set(words_of(tidy))
         focus = question_focus(tidy)
         best, best_size = None, 0
-        for alternatives, answer in self.entries:
+        # A word of the question that no key has ("jump" in "how much does a neutron star boost your jump") is fine when the fact's own
+        # answer talks about it. A word that is nowhere ("nearest" for a fact about stars) would make the answer a guess, so no answer.
+        for index, (alternatives, answer) in enumerate(self.entries):
+            allowed = LITTLE_WORDS | self.answer_words[index]
+            if not self.about_elite[index] and have & GAME_WORDS:
+                continue                       # "what is the hardest thing in Elite" is not about diamonds
             for alt in alternatives:
-                if len(alt) > best_size and alt <= have and (shape == "question" or len(alt) >= 2) and focus <= alt | LITTLE_WORDS:
-                    best, best_size = answer, len(alt)           # a fact that misses a word of the focus ("dwarf") would be a guess
+                if len(alt) > best_size and alt <= have and (shape == "question" or len(alt) >= 2) and focus <= alt | allowed:
+                    best, best_size = answer, len(alt)
+        if best is None and DEFINE.match(tidy) and not YOU.search(tidy):
+            # "what does the fsd do", "what's a heat sink", "explain supercruise", "how does X work": the fact says "what is X", this asks the
+            # same thing in other words. Only the words that name the thing count (not "what is a"), and every one of them must be there.
+            for index, (alternatives, answer) in enumerate(self.entries):
+                allowed = LITTLE_WORDS | self.answer_words[index]
+                if not self.about_elite[index] and have & GAME_WORDS:
+                    continue
+                for alt in alternatives:
+                    content = alt - FUNCTION_WORDS
+                    if content and len(content) > best_size and content <= have and focus <= content | allowed:
+                        best, best_size = answer, len(content)
         return ("fact", best) if best else None
 
     def _find_place(self, tidy):

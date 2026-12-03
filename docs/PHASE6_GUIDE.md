@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.181 - She connects questions to answers she knows
+
+Fact matching used to need the exact words. Now: many more phrasings in config/knowledge/*.json, contractions, word families, a define pass, facts beat chatty intents, and live ship answers skip game-fact questions (personality/knowledge.py, brain.py, live_answers.py). Elite test set 27% to 100%. NOT TESTED in the real game.
+
 ## 0.96.180 - Pick a star, say "take me there"
 
 | You say | She does |

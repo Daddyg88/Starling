@@ -27,6 +27,19 @@
     ],
     [
      "sagittarius"
+    ],
+    [
+     "center",
+     "milky",
+     "way"
+    ],
+    [
+     "galactic",
+     "core"
+    ],
+    [
+     "center",
+     "galaxy"
     ]
    ],
    "a": "The centre of the galaxy is a supermassive black hole called Sagittarius A star. In Elite it sits about twenty five thousand nine hundred light years from Sol."
@@ -53,6 +66,32 @@
     [
      "distance",
      "sagittarius"
+    ],
+    [
+     "far",
+     "center",
+     "galaxy"
+    ],
+    [
+     "far",
+     "galactic",
+     "center"
+    ],
+    [
+     "far",
+     "sag"
+    ],
+    [
+     "light",
+     "year",
+     "center",
+     "galaxy"
+    ],
+    [
+     "light",
+     "year",
+     "galactic",
+     "center"
     ]
    ],
    "a": "Sagittarius A star is about twenty five thousand nine hundred light years from Sol."
@@ -80,6 +119,10 @@
     ],
     [
      "colonia"
+    ],
+    [
+     "far",
+     "colonia"
     ]
    ],
    "a": "Colonia is a cluster of systems about twenty two thousand light years from Sol, founded by the Colonia Council. It's a popular stop for explorers."
@@ -103,6 +146,24 @@
      "many",
      "stars",
      "elite"
+    ],
+    [
+     "how",
+     "many",
+     "system",
+     "elite"
+    ],
+    [
+     "big",
+     "galaxy"
+    ],
+    [
+     "large",
+     "galaxy"
+    ],
+    [
+     "size",
+     "galaxy"
     ]
    ],
    "a": "The Elite galaxy is a full scale model of the Milky Way, with around four hundred billion star systems."
@@ -123,6 +184,14 @@
     [
      "capital",
      "federation"
+    ],
+    [
+     "where",
+     "earth"
+    ],
+    [
+     "home",
+     "system"
     ]
    ],
    "a": "Sol is our home system, and the Federation's capital. Earth is the third planet."
@@ -141,6 +210,14 @@
      "where",
      "is",
      "achenar"
+    ],
+    [
+     "imperial",
+     "capital"
+    ],
+    [
+     "empire",
+     "based"
     ]
    ],
    "a": "The Empire's capital is Achenar."
@@ -159,6 +236,10 @@
      "where",
      "is",
      "alioth"
+    ],
+    [
+     "alliance",
+     "based"
     ]
    ],
    "a": "The Alliance's capital is Alioth."
@@ -177,6 +258,17 @@
     [
      "three",
      "superpowers"
+    ],
+    [
+     "major",
+     "power"
+    ],
+    [
+     "superpower"
+    ],
+    [
+     "three",
+     "power"
     ]
    ],
    "a": "There are three major powers: the Federation, the Empire and the Alliance, plus the independents."
@@ -202,6 +294,19 @@
      "who",
      "created",
      "elite"
+    ],
+    [
+     "make",
+     "game"
+    ],
+    [
+     "company",
+     "make",
+     "elite"
+    ],
+    [
+     "company",
+     "make"
     ]
    ],
    "a": "Frontier Developments makes Elite Dangerous. The original Elite in 1984 was by David Braben and Ian Bell."
@@ -226,6 +331,21 @@
      "elite",
      "dangerous",
      "release"
+    ],
+    [
+     "when",
+     "elite",
+     "release"
+    ],
+    [
+     "release",
+     "date",
+     "elite"
+    ],
+    [
+     "when",
+     "game",
+     "release"
     ]
    ],
    "a": "Elite Dangerous was released in December 2014."
@@ -239,6 +359,18 @@
     ],
     [
      "original",
+     "elite"
+    ],
+    [
+     "who",
+     "make",
+     "first",
+     "elite"
+    ],
+    [
+     "how",
+     "old",
+     "first",
      "elite"
     ]
    ],
@@ -281,6 +413,28 @@
     [
      "neutron",
      "supercharge"
+    ],
+    [
+     "boost",
+     "frame",
+     "shift",
+     "drive"
+    ],
+    [
+     "neutron",
+     "boost",
+     "jump",
+     "range"
+    ],
+    [
+     "neutron",
+     "star",
+     "boost"
+    ],
+    [
+     "neutron",
+     "star",
+     "jump"
     ]
    ],
    "a": "Fly into the jet cone of a neutron star in supercruise and your next hyperspace jump can go up to four times its normal range. Line up, stay in the cone, and watch the temperature."
@@ -298,6 +452,21 @@
      "white",
      "dwarf",
      "jump",
+     "range"
+    ],
+    [
+     "white",
+     "dwarf",
+     "jump"
+    ],
+    [
+     "white",
+     "dwarf",
+     "boost"
+    ],
+    [
+     "white",
+     "dwarf",
      "range"
     ]
    ],
@@ -322,6 +491,24 @@
     ],
     [
      "scoopable"
+    ],
+    [
+     "star",
+     "type",
+     "scoop"
+    ],
+    [
+     "safe",
+     "scoop"
+    ],
+    [
+     "class",
+     "star",
+     "scoop"
+    ],
+    [
+     "star",
+     "scoop"
     ]
    ],
    "a": "You can fuel scoop from O, B, A, F, G, K and M class stars. Remember the line, Oh Be A Fine Guy Kiss Me. Neutron stars, white dwarfs and black holes are not scoopable."
@@ -357,6 +544,15 @@
      "highest",
      "exploration",
      "rank"
+    ],
+    [
+     "highest",
+     "explorer",
+     "rank"
+    ],
+    [
+     "after",
+     "pathfinder"
     ]
    ],
    "a": "Exploration ranks run Aimless, Mostly Aimless, Scout, Surveyor, Trailblazer, Pathfinder, Ranger, Pioneer and finally Elite."
@@ -369,6 +565,12 @@
     ],
     [
      "highest",
+     "combat",
+     "rank"
+    ],
+    [
+     "after",
+     "dangerous",
      "combat",
      "rank"
     ]
@@ -388,6 +590,16 @@
     [
      "highest",
      "trade",
+     "rank"
+    ],
+    [
+     "highest",
+     "trading",
+     "rank"
+    ],
+    [
+     "highest",
+     "trader",
      "rank"
     ]
    ],
@@ -409,6 +621,10 @@
      "what",
      "is",
      "thargoid"
+    ],
+    [
+     "alien",
+     "elite"
     ]
    ],
    "a": "The Thargoids are a hostile insectoid alien species. Treat their ships very respectfully."
@@ -439,6 +655,17 @@
     [
      "fleet",
      "carrier"
+    ],
+    [
+     "what",
+     "is",
+     "carrier"
+    ],
+    [
+     "what",
+     "is",
+     "player",
+     "carrier"
     ]
    ],
    "a": "A fleet carrier is a huge player owned ship that can jump across the galaxy and act as a mobile base. It costs a lot to run."
@@ -456,6 +683,31 @@
      "carrier",
      "jump",
      "range"
+    ],
+    [
+     "fleet",
+     "carrier",
+     "jump"
+    ],
+    [
+     "carrier",
+     "jump"
+    ],
+    [
+     "what",
+     "carrier",
+     "range"
+    ],
+    [
+     "carrier",
+     "jump",
+     "range"
+    ],
+    [
+     "how",
+     "far",
+     "carrier",
+     "jump"
     ]
    ],
    "a": "A fleet carrier can jump up to five hundred light years at a time."
@@ -482,6 +734,15 @@
      "what",
      "is",
      "fsd"
+    ],
+    [
+     "hyperspace",
+     "drive"
+    ],
+    [
+     "frame",
+     "shift",
+     "drive"
     ]
    ],
    "a": "The frame shift drive is your ship's hyperspace engine. It's what lets you jump between star systems and fly in supercruise."
@@ -507,6 +768,14 @@
      "what",
      "is",
      "exobiologist"
+    ],
+    [
+     "bio",
+     "scanning"
+    ],
+    [
+     "biological",
+     "scan"
     ]
    ],
    "a": "Exobiology means finding, scanning and sampling alien plants and life on planets. Each species sold to Universal Cartographics earns a bonus."
@@ -564,6 +833,10 @@
      "landing",
      "pad",
      "sizes"
+    ],
+    [
+     "pad",
+     "size"
     ]
    ],
    "a": "Landing pads come in three sizes: small, medium and large. Your ship must fit one of them."
@@ -616,6 +889,18 @@
      "what",
      "is",
      "scarab"
+    ],
+    [
+     "planetary",
+     "buggy"
+    ],
+    [
+     "surface",
+     "vehicle"
+    ],
+    [
+     "planetary",
+     "vehicle"
     ]
    ],
    "a": "The SRV is your planetary buggy, launched from your ship to drive on surfaces. The Scarab is the standard one."
@@ -664,6 +949,10 @@
      "does",
      "mining",
      "work"
+    ],
+    [
+     "mine",
+     "asteroid"
     ]
    ],
    "a": "Mining means breaking up asteroids in a ring, for example with a mining laser or by prospecting, and collecting the metals and minerals to sell."
@@ -688,6 +977,18 @@
      "what",
      "is",
      "painite"
+    ],
+    [
+     "painite",
+     "worth"
+    ],
+    [
+     "find",
+     "painite"
+    ],
+    [
+     "painite",
+     "valuable"
     ]
    ],
    "a": "Painite is a rare mineral you find in metallic rings, and one of the most valuable things you can mine."

@@ -284,6 +284,12 @@
      "galaxy",
      "how",
      "many"
+    ],
+    [
+     "how",
+     "many",
+     "star",
+     "galaxy"
     ]
    ],
    "a": "Somewhere between one hundred and four hundred billion stars, nobody can count them exactly."
@@ -299,6 +305,15 @@
      "galaxy"
     ],
     [
+     "andromeda"
+    ],
+    [
+     "distance",
+     "andromeda"
+    ],
+    [
+     "how",
+     "far",
      "andromeda"
     ]
    ],

@@ -30,6 +30,7 @@ FUEL_NOT = {"scoop", "scooping", "scoops", "rat", "rats", "tritium", "price", "c
             "limpet", "limpets", "capacity"}
 ASKING = {"much", "many", "left", "remaining", "remain", "level", "levels", "percent", "percentage", "enough", "low", "got", "have", "my", "our",
           "how", "check", "whats", "what", "status", "gauge", "state", "condition", "at", "am", "are", "do", "does", "is"}
+NOT_MY_SHIP = {"carrier", "carriers", "fleet", "neutron", "dwarf", "dwarfs", "thargoid", "thargoids", "guardian", "guardians"}
 SELF = {"my", "i", "we", "our", "me", "have", "got", "left", "remaining", "level", "enough", "low", "percent", "much", "status", "condition"}
 HULL = {"hull", "armour", "armor", "integrity", "damaged", "damage", "hp"}
 SHIELDS = {"shield", "shields"}
@@ -114,6 +115,8 @@ class LiveAnswers:
 
     @staticmethod
     def _range(words, joined, state):
+        if _any(words, NOT_MY_SHIP):
+            return None                           # "how far can a fleet carrier jump" is a fact about the game, not your ship
         if not (("range" in words and ("jump" in words or "fsd" in words or "my" in words)) or ("far" in words and "jump" in words and "can" in words)):
             return None
         value = getattr(state, "max_jump_range", None)
