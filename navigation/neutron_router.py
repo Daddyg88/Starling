@@ -98,16 +98,17 @@ def _read_cache(path):
         with np.load(cache, allow_pickle=False) as data:
             if int(data["size"]) != source.st_size or int(data["mtime"]) != int(source.st_mtime):
                 return None
-            return data["blob"].tobytes(), data["offsets"], data["xyz"], data["arrival"]
+            scoop = data["scoop"] if "scoop" in data.files else np.zeros(len(data["xyz"]), dtype=np.uint16)     # copies made before 0.96.187 have none
+            return data["blob"].tobytes(), data["offsets"], data["xyz"], data["arrival"], scoop
     except (OSError, ValueError, KeyError, EOFError):
         return None
 
 
-def _write_cache(path, blob, offsets, xyz, arrival):
+def _write_cache(path, blob, offsets, xyz, arrival, scoop):
     try:
         source = os.stat(str(path))
         temp = _cache_path(path) + ".tmp.npz"
-        np.savez(temp, blob=np.frombuffer(blob, dtype=np.uint8), offsets=offsets, xyz=xyz, arrival=arrival,
+        np.savez(temp, blob=np.frombuffer(blob, dtype=np.uint8), offsets=offsets, xyz=xyz, arrival=arrival, scoop=scoop,
                  size=source.st_size, mtime=int(source.st_mtime))
         os.replace(temp, _cache_path(path))
     except OSError:
@@ -115,14 +116,15 @@ def _write_cache(path, blob, offsets, xyz, arrival):
 
 
 def _read_compact(path):
-    """(names blob, name offsets, coordinates, arrival distances) from the list file. Compact: millions of stars in about 150 MB."""
-    empty = (b"", np.zeros(1, dtype=np.int64), np.zeros((0, 3), dtype=np.float32), np.zeros(0, dtype=np.float32))
+    """(names blob, name offsets, coordinates, arrival distances, scoop distances) from the list file. Compact: millions of stars in about 175 MB.
+    scoop = light seconds to the nearest scoopable star in the same system (7th column of the list, 0 = none or not known)."""
+    empty = (b"", np.zeros(1, dtype=np.int64), np.zeros((0, 3), dtype=np.float32), np.zeros(0, dtype=np.float32), np.zeros(0, dtype=np.uint16))
     if not os.path.exists(str(path)):
         return empty
     cached = _read_cache(path)
     if cached is not None:
         return cached
-    blob, offsets, coords, arrival = bytearray(), array.array("q"), array.array("f"), array.array("f")
+    blob, offsets, coords, arrival, scoop = bytearray(), array.array("q"), array.array("f"), array.array("f"), array.array("H")
     complete = True
     try:
         with gzip.open(str(path), "rt", encoding="utf-8", newline="") as handle:
@@ -135,19 +137,25 @@ def _read_compact(path):
                     far = float(row[5])
                 except (IndexError, ValueError):
                     far = float("nan")                  # older lists have no arrival distance
+                try:
+                    near = min(65535, max(0, int(round(float(row[6])))))
+                except (IndexError, ValueError):
+                    near = 0                            # older lists have no scoop distance
                 offsets.append(len(blob))
                 blob += row[0].encode("utf-8") + b"\n"
                 coords.extend((x, y, z))
                 arrival.append(far)
+                scoop.append(near)
     except (OSError, EOFError):
         complete = False              # keep what was read, but do not save it as the ready-made copy
     offsets.append(len(blob))
     offsets_np = np.frombuffer(offsets, dtype=np.int64)
     coords_np = np.frombuffer(coords, dtype=np.float32).reshape(-1, 3)
     arrival_np = np.frombuffer(arrival, dtype=np.float32)
+    scoop_np = np.frombuffer(scoop, dtype=np.uint16)
     if complete and len(coords_np):
-        _write_cache(path, bytes(blob), offsets_np, coords_np, arrival_np)
-    return bytes(blob), offsets_np, coords_np, arrival_np
+        _write_cache(path, bytes(blob), offsets_np, coords_np, arrival_np, scoop_np)
+    return bytes(blob), offsets_np, coords_np, arrival_np, scoop_np
 
 
 def warm_up(path=None):
@@ -160,21 +168,23 @@ class NeutronRouter:
         self.last_stats = {}
         self._path = None
         if stars is not None:
-            blob, offsets, coords, arrival = bytearray(), [], [], []
+            blob, offsets, coords, arrival, scoop = bytearray(), [], [], [], []
             for row in stars:
                 name, pos = row[0], row[1]
                 offsets.append(len(blob))
                 blob += str(name).encode("utf-8") + b"\n"
                 coords.append(pos)
                 arrival.append(row[2] if len(row) > 2 else float("nan"))
+                scoop.append(int(row[3]) if len(row) > 3 and row[3] else 0)
             offsets.append(len(blob))
             self._blob = bytes(blob)
             self._offsets = np.array(offsets, dtype=np.int64)
             self._xyz = np.array(coords, dtype=np.float32).reshape(-1, 3)
             self._arrival = np.array(arrival, dtype=np.float32)
+            self._scoop = np.array(scoop, dtype=np.uint16)
         else:
             self._path = path or LIST_FILE
-            self._blob, self._offsets, self._xyz, self._arrival = _read_compact(self._path)
+            self._blob, self._offsets, self._xyz, self._arrival, self._scoop = _read_compact(self._path)
 
     @property
     def ready(self):
@@ -182,6 +192,19 @@ class NeutronRouter:
 
     def __len__(self):
         return len(self._xyz)
+
+    @property
+    def has_scoop_data(self):
+        """True when the list was built with the 'nearest scoopable star in the system' column (tools/build_neutron_list.py, 0.96.187+)."""
+        return len(self._scoop) == len(self._xyz) and bool(len(self._scoop)) and bool(self._scoop.any())
+
+    def scoop_ls(self, index):
+        """Light seconds from arrival to the nearest scoopable star in this star's system, or None (none there, or not known)."""
+        try:
+            value = int(self._scoop[index])
+        except (IndexError, ValueError):
+            return None
+        return value or None
 
     def name_of(self, i):
         return self._blob[self._offsets[i]:self._offsets[i + 1] - 1].decode("utf-8", "replace")

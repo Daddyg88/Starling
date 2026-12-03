@@ -1,4 +1,5 @@
 import gzip
+import csv
 import json
 import os
 import tempfile
@@ -76,11 +77,52 @@ class Builder(unittest.TestCase):
                   {"subType": "K (Yellow-Orange) Star", "distanceToArrival": 5}]
         line = (json.dumps({"name": "X", "id64": 7, "coords": {"x": 1, "y": 2, "z": 3}, "bodies": bodies}) + ",\n").encode()
         row = list(build.neutron_systems([b"[\n", line]))[0]
-        self.assertEqual(row, ("X", 1, 2, 3, 7, 0))
+        self.assertEqual(row, ("X", 1, 2, 3, 7, 0, 5))       # the K star is 5 ls away: that is the nearest scoopable star
 
     def test_missing_arrival_is_blank(self):
         line = (json.dumps({"name": "X", "id64": 7, "coords": {"x": 1, "y": 2, "z": 3}, "bodies": [{"subType": "Neutron Star"}]}) + ",\n").encode()
         self.assertEqual(list(build.neutron_systems([b"[\n", line]))[0][5], "")
+
+
+class ScoopColumn(unittest.TestCase):
+    def system(self, bodies):
+        line = (json.dumps({"name": "X", "id64": 7, "coords": {"x": 1, "y": 2, "z": 3}, "bodies": bodies}) + ",\n").encode()
+        return list(build.neutron_systems([b"[\n", line]))[0]
+
+    def test_only_scoopable_star_types_count(self):
+        n = {"subType": "Neutron Star", "type": "Star", "distanceToArrival": 0}
+        def star(kind, ls):
+            return {"type": "Star", "subType": kind, "distanceToArrival": ls}
+        self.assertEqual(self.system([n, star("M (Red dwarf) Star", 800)])[6], 800)
+        self.assertEqual(self.system([n, star("B (Blue-White super giant) Star", 90), star("K (Yellow-Orange) Star", 400)])[6], 90)
+        for kind in ("White Dwarf (DA) Star", "Black Hole", "L (Brown dwarf) Star", "T Tauri Star", "Herbig Ae/Be Star", "MS-type Star",
+                     "Wolf-Rayet Star", "C Star", "Y (Brown dwarf) Star", "Neutron Star"):
+            self.assertEqual(self.system([n, star(kind, 50)])[6], "", kind)
+
+    def test_planets_are_ignored(self):
+        n = {"subType": "Neutron Star", "type": "Star", "distanceToArrival": 0}
+        planet = {"type": "Planet", "subType": "K (Yellow-Orange) Star", "distanceToArrival": 3}
+        self.assertEqual(self.system([n, planet])[6], "")
+
+    def test_router_reads_the_column(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "n.csv.gz")
+            with gzip.open(path, "wt", encoding="utf-8", newline="") as handle:
+                w = csv.writer(handle)
+                w.writerow(("A Neutron", 0, 0, 0, 1, 10, 450))
+                w.writerow(("B Neutron", 100, 0, 0, 2, 10, ""))
+            r = NeutronRouter(path=path)
+            self.assertTrue(r.has_scoop_data)
+            self.assertEqual(r.scoop_ls(0), 450)
+            self.assertIsNone(r.scoop_ls(1))
+            again = NeutronRouter(path=path)            # from the ready-made copy this time
+            self.assertEqual(again.scoop_ls(0), 450)
+
+    def test_old_list_has_no_scoop_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "n.csv.gz")
+            write_list(path, [("A", 0, 0, 0, 1, 10)])
+            self.assertFalse(NeutronRouter(path=path).has_scoop_data)
 
 
 class Route(unittest.TestCase):
