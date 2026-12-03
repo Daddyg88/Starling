@@ -992,6 +992,63 @@
     ]
    ],
    "a": "Painite is a rare mineral you find in metallic rings, and one of the most valuable things you can mine."
+  },
+  {
+   "k": [
+    [
+     "other",
+     "players",
+     "instance"
+    ],
+    [
+     "notice",
+     "other",
+     "players"
+    ],
+    [
+     "see",
+     "other",
+     "players"
+    ],
+    [
+     "players",
+     "same",
+     "instance"
+    ],
+    [
+     "other",
+     "commanders",
+     "instance"
+    ],
+    [
+     "human",
+     "players",
+     "instance"
+    ],
+    [
+     "will",
+     "she",
+     "notice",
+     "other",
+     "human",
+     "players"
+    ],
+    [
+     "will",
+     "you",
+     "notice",
+     "other",
+     "players"
+    ],
+    [
+     "can",
+     "you",
+     "see",
+     "other",
+     "players"
+    ]
+   ],
+   "a": "In the game, other players in your instance show up on your radar and contacts, wing or not. I only read your journal, so I won't notice them myself."
   }
  ]
 }

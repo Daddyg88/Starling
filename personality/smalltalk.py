@@ -23,7 +23,7 @@ _FILL = r"(?:\s+(?:please|starling|commander|then|today|there|now|chat|everyone|
 
 # (key, regex). The text is lower case with punctuation removed.
 INTENTS = [
-    ("Talk_HowAreYou", r"(?:(?:hello|hi|hey|hiya|heya|howdy|yo|good (?:morning|afternoon|evening)|morning|evening)(?: there| everyone| chat)? )?(?:whats up|wh?[au]z+u+p|wh?[au]s+u+p|sup|how are you(?: doing| feeling| today| holding up)?|how(?: is|s) it going|are you (?:ok|okay|alright|all right|well|good)|you (?:ok|okay|alright)|how do you feel)"),
+    ("Talk_HowAreYou", r"(?:(?:hello|hi|hey|hiya|heya|howdy|yo|good (?:morning|afternoon|evening)|morning|evening)(?: there| everyone| chat)? )?(?:whats up|wh?[au]z+u+p|wh?[au]s+u+p|sup|how are you(?: doing| feeling| today| holding up)?|how(?: is|s) it going|are you (?:ok|okay|alright|all right|well|good)|you (?:ok|okay|alright)|how do you feel)(?: (?:ben|commander|cmdr|mate|buddy|friend|love|pal|there|today|tonight|then|starling|[a-z]+))?"),
     ("Talk_Joke", r"(?:tell me a joke|got any jokes|do you know any jokes|make me laugh|say something funny|tell a joke|joke|tell me (?:another|a different|one more|a new) joke|tell me another|another joke|one more joke|do you have another joke|got another joke|any more jokes|more jokes|a different joke)"),
     ("Talk_Chat", r"(?:talk to me|chat to me|chat with me|say something|keep me company|tell me something|i(?: am|m) bored|im bored|entertain me|speak to me)"),
     ("Talk_Here", r"(?:are you (?:there|listening|awake|still there|with me)|you there|can you hear me)"),

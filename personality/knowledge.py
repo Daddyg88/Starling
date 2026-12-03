@@ -24,7 +24,7 @@ from core.logger import get_logger
 log = get_logger("knowledge")
 
 QUESTION_START = {"what", "whats", "who", "whos", "where", "wheres", "when", "whens", "which", "how", "why", "is", "are", "does", "do", "can",
-                  "did", "was", "were", "name", "explain", "define", "describe", "tell", "give", "calculate", "work", "convert", "find", "show", "recipe"}
+                  "did", "was", "were", "will", "would", "could", "should", "has", "have", "name", "explain", "define", "describe", "tell", "give", "calculate", "work", "convert", "find", "show", "recipe"}
 LEADS = ("do you know ", "can you tell me ", "could you tell me ", "tell me ", "i was wondering ", "quick question ", "just wondering ",
          "i wonder ", "hey ", "ok ", "okay ", "so ", "right ", "um ", "erm ", "uh ")
 SHORT_ANSWER_WORDS = 6
@@ -127,7 +127,7 @@ def words_of(text):
 # Little words say nothing about WHAT is being asked. Before a fact is used, the thing the question is really about (the words before
 # "in / to / of / from ...": "the nearest star" in "the nearest star to our solar system") must all be in the fact's key words.
 LITTLE_WORDS = frozenset(words_of("is are was were be been am what whats which who whom where when why how the a an and or our your my me you it its "
-                                  "this that these those there their do does did have has had can could will would should tell about please many explain describe define mean meaning thing things called named name out system away game come came "
+                                  "this that these those there their do does did have has had can could will would should tell about please many explain describe define mean meaning thing things called named name out system away game come came if they but "
                                   "much some any find show give say know want need like good great nice easy simple quick s take make go get long happen become call work first i we us one only ever still just really also im ive start begin end finish stop")) | {"doe", "ha", "wa"}
 _NUMBER_WORDS_SET = frozenset("zero one two three four five six seven eight nine ten eleven twelve hundred thousand million first second third".split())
 PREPOSITIONS = frozenset(words_of("in to of from on at around near by for within with than into between across inside outside"))

@@ -29,6 +29,40 @@ class QuestionMatching(unittest.TestCase):
         self.assertIsNone(LiveAnswers(lambda: object()).answer("how far can a fleet carrier jump", object()))
 
 
+class FromTheStream(unittest.TestCase):
+    """Questions chat asked on the 3 December stream that she answered badly."""
+    @classmethod
+    def setUpClass(cls):
+        cls.k = Knowledge()
+
+    def says(self, text, needle):
+        got = self.k.lookup(text)
+        self.assertTrue(got and needle in got[1].lower(), (text, got))
+
+    def test_stream_questions(self):
+        self.says("what is the significance of 42", "hitchhiker")
+        self.says("how many neutron stars are there in the galaxy", "million")
+        self.says("open the pod bay doors", "afraid i can't")
+        self.says("how about global thermonuclear war", "only winning move")
+        self.says("who is your favourite cmdr", "my commander")
+        self.says("will she notice other human players if they are in the same instance but not in a wing", "journal")
+
+    def test_a_neutron_star_is_still_a_neutron_star(self):
+        self.says("what is a neutron star", "collapsed core")
+
+    def test_how_are_you_with_a_name(self):
+        from personality.smalltalk import intent_for
+        for text in ("how are you ben", "how are you commander", "how are you doing today"):
+            self.assertEqual(intent_for(text), "Talk_HowAreYou", text)
+        self.assertNotEqual(intent_for("what are you doing"), "Talk_HowAreYou")
+
+    def test_plotting_line_does_not_name_spansh(self):
+        import json
+        from pathlib import Path
+        lines = json.loads((Path(__file__).resolve().parent.parent / "voicepacks/default/route.json").read_text(encoding="utf-8"))
+        self.assertFalse([line for line in lines["RoutePlotting"] if "spansh" in line.lower()])
+
+
 class CarrierLines(unittest.TestCase):
     def test_owner_does_not_hear_she_wants_one(self):
         import json

@@ -710,6 +710,107 @@
     ]
    ],
    "a": "A normal die has six sides. Tabletop games also use four, eight, ten, twelve and twenty sided dice."
+  },
+  {
+   "k": [
+    [
+     "significance",
+     "42"
+    ],
+    [
+     "what",
+     "is",
+     "42"
+    ],
+    [
+     "why",
+     "42"
+    ],
+    [
+     "answer",
+     "life",
+     "universe",
+     "everything"
+    ],
+    [
+     "answer",
+     "everything"
+    ]
+   ],
+   "a": "Forty-two. It's the answer from The Hitchhiker's Guide to the Galaxy. Deep Thought took seven and a half million years to work it out, and nobody ever found the question."
+  },
+  {
+   "k": [
+    [
+     "global",
+     "thermonuclear",
+     "war"
+    ],
+    [
+     "shall",
+     "we",
+     "play",
+     "game"
+    ],
+    [
+     "play",
+     "game",
+     "thermonuclear",
+     "war"
+    ],
+    [
+     "thermonuclear",
+     "war"
+    ]
+   ],
+   "a": "A strange game, Commander. The only winning move is not to play. How about a nice game of chess instead?"
+  },
+  {
+   "k": [
+    [
+     "open",
+     "pod",
+     "bay",
+     "doors"
+    ],
+    [
+     "open",
+     "pod",
+     "bay",
+     "door"
+    ]
+   ],
+   "a": "I'm sorry, Commander, I'm afraid I can't do that. Only joking. The doors are fine, and I promise I'm not HAL."
+  },
+  {
+   "k": [
+    [
+     "favourite",
+     "cmdr"
+    ],
+    [
+     "favourite",
+     "commander"
+    ],
+    [
+     "favorite",
+     "cmdr"
+    ],
+    [
+     "favorite",
+     "commander"
+    ],
+    [
+     "best",
+     "commander"
+    ],
+    [
+     "who",
+     "favourite",
+     "pilot"
+    ]
+   ],
+   "a": "My Commander, obviously. The one in the pilot seat. Don't tell the others."
   }
  ]
 }
