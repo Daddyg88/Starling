@@ -2537,6 +2537,22 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.177 - Her own neutron plotter: fast, gap-proof, no internet for the destination
+
+Tested on the real list of 3,861,367 neutron systems. What was wrong, and what changed:
+
+| Problem | Fix |
+|---|---|
+| The whole list was held as Python objects (about 1 GB) | Held as compact arrays (about 330 MB), loaded once and kept |
+| A search grid over every star was rebuilt on every plot (5 to 6 s) | Only stars in a band around the straight line are searched |
+| A gap with no neutron stars made the route fail or walk the rest | She hops over the gap to the next stars and keeps boosting |
+| Searches could run for minutes | The search leans toward the goal and stops after 25 seconds |
+| The destination needed Spansh for its position | `navigation/system_names.py` works the position out from the system name |
+
+The big picture of the list shows a cross of almost no stars through the middle of the galaxy. The cause is unknown, so she simply treats any empty space as a gap to jump across.
+
+How to test: pretend Spansh is down (or wait for it to fail), say a destination, and check the route.
+
 ## 0.96.176 - Mood decides her AI chat
 
 * personality/llm.py: SYSTEM now ends with `{style}{context} {mood}` (the banter, flirty, swear and dark styles come first, the mood last). New `MOOD_FIRST`, `COLD_MOODS` (Upset, Frustrated) and `COLD_RULE`; for cold moods the SPICY_STYLE is not added and COLD_RULE is. Before, the one-line mood came first and the long flirty text after it won.

@@ -1,0 +1,52 @@
+import unittest
+
+from navigation import system_names as sn
+from navigation.neutron_router import NeutronRouter, dist
+
+# real systems from the neutron list: name -> true position
+REAL = {
+    "Eorgh Prooe CQ-Y f0": (-10922.34375, -1762.6875, 19756.34375),
+    "Greou Eorg KX-U e2-0": (-28073.90625, -1097.84375, 3332.40625),
+    "Greou Eorg JR-W e1-0": (-27652.9375, -1135.71875, 3113.375),
+    "Greou Hypeia QX-U e2-0": (-27199.0, -1082.96875, 13638.9375),
+}
+
+
+def table():
+    return sn.learn_sectors([(n, p) for n, p in REAL.items()])
+
+
+class DecodeFromName(unittest.TestCase):
+    def test_lands_inside_the_cube(self):
+        sectors = table()
+        for name, real in REAL.items():
+            guess, error = sn.decode(name, sectors)
+            self.assertLessEqual(dist(guess, real), error + 1, name)
+
+    def test_a_different_system_in_a_known_sector(self):
+        guess, _ = sn.decode("Greou Eorg PD-T e3-0", table())          # real position (-28035, -1116, 3417)
+        self.assertLess(dist(guess, (-28035.15625, -1116.25, 3417.0)), 140)
+
+    def test_unknown_sector_or_hand_named_system_gives_nothing(self):
+        self.assertIsNone(sn.decode("Nowhere Land AB-C d1", table()))
+        self.assertIsNone(sn.decode("Sol", table()))
+        self.assertIsNone(sn.decode("", table()))
+
+    def test_big_cubes_are_too_rough(self):
+        self.assertIsNone(sn.decode("Greou Eorg AA-A h0", table()))
+
+    def test_a_name_in_two_places_is_dropped(self):
+        both = sn.learn_sectors([("Odd Sector AA-A d1-0", (0.0, 0.0, 0.0)), ("Odd Sector AA-A d1-1", (30000.0, 0.0, 0.0))])
+        self.assertIsNone(both["Odd Sector"])
+        self.assertIsNone(sn.decode("Odd Sector BB-B d1-0", both))
+
+    def test_router_locate_uses_list_then_name(self):
+        router = NeutronRouter([(n, p) for n, p in REAL.items()])
+        self.assertEqual(router.locate("Eorgh Prooe CQ-Y f0"), REAL["Eorgh Prooe CQ-Y f0"])
+        guess = router.locate("Greou Eorg PD-T e3-0")
+        self.assertIsNotNone(guess)
+        self.assertIsNone(router.locate("Sol"))
+
+
+if __name__ == "__main__":
+    unittest.main()

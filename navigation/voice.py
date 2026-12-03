@@ -788,13 +788,13 @@ class RouteVoice:
         if not self.settings.get("neutron.local_backup", True):
             return None
         try:
-            from navigation.neutron_router import NeutronRouter
-            router = NeutronRouter()
+            from navigation.neutron_router import shared_router
+            router = shared_router()
             if not router.ready:
                 return None
             state = self.state_provider()
-            start = getattr(state, "star_pos", None) or router.find(here)
-            goal = router.find(target)
+            start = getattr(state, "star_pos", None) or router.locate(here)
+            goal = router.locate(target)             # in the list, or worked out from the system's name (no internet)
             if goal is None:
                 try:
                     goal = self.spansh.coordinates(target)
