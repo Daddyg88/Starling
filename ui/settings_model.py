@@ -99,6 +99,7 @@ RECORD_COUNTDOWN = [("3 seconds", 3), ("5 seconds", 5), ("10 seconds", 10)]
 RANGE_MARGIN = [("Full range (100%)", 1.0), ("Safe (95%)", 0.95), ("Safer, with cargo (90%)", 0.9), ("Heavy cargo (85%)", 0.85), ("Very heavy (80%)", 0.8)]
 ROUTE_EFFICIENCY = [("Fewest jumps (40)", 40), ("Balanced (60)", 60), ("Most neutron stops (80)", 80), ("Strict neutron route (100)", 100)]
 SUPERCHARGE = [("Normal (x4)", 4), ("Special (x6)", 6)]
+NORMAL_UNDER = [("500 light years", 500), ("1000 light years", 1000), ("1500 light years", 1500), ("2500 light years", 2500), ("Never (always neutron)", 0)]
 MERIT_POWERS = [("From the game (what the journal says)", "")] + [(p, p) for p in (
     "Aisling Duval", "Archon Delaine", "Arissa Lavigny-Duval", "Denton Patreus", "Edmund Mahon", "Felicia Winters",
     "Jerome Archer", "Li Yong-Rui", "Nakato Kaine", "Pranav Antal", "Yuri Grom", "Zemina Torval")]
@@ -378,7 +379,7 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("talk.antixeno", "She calls out Thargoid ships", "toggle",
                   help="When you target a Thargoid (scout, cyclops, basilisk, medusa, hydra, orthrus...) she names it. Off = quiet, safety warnings are never silenced"),
         ]),
-        Page("navigation", "Navigation", "Neutron routes. Say 'Starling, plot a neutron route to Colonia'. She asks Spansh (spansh.co.uk) and copies each waypoint to your clipboard for the galaxy map search.", [
+        Page("navigation", "Navigation", "Routes. Pick a star in the galaxy map and say 'take me there' (or 'take me here', 'go there', 'plot it', 'how far is it'): under 1500 light years she plots a normal route, over it a neutron route. Or say 'Starling, plot a neutron route to Colonia'. For neutron routes she asks Spansh (spansh.co.uk) and copies each waypoint to your clipboard for the galaxy map search.", [
             Field("neutron.enabled", "Neutron route plotter", "toggle"),
             Field("engineers.neutron_over_ly", "Engineer farther than this many light years: neutron route", "text", placeholder="1000",
                   help="\"Take me to Felicity Farseer\": closer than this she uses the galaxy map plotter, farther she asks Spansh for a neutron route"),
@@ -416,6 +417,10 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("neutron.compare_log", "Check her own plotter against Spansh in the log", "toggle",
                   help="After Spansh answers she quietly plots the same trip with her own list and writes both jump counts to the log, "
                        "so you can see how close she is. Nothing is sent anywhere. Needs the neutron list"),
+            Field("neutron.normal_under_ly", "Normal route instead of neutron under (light years)", "choice", NORMAL_UNDER,
+                  help="When you say 'take me there' (or 'plot a route to my target'), a destination closer than this gets an ordinary route in the galaxy map "
+                       "and she says 'Route plotted'. Further away she plots a neutron route and says 'Neutron route plotted'. "
+                       "Saying the word neutron ('plot a neutron route to ...') always plots a neutron route"),
             Field("neutron.announce", "She tells me the next waypoint", "toggle"),
         ]),
         Page("overlays", "Overlays", "Everything that draws on top of the game, in one place. Drag the coloured boxes on the picture to where you want them on your screen: they are saved the moment you let go and the real overlay moves to match. The picture is a drawing of a cockpit; press 'Use my own screenshot' to line them up on a real one. Overlays need Elite in Borderless or Windowed mode.", [
@@ -691,7 +696,7 @@ SIDEBAR_GROUPS = [
 # Everyday switches stay in view; these are under each page's collapsed "Advanced" button (timings, thresholds, rarely changed things).
 ADVANCED_KEYS = frozenset("""stt.energy_threshold stt.model ptt.beep ptt.skip_wake voidcompass.port watcher.hush watcher.wait_for_calm
 recorder.seconds recorder.countdown commands.require_game_focus engineers.neutron_over_ly dssa.neutron_over_ly neutron.range_margin
-neutron.supercharge neutron.auto_x6 neutron.emergency neutron.compare_log mining.fav6 mining.fav7 mining.fav8 mining.fav9 mining.fav10
+neutron.supercharge neutron.auto_x6 neutron.emergency neutron.compare_log neutron.normal_under_ly mining.fav6 mining.fav7 mining.fav8 mining.fav9 mining.fav10
 streaming.hold_max streaming.user_cooldown streaming.action_cooldown streaming.ask_cooldown streaming.blocked_words streaming.window_pin
 streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker hologram.sparks hologram.idle_loop hologram.poses
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down

@@ -378,6 +378,145 @@ class VoiceTests(unittest.TestCase):
         self.assertIsNotNone(route)
         self.assertEqual(route[-1]["system"], "Hand Named")
 
+    # ---- the 1500 light year rule and the simple phrases ----
+    def _rule(self, miles, **values):
+        """A voice with a known destination `miles` away and a galaxy map macro that records what it was asked."""
+        self.build(**values)
+        self._fresh_known()
+        self.v._warm_list = lambda: None
+        self.state.star_pos = (0.0, 0.0, 0.0)
+        self.v.known.learn("Far Star", (float(miles), 0.0, 0.0))
+        self.macro = []
+        self.v.plot_macro = lambda system: self.macro.append(system) or (True, "")
+        return self.v
+
+    def test_close_by_gets_a_normal_route(self):
+        v = self._rule(500)
+        v.follower.set_route([dict(w) for w in ROUTE], "Colonia", "Sol")            # an old neutron route is dropped
+        v.try_handle("plot a route to far star")
+        self.assertEqual(self.macro, ["Far Star"])
+        self.assertEqual(self.keys(), ["RoutePlotted"])
+        self.assertEqual([c for c in self.spansh.asked if c[0] == "route"], [])
+        self.assertFalse(self.f.active)
+        self.assertEqual(self.narr.said[-1][1]["distance"], 500)
+
+    def test_far_away_gets_a_neutron_route(self):
+        v = self._rule(3000)
+        v.try_handle("plot a route to far star")
+        self.assertEqual(self.macro, [])
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+        self.assertEqual(len([c for c in self.spansh.asked if c[0] == "route"]), 1)
+
+    def test_exactly_at_the_limit_is_a_neutron_route(self):
+        self._rule(1500).try_handle("plot a route to far star")
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+        self._rule(1499).try_handle("plot a route to far star")
+        self.assertEqual(self.keys(), ["RoutePlotted"])
+
+    def test_saying_neutron_always_plots_a_neutron_route(self):
+        self._rule(200).try_handle("plot a neutron route to far star")
+        self.assertEqual(self.macro, [])
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+
+    def test_distance_unknown_means_neutron(self):
+        v = self._rule(100)
+        v.known = type(v.known)(Path(tempfile.mkdtemp()) / "other.json")          # forget where Far Star is
+        v.try_handle("plot a route to far star")
+        self.assertEqual(self.macro, [])
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+
+    def test_the_limit_is_a_setting(self):
+        self._rule(600, neutron__normal_under_ly=500).try_handle("plot a route to far star")
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+        self._rule(600, neutron__normal_under_ly=0).try_handle("plot a route to far star")
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+
+    def test_no_galaxy_map_macro_falls_back_to_neutron(self):
+        v = self._rule(100)
+        v.plot_macro = None
+        v.try_handle("plot a route to far star")
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+
+    def test_macro_trouble_is_spoken(self):
+        v = self._rule(100)
+        v.plot_macro = lambda system: (False, "this is not a safe moment to open the galaxy map")
+        v.try_handle("plot a route to far star")
+        self.assertEqual(self.keys(), ["RouteFailed"])
+        self.assertIn("safe moment", self.narr.said[-1][1]["reason"])
+        self.assertFalse(v._busy)
+
+    def test_simple_phrases_use_the_star_picked_in_the_game(self):
+        for phrase in ("take me here", "take me there", "go there", "go here", "head there", "fly me there", "take me to the target",
+                       "take me to my target", "bring me to my destination", "plot it", "plot that", "navigate there", "take us there",
+                       "let's go there", "take me to the star I selected", "plot a route to my target", "plot me a course to the target",
+                       "set a course for that star", "lead me there"):
+            v = self._rule(400)
+            v.game_target = lambda: "Far Star"
+            self.assertIsNotNone(v.try_handle(phrase), phrase)
+            self.assertEqual(self.macro, ["Far Star"], phrase)
+            self.assertEqual(self.keys(), ["RoutePlotted"], phrase)
+
+    def test_simple_phrases_far_away_are_neutron(self):
+        v = self._rule(5000)
+        v.game_target = lambda: "Far Star"
+        v.try_handle("take me there")
+        self.assertEqual(self.keys(), ["RoutePlotting", "RouteReady"])
+
+    def test_nothing_picked_in_the_game(self):
+        v = self._rule(400)
+        v.game_target = lambda: ""
+        v.try_handle("take me there")
+        self.assertEqual(self.keys(), ["RouteNoDestination"])
+
+    def test_other_sentences_still_go_elsewhere(self):
+        v = self._rule(400)
+        for phrase in ("take me to the galaxy map", "go to the system map", "take it", "go home", "plot a route", "fly the ship",
+                       "take me to the station", "head to the bar"):
+            self.assertIsNone(v.try_handle(phrase), phrase)
+
+    def test_route_already_plotted_in_the_game_is_not_plotted_again(self):
+        v = self._rule(400)
+        folder = Path(tempfile.mkdtemp())
+        (folder / "NavRoute.json").write_text(json.dumps({"Route": [{"StarSystem": "Near", "StarPos": [1, 2, 3]},
+                                                                    {"StarSystem": "Far Star", "StarPos": [400, 0, 0]}]}))
+        v.journal_folder_provider = lambda: folder
+        v.try_handle("plot a route to far star")
+        self.assertEqual(self.macro, [])
+        self.assertEqual(self.keys(), ["RoutePlotted"])
+
+    def test_distance_comes_from_the_route_plotted_in_the_game(self):
+        v = self._rule(400)
+        v.known = type(v.known)(Path(tempfile.mkdtemp()) / "other.json")
+        folder = Path(tempfile.mkdtemp())
+        (folder / "NavRoute.json").write_text(json.dumps({"Route": [{"StarSystem": "Far Star", "StarPos": [800.0, 0.0, 0.0]}]}))
+        v.journal_folder_provider = lambda: folder
+        self.assertEqual(round(v._distance_to("far star")), 800)
+
+    def test_how_far_is_it(self):
+        v = self._rule(2300)
+        v.game_target = lambda: "Far Star"
+        self.assertIn("2300", v.try_handle("how far is it"))
+        key, fields = self.narr.said[-1]
+        self.assertEqual((key, fields["distance"]), ("RouteDistance", 2300))
+        self.assertIn("neutron", fields["kind"])
+        self._rule(300)
+        self.v.game_target = lambda: "Far Star"
+        self.v.try_handle("how far is my target")
+        self.assertIn("normal", self.narr.said[-1][1]["kind"])
+
+    def test_how_far_with_an_unknown_place(self):
+        v = self._rule(300)
+        v.known = type(v.known)(Path(tempfile.mkdtemp()) / "other.json")
+        v.game_target = lambda: "Nowhere"
+        v.try_handle("how far is it")
+        self.assertEqual(self.keys(), ["RouteFailed"])
+
+    def test_how_far_while_following_a_route_is_still_the_route_status(self):
+        v = self._rule(300)
+        v.follower.set_route([dict(w) for w in ROUTE], "Colonia", "Sol")
+        v.try_handle("how far is it")
+        self.assertEqual(self.keys(), ["RouteStatus"])
+
     def test_next_status_cancel_replot(self):
         self.build()
         self.v.try_handle("plot a neutron route to colonia")
@@ -422,10 +561,11 @@ class RunnerHookTests(unittest.TestCase):
 class NarratorTests(unittest.TestCase):
     def test_every_route_line_exists_for_every_mood_and_formats(self):
         pool = dialogue()
-        keys = ["RoutePlotting", "RouteReady", "RouteNeutronNext", "RouteNext", "RouteNextAgain", "RouteStatus",
+        keys = ["RoutePlotted", "RouteDistance", "RoutePlotting", "RouteReady", "RouteNeutronNext", "RouteNext", "RouteNextAgain", "RouteStatus",
                 "RouteArrived", "RouteCancelled", "RouteNone", "RouteNoDestination", "RouteNoLocation",
                 "RouteNoRange", "RouteFailed"]
-        fields = dict(destination="Colonia", next="Neutron A", jumps=3, stops=2, left=9, clip=" On clipboard.", reason="why", count="3 waypoints to go.")
+        fields = dict(destination="Colonia", next="Neutron A", jumps=3, stops=2, left=9, clip=" On clipboard.", reason="why", count="3 waypoints to go.",
+                      distance=500, kind="That's a normal route.")
         for key in keys:
             for mood in ("Close", "Friendly", "Neutral", "Sarcastic", "Frustrated"):
                 self.assertTrue(pool.pool(key, mood, False, False), (key, mood))

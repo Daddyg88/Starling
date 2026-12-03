@@ -13,21 +13,21 @@
   "Anywhere you like. Plotting to {destination} now."
  ],
  "RouteReady": [
-  "Route ready, Commander. {left} jumps in total with {stops} neutron stops. First waypoint is {next}, {jumps} jumps from here. {count}{clip}",
-  "Done. {stops} neutron stops, {left} jumps to {destination}. Head for {next} first. {count}{clip}",
-  "All set. First stop is {next}, {jumps} jumps away. {left} jumps overall. {count}{clip}"
+  "Neutron route plotted, Commander. {left} jumps in total with {stops} neutron stops. First waypoint is {next}, {jumps} jumps from here. {count}{clip}",
+  "Neutron route plotted. {stops} neutron stops, {left} jumps to {destination}. Head for {next} first. {count}{clip}",
+  "Neutron route plotted. First stop is {next}, {jumps} jumps away. {left} jumps overall. {count}{clip}"
  ],
  "RouteReady_Sarcastic": [
-  "There. {left} jumps to {destination}, try not to get lost. First waypoint is {next}. {count}{clip}"
+  "Neutron route plotted. {left} jumps to {destination}, try not to get lost. First waypoint is {next}. {count}{clip}"
  ],
  "RouteReady_Friendly": [
-  "Lovely, we have a route. {left} jumps to {destination}, starting with {next}. {count}{clip}"
+  "Neutron route plotted. Lovely, {left} jumps to {destination}, starting with {next}. {count}{clip}"
  ],
  "RouteReady_Close": [
-  "Our route is ready, my favourite Commander. First stop {next}, {left} jumps in all. {count}{clip}"
+  "Neutron route plotted, my favourite Commander. First stop {next}, {left} jumps in all. {count}{clip}"
  ],
  "RouteReady_Frustrated": [
-  "Route's done. {left} jumps. First waypoint {next}. {count}{clip}"
+  "Neutron route plotted. {left} jumps. First waypoint {next}. {count}{clip}"
  ],
  "RouteNeutronNext": [
   "Neutron star reached. Supercharge, then head for {next}, {jumps} jumps. {count}{clip}",
@@ -173,5 +173,24 @@
  "PoiManual": [
   "Nearest point of interest is {poi}, about {distance} light years away. It's on your clipboard. Paste it into the galaxy map and plot a course.",
   "Found {poi}. It's on your clipboard for the galaxy map search."
+ ],
+ "RoutePlotted": [
+  "Route plotted.",
+  "Route plotted, Commander.",
+  "Route plotted. Only {distance} light years, so a normal route will do.",
+  "Route plotted. {destination} is {distance} light years away."
+ ],
+ "RoutePlotted_Sarcastic": [
+  "Route plotted. It's only {distance} light years, even you can manage that."
+ ],
+ "RoutePlotted_Close": [
+  "Route plotted, my favourite Commander."
+ ],
+ "RoutePlotted_Frustrated": [
+  "Route plotted."
+ ],
+ "RouteDistance": [
+  "{destination} is about {distance} light years from here. {kind}",
+  "It's {distance} light years to {destination}. {kind}"
  ]
 }

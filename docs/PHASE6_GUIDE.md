@@ -2537,6 +2537,17 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.180 - Pick a star, say "take me there"
+
+| You say | She does |
+|---|---|
+| take me here / take me there / go there / take me to my target / plot it / plot a route to my target | Star under 1500 light years: a normal galaxy map route, "Route plotted". Over 1500: a neutron route, "Neutron route plotted" |
+| plot a neutron route to ... | Always a neutron route |
+| how far is it / how far is my target | Tells you the distance and which kind of route it would be |
+| replot the route | A new neutron route from where you are |
+
+The 1500 is a setting: Navigation, "Normal route instead of neutron under (light years)".
+
 ## 0.96.179 - Her own plotter: fast start, memory, self-check, use-first switch
 
 | Thing | What it does | Where |

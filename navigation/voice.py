@@ -59,6 +59,18 @@ _EMERGENCY = re.compile(r"\b(emergency (protocol|route|plot|plotter)|(i m|i am|w
 # "take me to the nearest point of interest": a normal galaxy map course, NO neutron route afterwards
 _NEAREST_POI = re.compile(r"\b(nearest|closest|near by|nearby)\b.*\b(poi|point of interest|points of interest|landmark|beacon|nav marker|navigation beacon)\b|"
                           r"\b(poi|point of interest|landmark)\b.*\b(nearest|closest|near me|near by|nearby)\b")
+# Simple things to say once a star is picked in the galaxy map: "take me there", "go here", "plot it". The 1500 ly rule decides
+# between a normal route and a neutron route (unless the word neutron was said).
+_TARGET_WORDS = (r"(?:here|there|that star|that system|this star|this system|the target|my target|the destination|my destination|"
+                 r"the target star|the target system|the selected (?:star|system)|my selected (?:star|system)|the (?:star|system) (?:i|we) "
+                 r"(?:picked|selected|chose|set|targeted)|where (?:i|we) (?:picked|selected|chose|set))")
+_GO_TARGET = re.compile(r"^(?:let s )?(?:\w+ ){0,2}?(?:take|bring|fly|lead|guide|navigate|head|go|travel|plot|route|set a course|lay in a course)(?: me| us)?"
+                        r"(?: a (?:route|course))?(?: over| out)?(?: to| for| towards?)? " + _TARGET_WORDS + "$")
+_GO_IT = re.compile(r"^(?:\w+ ){0,2}?(?:plot|route|navigate|set a course for|lay in a course for) (?:it|that|that one|this one)$")
+_HOW_FAR_TARGET = re.compile(r"^how far (?:away )?(?:is|s) (?:it|that|there|that star|that system|the target|my target|the destination|my destination)(?: away)?$|"
+                             r"^how far (?:is it )?(?:to|from here to) (?:the )?(?:target|destination|there)$|"
+                             r"^what s the distance to (?:the )?(?:target|destination)$")
+_FORCE_NEUTRON = re.compile(r"\b(neutron|highway|trail)\b")
 _NEXT = re.compile(r"\b(next (waypoint|stop|neutron|neutron star|star)|where (to )?next|where s the next|waypoint again|repeat the waypoint)\b")
 _STATUS = re.compile(r"\b(how far|how much (further|farther|left)|how many (jumps|stops|neutron).*left|route status|how s the route|jumps left|stops left)\b")
 _CANCEL = re.compile(r"\b(cancel|clear|stop|abandon|forget|scrap|delete|drop|reset|remove)\b.*\b(neutron route|the route|my route|route|root|course|plot|neutron plotter|emergency)\b")
@@ -302,6 +314,8 @@ class RouteVoice:
         saved = self._save_bookmark(said)
         if saved is not None:
             return saved
+        if _GO_TARGET.match(said) or _GO_IT.match(said):         # before the engineers: 'the target' sounds a bit like 'The Sarge'
+            return self.plot("my target", neutron=False)             # the star picked in the galaxy map
         asked_titan = titans.parse(self.titans, said)
         if asked_titan is not None:
             return self.titan_asked(*asked_titan)
@@ -326,15 +340,17 @@ class RouteVoice:
         found = _CARRIER_GO.search(said)
         if found:
             return self.plot(found.group("dest"))
+        if _HOW_FAR_TARGET.match(said) and (not self.follower.active or "target" in said or "destination" in said):
+            return self.distance_to_target()
         found = _PLOT.search(said)
         if found:
-            return self.plot(found.group("dest"))
+            return self.plot(found.group("dest"), neutron=bool(_FORCE_NEUTRON.search(said)))
         if _PLOT_BARE.search(said) and not _PLOT_NEXT.search(said):
             return self.plot("my target")
         if _EMERGENCY.search(said):
             return self.start_emergency()
         if _REPLOT.search(said):
-            return self.plot(self.follower.destination or str(self.settings.get("neutron.destination", "")))
+            return self.plot(self.follower.destination or str(self.settings.get("neutron.destination", "")), neutron=True)
         if _CANCEL.search(said) and (self.follower.active or self._emergency or re.search(r"\b(route|root|course|emergency)\b", said)):
             self.titan_goal = None
             had = self.follower.active or bool(self._emergency)
@@ -406,7 +422,9 @@ class RouteVoice:
         return "%d jumps left" % self.follower.total_jumps_left()
 
     # ---- plotting (on its own thread: Spansh can take a while) ----
-    def plot(self, destination_text):
+    def plot(self, destination_text, neutron=True):
+        """neutron=True always plots a neutron route. neutron=False applies the distance rule: under neutron.normal_under_ly
+        (1500) she plots a normal route in the game's galaxy map, over it a neutron route."""
         self.titan_goal = None            # a different destination: the Titan story stops
         spoken = _TAIL.sub("", clean(destination_text)).strip()
         key = None if spoken in self._my_favourites() else slot_key(spoken)
@@ -425,9 +443,79 @@ class RouteVoice:
         if self._busy:
             return "Already plotting."
         self._busy = True
-        self.narrator.say("RoutePlotting", {"destination": name})
-        self.spawn(lambda: self._plot_now(name))
-        return "Plotting a neutron route to %s" % name
+        if neutron:
+            self.narrator.say("RoutePlotting", {"destination": name})          # with the rule on, she says what she plots once she knows the distance
+        self.spawn(lambda: self._plot_now(name, rule=not neutron))
+        return ("Plotting a neutron route to %s" if neutron else "Plotting a route to %s") % name
+
+    # ---- the 1500 ly rule: how far is it, and so which kind of route ----
+    def normal_limit(self):
+        try:
+            return float(self.settings.get("neutron.normal_under_ly", 1500) or 0)
+        except (TypeError, ValueError):
+            return 1500.0
+
+    def _distance_to(self, name):
+        """Light years from here to a system, or None when we can't tell. Uses what she has: remembered positions, the route
+        plotted in the game, her neutron list (and the name itself), and last of all Spansh."""
+        state = self.state_provider()
+        start = getattr(state, "star_pos", None)
+        if not start:
+            return None
+        goal = self.known.get(name)
+        if goal is None:
+            try:
+                provider = getattr(self, "journal_folder_provider", None)
+                from navigation.game_target import read_positions
+                goal = read_positions(provider() if provider else None).get(str(name).casefold())
+            except Exception:
+                goal = None
+        if goal is None:
+            try:
+                from navigation import neutron_router
+                if os.path.exists(str(neutron_router.LIST_FILE)):
+                    goal = neutron_router.shared_router().locate(name)
+            except Exception:
+                log.exception("Could not look the destination up in her own list")
+        if goal is None:
+            try:
+                goal = self.spansh.coordinates(name)
+            except Exception:
+                goal = None
+        if goal is None:
+            return None
+        self.known.learn(name, goal)
+        return distance(tuple(start), tuple(goal))
+
+    def distance_to_target(self):
+        """'How far is it?' for the star picked in the galaxy map."""
+        name = self._target_in_game() or str(self.settings.get("neutron.destination", "") or "").strip()
+        if not name:
+            self.narrator.say("RouteNoDestination")
+            return "No destination."
+        miles = self._distance_to(name)
+        if miles is None:
+            self.narrator.say("RouteFailed", {"reason": "I don't know where %s is." % name})
+            return "Don't know where %s is." % name
+        kind = "That's a normal route." if miles < self.normal_limit() else "That's far enough for a neutron route."
+        self.narrator.say("RouteDistance", {"destination": name, "distance": round(miles), "kind": kind})
+        return "%s is %d light years away." % (name, round(miles))
+
+    def _plot_normal(self, name, miles):
+        """Close by: an ordinary route in the game's galaxy map (her galaxy map macro), no neutron stops."""
+        self.follower.clear()                                  # an old neutron route would only get in the way
+        provider = getattr(self, "journal_folder_provider", None)
+        try:
+            from navigation.game_target import read_target
+            already = bool(provider) and read_target(provider()).casefold() == name.casefold()
+        except Exception:
+            already = False
+        if not already:
+            ok, reason = self.plot_macro(name)
+            if not ok:
+                self.narrator.say("RouteFailed", {"reason": reason or "I couldn't plot it."})
+                return
+        self.narrator.say("RoutePlotted", {"destination": name, "distance": round(miles)})
 
     # ---- "take me to Felicity Farseer" ----
     def _engineer_asked(self, said):
@@ -861,7 +949,7 @@ class RouteVoice:
                 self._arrivals = 0
                 self.known.save()
 
-    def _plot_now(self, name):
+    def _plot_now(self, name, rule=False):
         try:
             state = self.state_provider()
             here = getattr(state, "system", None) if state is not None else None
@@ -869,6 +957,11 @@ class RouteVoice:
             if not here:
                 self.narrator.say("RouteNoLocation")
                 return
+            if rule:                                    # 'take me there': near = a normal route, far = neutron
+                miles = self._distance_to(name) if self.plot_macro is not None else None
+                if miles is not None and miles < self.normal_limit():
+                    return self._plot_normal(name, miles)
+                self.narrator.say("RoutePlotting", {"destination": name})
             if rng <= 0:
                 self.narrator.say("RouteNoRange")
                 return

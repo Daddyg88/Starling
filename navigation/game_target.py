@@ -42,3 +42,22 @@ def read_target(folder):
         if isinstance(name, str) and name.strip():
             return name.strip()
     return ""
+
+
+def read_positions(folder):
+    """{system name in lower case: (x, y, z)} for every system of the route plotted in the game (NavRoute.json has StarPos for each)."""
+    if not folder:
+        return {}
+    try:
+        with open(Path(folder) / "NavRoute.json", "r", encoding="utf-8") as handle:
+            route = json.load(handle).get("Route") or []
+    except (OSError, ValueError, AttributeError):
+        return {}
+    out = {}
+    for hop in route:
+        try:
+            name, pos = hop["StarSystem"].strip(), hop["StarPos"]
+            out[name.casefold()] = (float(pos[0]), float(pos[1]), float(pos[2]))
+        except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+            continue
+    return out

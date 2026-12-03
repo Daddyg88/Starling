@@ -256,7 +256,7 @@ class Log29OctTests(unittest.TestCase):
             self.assertEqual(self.voice()[0].try_handle(said), "Plotting a neutron route to " + expected)
 
     def test_microphone_two_means_to(self):
-        self.assertEqual(self.voice()[0].try_handle("plot route 2 LFT 509"), "Plotting a neutron route to LFT 509")
+        self.assertEqual(self.voice()[0].try_handle("plot route 2 LFT 509"), "Plotting a route to LFT 509")
         self.assertEqual(self.voice()[0].try_handle("plot neutron route too sol"), "Plotting a neutron route to Sol")
 
     def test_a_bare_catalogue_name_asks_for_the_number(self):
