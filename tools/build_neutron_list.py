@@ -4,7 +4,7 @@ Run on your own PC (needs the internet; the dump is ~80 GB but is only streamed 
     python tools/build_neutron_list.py https://downloads.spansh.co.uk/galaxy.json.gz
 or from a file you already have:
     python tools/build_neutron_list.py galaxy.json.gz
-Writes data/neutron_stars.csv.gz (name,x,y,z,id64). Safe to stop with Ctrl+C: it writes what it has so far.
+Writes data/neutron_stars.csv.gz (name,x,y,z,id64,arrival). Safe to stop with Ctrl+C: it writes what it has so far.
 Check Spansh's terms before sharing the result with anyone."""
 import csv
 import gzip
@@ -23,7 +23,8 @@ def stream(source):
 
 
 def neutron_systems(lines):
-    """Yield (name, x, y, z, id64) for each system line that has a neutron star. One system per line."""
+    """Yield (name, x, y, z, id64, arrival) for each system line that has a neutron star. One system per line.
+    arrival is how far the neutron star is from where you arrive, in light seconds (blank if the dump does not say)."""
     for line in lines:
         if PREFILTER not in line:                  # cheap test first: almost every line stops here
             continue
@@ -35,8 +36,11 @@ def neutron_systems(lines):
             coords = system["coords"]
         except (ValueError, KeyError, TypeError):
             continue
-        if any(isinstance(b, dict) and b.get("subType") == "Neutron Star" for b in system.get("bodies") or []):
-            yield system.get("name"), coords["x"], coords["y"], coords["z"], system.get("id64", "")
+        neutrons = [b for b in system.get("bodies") or [] if isinstance(b, dict) and b.get("subType") == "Neutron Star"]
+        if neutrons:
+            arrivals = [b["distanceToArrival"] for b in neutrons if isinstance(b.get("distanceToArrival"), (int, float))]
+            yield (system.get("name"), coords["x"], coords["y"], coords["z"], system.get("id64", ""),
+                   round(min(arrivals), 1) if arrivals else "")
 
 
 def build(source, out_path, progress=None):

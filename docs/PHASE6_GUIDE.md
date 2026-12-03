@@ -2537,6 +2537,19 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.179 - Her own plotter: fast start, memory, self-check, use-first switch
+
+| Thing | What it does | Where |
+|---|---|---|
+| Ready-made copy of the list | List loads in 0.1 s instead of 8.5 s (first time only is slow) | `data/neutron_stars.cache.npz`, `data/neutron_stars.sectors.json` |
+| Remembered positions | Every Spansh stop and every system you jump to | `data/known_positions.json` |
+| Names said aloud | 'Cq Y F9' works and is written as 'CQ-Y f9' | `navigation/system_names.py` |
+| Self-check | Log line 'Plot compare: Spansh ... her own list ...' | setting: Check her own plotter against Spansh in the log |
+| Use it first | Her own list answers in about a second, Spansh only if it can't | setting: Use her own neutron plotter first (off by default) |
+| Arrival distance | Rebuild the list to prefer neutron stars near where you arrive | `tools/build_neutron_list.py` |
+
+How to test: switch on 'Use her own neutron plotter first', say 'plot a neutron route to ...' and 'replot the route', and read the log lines 'Her own plotter: N jumps' and 'Plot compare'.
+
 ## 0.96.178 - Plotting to a system Spansh doesn't know
 
 When the Spansh lookup of the destination fails (Spansh is down, or nobody has visited that system), her own plotter is now tried, using the system's name to work out where it is. The empty cross through the galaxy centre is the "suppression cross": real, and she already hops over it. How to test: block Spansh and plot to a made-up but correctly formed name like "Greou Eorg KX-U e2-0".

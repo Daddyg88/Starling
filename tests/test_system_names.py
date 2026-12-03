@@ -38,6 +38,20 @@ class DecodeFromName(unittest.TestCase):
         self.assertEqual(sn.decode("eorgh prooe cq-y f0", sectors), a)
         self.assertEqual(sn.decode("EORGH PROOE CQ-Y F0", sectors), a)
 
+    def test_said_aloud_with_spaces_instead_of_hyphens(self):
+        sectors = table()
+        a = sn.decode("Eorgh Prooe CQ-Y f0", sectors)
+        self.assertEqual(sn.decode("Eorgh Prooe Cq Y F0", sectors), a)
+        self.assertEqual(sn.decode("eorgh prooe cq y f 0", sectors), a)
+        self.assertEqual(sn.decode("Greou Eorg Kx U E2 0", sectors), sn.decode("Greou Eorg KX-U e2-0", sectors))
+
+    def test_canonical_spelling(self):
+        sectors = table()
+        self.assertEqual(sn.canonical("Eorgh Prooe Cq Y F9", sectors), "Eorgh Prooe CQ-Y f9")
+        self.assertEqual(sn.canonical("greou eorg kx u e2 0", sectors), "Greou Eorg KX-U e2-0")
+        self.assertIsNone(sn.canonical("Sol", sectors))
+        self.assertIsNone(sn.canonical("Nowhere Land AB-C d1", sectors))
+
     def test_big_cubes_are_too_rough(self):
         self.assertIsNone(sn.decode("Greou Eorg AA-A h0", table()))
 

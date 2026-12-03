@@ -14,7 +14,7 @@ import re
 ORIGIN = (-49985.0, -40985.0, -24105.0)       # the corner of sector (0, 0, 0)
 SECTOR = 1280.0
 NAME = re.compile(r"^(.*) ([A-Z]{2})-([A-Z]) ([a-h])(?:(\d+)-)?(\d+)$")
-SPOKEN = re.compile(r"^(.*) ([a-z]{2})-([a-z]) ([a-h])(?:(\d+)-)?(\d+)$", re.I)      # typed or heard in any case
+SPOKEN = re.compile(r"^(.*?) ([a-z]{2})[- ]([a-z]) ([a-h])\s?(?:(\d+)[- ])?(\d+)$", re.I)      # typed or heard: any capitals, hyphens may be spaces
 MAX_ERROR = 400.0                              # sizes a..f are always inside this; g and h are too rough
 
 
@@ -55,8 +55,27 @@ class Sectors(dict):
 
     def folded(self, name):
         if not hasattr(self, "_fold"):
-            self._fold = {key.casefold(): value for key, value in self.items()}
-        return self._fold.get(str(name).casefold())
+            self._fold = {key.casefold(): (key, value) for key, value in self.items()}
+        found = self._fold.get(str(name).casefold())
+        return found[1] if found else None
+
+    def proper(self, name):
+        """The sector's own spelling, whatever capitals were used."""
+        self.folded("")
+        found = self._fold.get(str(name).casefold())
+        return found[0] if found else None
+
+
+def canonical(name, sectors):
+    """The name as the game spells it ('Eorgh Prooe CQ-Y f9'), from a spoken or badly capitalised one. None if it isn't that kind of name."""
+    match = SPOKEN.match(" ".join(str(name or "").split()))
+    if not match or not hasattr(sectors, "proper"):
+        return None
+    sector_name, l12, l3, code, n1, n2 = match.groups()
+    proper = sectors.proper(sector_name)
+    if proper is None:
+        return None
+    return "%s %s-%s %s%s%s" % (proper, l12.upper(), l3.upper(), code.lower(), (n1 + "-") if n1 else "", n2)
 
 
 def learn_sectors(rows):

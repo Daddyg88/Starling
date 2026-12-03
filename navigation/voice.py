@@ -14,6 +14,7 @@ and she tells you the name she found so you can cancel if it is wrong.
 """
 
 import json
+import os
 import re
 import threading
 import time
@@ -21,6 +22,7 @@ import time
 from core import paths
 from core.identity import personalise
 from core.logger import get_logger
+from navigation.known_positions import KnownPositions
 from navigation.edastro import EdAstro, EdAstroError, distance
 from navigation.engineers import EngineerBook, distance as engineer_distance
 from navigation import dssa, guardian, titans
@@ -223,6 +225,8 @@ class RouteVoice:
         self._ignore_until = 0.0         # her own galaxy map macro sets targets too: ignore those
         self._last_auto = ""
         self._home_said = None
+        self.known = KnownPositions(paths.DATA_DIR / "known_positions.json")    # where systems are, remembered for her own plotter
+        self._arrivals = 0
         self.edastro = EdAstro(cache_file=paths.DATA_DIR / "poi_cache.json")
         self.emergency_file = paths.DATA_DIR / "emergency_route.json"
         self._emergency = self._load_emergency()
@@ -783,8 +787,17 @@ class RouteVoice:
             margin = 0.9
         return round(float(own) * margin, 2)
 
-    def _local_route(self, here, target, rng):
-        """Our own neutron route when Spansh fails. None when there is no list, no position, or no way found."""
+    def _warm_list(self):
+        """Start reading her neutron list now, so it is ready while Spansh is still thinking."""
+        try:
+            from navigation import neutron_router
+            if os.path.exists(str(neutron_router.LIST_FILE)):
+                neutron_router.warm_up()
+        except Exception:
+            log.exception("Could not start reading the neutron list")
+
+    def _local_route(self, here, target, rng, why="Spansh failed, so Starling's own neutron list is plotting the route"):
+        """Our own neutron route. None when there is no list, no position, or no way found."""
         if not self.settings.get("neutron.local_backup", True):
             return None
         try:
@@ -793,8 +806,11 @@ class RouteVoice:
             if not router.ready:
                 return None
             state = self.state_provider()
-            start = getattr(state, "star_pos", None) or router.locate(here)
-            goal = router.locate(target)             # in the list, or worked out from the system's name (no internet)
+            start = getattr(state, "star_pos", None) or self.known.get(here) or router.locate(here)
+            goal = self.known.get(target) or router.locate(target)    # remembered, in the list, or worked out from the name (no internet)
+            if goal is not None and not self.known.get(target):
+                from navigation.system_names import canonical
+                target = canonical(target, router.sectors()) or target        # "cq y f9" said aloud -> "CQ-Y f9", the way the game spells it
             if goal is None:
                 try:
                     goal = self.spansh.coordinates(target)
@@ -802,11 +818,48 @@ class RouteVoice:
                     goal = None
             if not start or not goal:
                 return None
-            log.info("Spansh failed, so Starling's own neutron list is plotting the route")
-            return router.route(here, tuple(start), target, tuple(goal), rng, self.supercharge())
+            log.info(why)
+            began = self.clock()
+            route = router.route(here, tuple(start), target, tuple(goal), rng, self.supercharge())
+            log.info("Her own plotter: %d jumps in %d stops, worked out in %.1f s (%s)", sum(w["jumps"] for w in route), len(route) - 1,
+                     self.clock() - began, router.last_stats)
+            return route
         except Exception:
             log.exception("The backup neutron plotter failed")
             return None
+
+    def _compare_later(self, here, start, waypoints, target, rng):
+        """When Spansh has answered, plot the same trip with her own list and write both jump counts to the log. Sends nothing anywhere."""
+        if not self.settings.get("neutron.compare_log", True) or not start or not waypoints:
+            return
+        last = waypoints[-1]
+        if "x" not in last:
+            return
+        goal, supercharge = (last["x"], last["y"], last["z"]), self.supercharge()
+
+        def work():
+            try:
+                from navigation.neutron_router import shared_router
+                router = shared_router()
+                if not router.ready:
+                    return
+                began = self.clock()
+                mine = router.route(here, tuple(start), target, goal, rng, supercharge)
+                log.info("Plot compare: Spansh %d jumps in %d stops; her own list %d jumps in %d stops (%.1f s). Same trip, range %.1f",
+                         sum(w["jumps"] for w in waypoints), len(waypoints) - 1, sum(w["jumps"] for w in mine), len(mine) - 1,
+                         self.clock() - began, rng)
+            except Exception as error:
+                log.info("Plot compare: her own plotter could not do this trip (%s)", error)
+        self.spawn(work)
+
+    def _remember_arrival(self, event):
+        data = getattr(event, "data", None) or {}
+        system, pos = data.get("StarSystem"), data.get("StarPos")
+        if system and pos and len(pos) == 3 and self.known.learn(system, pos):
+            self._arrivals += 1
+            if self._arrivals >= 25:                    # write to disk now and then, not on every jump
+                self._arrivals = 0
+                self.known.save()
 
     def _plot_now(self, name):
         try:
@@ -819,23 +872,40 @@ class RouteVoice:
             if rng <= 0:
                 self.narrator.say("RouteNoRange")
                 return
-            try:
-                target = self.spansh.find_system(name)
-            except SpanshError as error:
-                # Spansh is down, or has never heard of this system (nobody has been there): try our own list and the
-                # name itself, which says roughly where a system is.
-                target = " ".join(str(name or "").split())
-                waypoints = self._local_route(here, target, rng)
-                if waypoints is None:
-                    raise error
-            else:
+            self._warm_list()
+            waypoints, target, source = None, None, "spansh"
+            if self.settings.get("neutron.local_first", False):
+                spoken = " ".join(str(name or "").split())
+                waypoints = self._local_route(here, spoken, rng, "Plotting with Starling's own neutron list first (you switched that on)")
+                if waypoints is not None:
+                    target, source = spoken, "own"
+            if waypoints is None:
                 try:
-                    waypoints = self.spansh.neutron_route(
-                        here, target, rng, self.settings.get("neutron.efficiency", 60), self.supercharge())
+                    target = self.spansh.find_system(name)
                 except SpanshError as error:
-                    waypoints = self._local_route(here, target, rng)          # backup: our own list, if there is one
+                    # Spansh is down, or has never heard of this system (nobody has been there): try our own list and the
+                    # name itself, which says roughly where a system is.
+                    target = " ".join(str(name or "").split())
+                    waypoints = self._local_route(here, target, rng)
+                    source = "own"
                     if waypoints is None:
                         raise error
+                else:
+                    try:
+                        waypoints = self.spansh.neutron_route(
+                            here, target, rng, self.settings.get("neutron.efficiency", 60), self.supercharge())
+                    except SpanshError as error:
+                        waypoints = self._local_route(here, target, rng)          # backup: our own list, if there is one
+                        source = "own"
+                        if waypoints is None:
+                            raise error
+            start_pos = getattr(state, "star_pos", None)
+            if source == "spansh":
+                self.known.learn_route(waypoints)             # every stop's position, for next time
+                self._compare_later(here, start_pos, waypoints, target, rng)
+            if start_pos:
+                self.known.learn(here, start_pos)
+            self.known.save()
             self.follower.set_route(waypoints, target, here)
             if not self.follower.active:
                 self.narrator.say("RouteArrived", {"destination": target})
@@ -996,6 +1066,7 @@ class RouteVoice:
 
     def on_arrival(self, event):
         """Arrived somewhere: if it is the landmark from the emergency protocol, plot the neutron route to the real destination."""
+        self._remember_arrival(event)
         waiting = self._emergency
         system = str((getattr(event, "data", None) or {}).get("StarSystem") or "")
         self._welcome_home(system)

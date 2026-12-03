@@ -410,6 +410,12 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("neutron.auto_plot", "Plot each waypoint in the galaxy map for me", "toggle",
                   help="She runs the galaxy map macro by herself after a route is made and after each supercharge. "
                        "You can always say 'plot the next waypoint'. Needs the keys in Elite's controls (see the guide)"),
+            Field("neutron.local_first", "Use her own neutron plotter first (no waiting for Spansh)", "toggle",
+                  help="Needs the neutron list (data/neutron_stars.csv.gz, see the guide). She plots from her own list in about a second, "
+                       "and still asks Spansh if her own list can't do it. Off = Spansh first, her own list only as the backup"),
+            Field("neutron.compare_log", "Check her own plotter against Spansh in the log", "toggle",
+                  help="After Spansh answers she quietly plots the same trip with her own list and writes both jump counts to the log, "
+                       "so you can see how close she is. Nothing is sent anywhere. Needs the neutron list"),
             Field("neutron.announce", "She tells me the next waypoint", "toggle"),
         ]),
         Page("overlays", "Overlays", "Everything that draws on top of the game, in one place. Drag the coloured boxes on the picture to where you want them on your screen: they are saved the moment you let go and the real overlay moves to match. The picture is a drawing of a cockpit; press 'Use my own screenshot' to line them up on a real one. Overlays need Elite in Borderless or Windowed mode.", [
@@ -685,7 +691,7 @@ SIDEBAR_GROUPS = [
 # Everyday switches stay in view; these are under each page's collapsed "Advanced" button (timings, thresholds, rarely changed things).
 ADVANCED_KEYS = frozenset("""stt.energy_threshold stt.model ptt.beep ptt.skip_wake voidcompass.port watcher.hush watcher.wait_for_calm
 recorder.seconds recorder.countdown commands.require_game_focus engineers.neutron_over_ly dssa.neutron_over_ly neutron.range_margin
-neutron.supercharge neutron.auto_x6 neutron.emergency mining.fav6 mining.fav7 mining.fav8 mining.fav9 mining.fav10
+neutron.supercharge neutron.auto_x6 neutron.emergency neutron.compare_log mining.fav6 mining.fav7 mining.fav8 mining.fav9 mining.fav10
 streaming.hold_max streaming.user_cooldown streaming.action_cooldown streaming.ask_cooldown streaming.blocked_words streaming.window_pin
 streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker hologram.sparks hologram.idle_loop hologram.poses
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down

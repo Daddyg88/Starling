@@ -287,6 +287,97 @@ class VoiceTests(unittest.TestCase):
         self.assertNotIn("RouteReady", self.keys())          # the old failure handling (including the emergency protocol) still runs
         self.assertFalse(self.v._busy)
 
+    # ---- her own plotter: first choice, learning positions, comparing ----
+    def _fresh_known(self):
+        from navigation.known_positions import KnownPositions
+        self.v.known = KnownPositions(Path(tempfile.mkdtemp()) / "known.json")
+        return self.v.known
+
+    def test_local_first_skips_spansh_when_her_own_list_can_do_it(self):
+        self.build(neutron__local_first=True)
+        self._fresh_known()
+        self.v._warm_list = lambda: None
+        self.v._local_route = lambda here, target, rng, why="": [dict(w) for w in ROUTE]
+        self.v.try_handle("plot a neutron route to colonia")
+        self.assertEqual([c for c in self.spansh.asked if c[0] == "route"], [])
+        self.assertEqual(self.keys()[-1], "RouteReady")
+
+    def test_local_first_falls_back_to_spansh(self):
+        self.build(neutron__local_first=True)
+        self._fresh_known()
+        self.v._warm_list = lambda: None
+        self.v._local_route = lambda here, target, rng, why="": None
+        self.v.try_handle("plot a neutron route to colonia")
+        self.assertEqual(len([c for c in self.spansh.asked if c[0] == "route"]), 1)
+        self.assertEqual(self.keys()[-1], "RouteReady")
+
+    def test_default_is_spansh_first(self):
+        self.build()
+        self._fresh_known()
+        self.v._warm_list = lambda: None
+        calls = []
+        self.v._local_route = lambda *a, **k: calls.append(a) or None
+        self.v.try_handle("plot a neutron route to colonia")
+        self.assertEqual(calls, [])
+
+    def test_positions_from_a_spansh_route_are_remembered_and_compared(self):
+        self.build()
+        known = self._fresh_known()
+        self.v._warm_list = lambda: None
+        self.state.star_pos = (1.0, 2.0, 3.0)
+        route = [dict(w, x=float(i), y=0.0, z=0.0) for i, w in enumerate(ROUTE)]
+        self.spansh.neutron_route = lambda *a, **k: [dict(w) for w in route]
+        compared = []
+        self.v._compare_later = lambda *args: compared.append(args)
+        self.v.try_handle("plot a neutron route to colonia")
+        self.assertEqual(known.get("Colonia"), (3.0, 0.0, 0.0))
+        self.assertEqual(known.get("Sol"), (1.0, 2.0, 3.0))          # where she was when she plotted
+        self.assertEqual(len(compared), 1)
+
+    def test_compare_writes_both_counts_and_never_raises(self):
+        self.build()
+        self.v._compare_later("Sol", None, ROUTE, "Colonia", 60.0)            # no position: does nothing
+        self.v._compare_later("Sol", (0, 0, 0), ROUTE, "Colonia", 60.0)       # route has no coordinates: does nothing
+        self.build(neutron__compare_log=False)
+        self.v._compare_later("Sol", (0, 0, 0), [dict(w, x=0.0, y=0.0, z=0.0) for w in ROUTE], "Colonia", 60.0)
+
+    def test_the_destination_she_speaks_is_left_as_it_was(self):
+        self.build(neutron__local_first=True)
+        self._fresh_known()
+        self.v._warm_list = lambda: None
+        route = [dict(w) for w in ROUTE]
+        route[-1]["system"] = "Eorgh Prooe CQ-Y f9"           # the game's spelling, used only for the clipboard
+        self.v._local_route = lambda here, target, rng, why="": route
+        self.v.try_handle("plot a neutron route to eorgh prooe cq y f9")
+        self.assertEqual(self.narr.said[-1][1]["destination"], "Eorgh Prooe Cq Y F9")      # spoken exactly as before
+
+    def test_arrivals_are_remembered(self):
+        self.build()
+        known = self._fresh_known()
+
+        class Event:
+            data = {"StarSystem": "Hand Named", "StarPos": [10.5, -2.0, 99.0]}
+        self.v.on_arrival(Event())
+        self.assertEqual(known.get("hand named"), (10.5, -2.0, 99.0))
+
+    def test_her_own_plotter_finds_remembered_destinations(self):
+        import types
+        self.build()
+        known = self._fresh_known()
+        known.learn("Hand Named", (4000.0, 0.0, 0.0))
+        self.state.star_pos = (0.0, 0.0, 0.0)
+        stars = [("N%d" % i, (200.0 * i, 0.0, 0.0)) for i in range(1, 20)]
+        from navigation import neutron_router
+        router = neutron_router.NeutronRouter(stars)
+        original = neutron_router.shared_router
+        neutron_router.shared_router = lambda path=None: router
+        try:
+            route = self.v._local_route("Sol", "Hand Named", 50.0)
+        finally:
+            neutron_router.shared_router = original
+        self.assertIsNotNone(route)
+        self.assertEqual(route[-1]["system"], "Hand Named")
+
     def test_next_status_cancel_replot(self):
         self.build()
         self.v.try_handle("plot a neutron route to colonia")
