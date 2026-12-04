@@ -99,6 +99,32 @@ class FreeStopTests(unittest.TestCase):
         self.assertFalse(any(w.get("scoop_ls") for w in new))
 
 
+class OfflineTests(unittest.TestCase):
+    def router(self):
+        from navigation.neutron_router import NeutronRouter
+        return NeutronRouter(stars=[("Near Close", (10.0, 0.0, 0.0), 5.0, 300), ("Near Far", (20.0, 0.0, 0.0), 5.0, 9000),
+                                    ("Near None", (30.0, 0.0, 0.0), 5.0, 0), ("Far Away", (500.0, 0.0, 0.0), 5.0, 100)])
+
+    def test_companions_near_finds_only_close_companions_in_range(self):
+        found = self.router().companions_near((0.0, 0.0, 0.0), 100, 1500)
+        self.assertEqual([f["system"] for f in found], ["Near Close"])
+        self.assertEqual(found[0]["ls"], 300)
+        self.assertTrue(found[0]["neutron"])
+
+    def test_a_neutron_candidate_becomes_a_boosting_fuel_stop(self):
+        c = {"system": "Near Close", "x": 785.0, "y": 0.0, "z": 0.0, "ls": 300, "neutron": True, "star": "N"}
+        new, added, _ = plan_stops(ROUTE, 20, 32, 2.0, 100, 4, lambda p, r: [c])
+        stop = new[2]
+        self.assertEqual(added, ["Near Close"])
+        self.assertTrue(stop["neutron"])
+        self.assertEqual(stop["scoop_ls"], 300)
+
+    def test_a_real_scoopable_star_beats_a_companion_when_equal(self):
+        c = {"system": "Companion", "x": 780.0, "y": 0.0, "z": 0.0, "ls": 300, "neutron": True}
+        _, added, _ = plan_stops(ROUTE, 20, 32, 2.0, 100, 4, lambda p, r: [c, star("Plain", 780)])
+        self.assertEqual(added, ["Plain"])
+
+
 class FakeAnswer(io.BytesIO):
     def __enter__(self):
         return self

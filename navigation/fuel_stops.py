@@ -135,9 +135,11 @@ def plan_stops(waypoints, level, capacity, per_jump, jump_range, boost, finder, 
         if best is None:
             return route, added, "no scoopable star near %s" % route[i]["system"]
         _, c, j1, j2 = best
-        stop = {"system": c["system"], "neutron": False, "scoop": True, "jumps": int(j1),
+        stop = {"system": c["system"], "neutron": bool(c.get("neutron")), "scoop": True, "jumps": int(j1),
                 "distance_left": round(float(route[i].get("distance_left") or 0) + dist((c["x"], c["y"], c["z"]), b), 2),
                 "x": c["x"], "y": c["y"], "z": c["z"], "star": c.get("star", "")}
+        if c.get("ls"):
+            stop["scoop_ls"] = int(c["ls"])                       # a neutron star with a close scoopable companion: boost AND fuel
         route[i]["jumps"] = int(j2)
         route.insert(i, stop)
         added.append(c["system"])
@@ -160,7 +162,7 @@ def _best(candidates, a, b, route, level, per, capacity, jump_range, reach_a):
             j1, j2 = max(1, math.ceil(d1 / reach_a)), max(1, math.ceil(d2 / jump_range))
             if level - per * j1 < capacity * 0.10:
                 continue                                        # we would be dry before we got there
-            score = (j1 + j2, d1 + d2)
+            score = (j1 + j2, 1 if c.get("ls") else 0, d1 + d2)
             if best is None or score < best[0]:
                 best = (score, c, j1, j2)
     return best

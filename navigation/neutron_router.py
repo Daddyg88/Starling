@@ -220,6 +220,22 @@ class NeutronRouter:
             return None
         return self.scoop_ls(i)
 
+    def companions_near(self, pos, radius, max_ls, limit=40):
+        """Neutron stars within radius ly of pos that have a scoopable star within max_ls light seconds in their system:
+        [{"system", "x", "y", "z", "ls", "neutron"}], nearest first. Works offline (needs the scoop column)."""
+        if not self.has_scoop_data:
+            return []
+        p = np.array(pos, dtype=np.float32)
+        near = np.nonzero((np.abs(self._xyz[:, 0] - p[0]) <= radius) & (np.abs(self._xyz[:, 1] - p[1]) <= radius)
+                          & (np.abs(self._xyz[:, 2] - p[2]) <= radius) & (self._scoop > 0) & (self._scoop <= max_ls))[0]
+        if not len(near):
+            return []
+        d = np.sqrt(((self._xyz[near] - p) ** 2).sum(axis=1))
+        keep = np.nonzero((d > 0) & (d <= radius))[0]
+        order = keep[np.argsort(d[keep])][:limit]
+        return [{"system": self.name_of(int(near[k])), "x": float(self._xyz[near[k]][0]), "y": float(self._xyz[near[k]][1]),
+                 "z": float(self._xyz[near[k]][2]), "ls": int(self._scoop[near[k]]), "neutron": True, "star": "N"} for k in order]
+
     def name_of(self, i):
         return self._blob[self._offsets[i]:self._offsets[i + 1] - 1].decode("utf-8", "replace")
 

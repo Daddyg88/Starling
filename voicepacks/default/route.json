@@ -223,5 +223,10 @@
  "RouteNeutronScoop": [
   "Neutron star. Boost now. There is a scoopable star in this system, {ls} light seconds away, if you want fuel. Next is {next}, {jumps} jumps. {count}{clip}",
   "Supercharge first. The tank is getting low, and a scoopable star is {ls} light seconds from here. Then {next}. {count}{clip}"
+ ],
+ "FuelWatchCompanion": [
+  "There's a scoopable star in this system, {ls} light seconds away, and the tank is at {percent} percent. A good place to fuel.",
+  "Fuel star in range. There's a scoopable star here, {ls} light seconds out. Tank's at {percent} percent.",
+  "Commander, this system has a star we can scoop, {ls} light seconds away. We're at {percent} percent."
  ]
 }

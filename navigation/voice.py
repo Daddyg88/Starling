@@ -24,7 +24,8 @@ from core.identity import personalise
 from core.logger import get_logger
 from navigation.known_positions import KnownPositions
 from navigation.famous_places import ALIASES
-from navigation.fuel_stops import Edsm, plan_stops
+from navigation.fuel_stops import Edsm, EdsmError, plan_stops
+from navigation.fuel_watch import LOW_PERCENT as FUEL_LOW_PERCENT, SCOOPABLE as FUEL_SCOOPABLE
 from navigation.fuel_watch import FuelWatch
 from navigation.edastro import EdAstro, EdAstroError, distance
 from navigation.engineers import EngineerBook, distance as engineer_distance
@@ -250,6 +251,7 @@ class RouteVoice:
         self.fuel = FuelWatch()
         self._edsm = Edsm()
         self._replanned_at = -1e9
+        self._companion_said = ""
         self.known = KnownPositions(paths.DATA_DIR / "known_positions.json")    # where systems are, remembered for her own plotter
         self._arrivals = 0
         self.edastro = EdAstro(cache_file=paths.DATA_DIR / "poi_cache.json")
@@ -968,6 +970,7 @@ class RouteVoice:
                 if charged and str(charged[0]).casefold() == str(data.get("StarSystem") or "").casefold():
                     data["StarClass"] = charged[1]
             said = self.fuel.on_jump(data, getattr(state, "fuel_capacity", None), left)
+            self._companion_say(data)                    # a scoopable star in this very system (her list knows)
             if said:
                 self.narrator.say(said[0], said[1])
                 if said[0] in ("FuelWatchHalf", "FuelWatchNoScoop") and self.settings.get("neutron.fuel_stops", True) \
@@ -999,7 +1002,7 @@ class RouteVoice:
                 return
             mult = 6 if int(self.supercharge()) == 6 else 4
             new, added, why = plan_stops([here] + ahead, level, capacity, self.fuel.per_jump(), self.jump_range(), mult,
-                                         self._edsm.scoopable_near, companion=self._companion())
+                                         self._fuel_finder, companion=self._companion())
             free = [w["system"] for w in new if w.get("scoop_ls")]
             if why:
                 log.info("Fuel stops on the way: %s", why)
@@ -1013,6 +1016,56 @@ class RouteVoice:
                 follower.maybe_auto_plot(reason="fuel stop")
         except Exception:
             log.exception("Re-planning the fuel stops failed; the route stays as it was")
+
+    FAR_LS = 1500            # a neutron star whose scoopable companion is this close (light seconds) is an offline fuel stop
+    SAY_LS = 4000            # ...and she mentions a companion up to this far when you arrive low on fuel
+
+    def _fuel_finder(self, pos, radius):
+        """Scoopable stars near pos: EDSM (any scoopable main star), plus neutron stars from her own list that have a close
+        scoopable companion. When EDSM cannot be reached her own list is used alone, so a fuel stop is still found offline."""
+        found, trouble = [], None
+        try:
+            found = self._edsm.scoopable_near(pos, radius)
+        except EdsmError as error:
+            trouble = error
+        local = []
+        try:
+            from navigation.neutron_router import shared_router
+            router = shared_router()
+            if router.ready and router.has_scoop_data:
+                local = router.companions_near(pos, radius, self.FAR_LS)
+        except Exception:
+            log.exception("Could not look in her own list for fuel stops")
+        if trouble is not None:
+            if not local:
+                raise trouble
+            log.info("Fuel stops: EDSM did not answer (%s); using her own list", trouble)
+        return found + local
+
+    def _companion_say(self, data):
+        """Arriving low on fuel at a star you cannot scoop, in a system her list says has a scoopable star: tell the Commander."""
+        state = self.state_provider()
+        capacity, level = getattr(state, "fuel_capacity", None), data.get("FuelLevel")
+        star, system = str(data.get("StarClass") or "").strip(), str(data.get("StarSystem") or "")
+        if not capacity or not isinstance(level, (int, float)) or not system or star in FUEL_SCOOPABLE:
+            return
+        percent = int(round(100.0 * level / float(capacity)))
+        if percent >= FUEL_LOW_PERCENT or system == self._companion_said:
+            return
+        try:
+            from navigation.neutron_router import shared_router
+            router = shared_router()
+        except Exception:
+            return
+        if not (router.ready and router.has_scoop_data):
+            return
+        ls = router.scoop_ls_of(system)
+        if not ls or ls > self.SAY_LS:
+            return
+        if any(w["system"].casefold() == system.casefold() and w.get("scoop_ls") for w in self.follower.waypoints):
+            return                                           # the route already says it (RouteNeutronScoop)
+        self._companion_said = system
+        self.narrator.say("FuelWatchCompanion", {"ls": ls, "percent": percent})
 
     def _companion(self):
         try:
@@ -1041,7 +1094,7 @@ class RouteVoice:
                     companion = router.scoop_ls_of          # a neutron star with a close scoopable companion is a free stop
             except Exception:
                 log.exception("Could not read the scoop column")
-            new, added, why = plan_stops(waypoints, level, capacity, self.fuel.per_jump(), rng, mult, self._edsm.scoopable_near,
+            new, added, why = plan_stops(waypoints, level, capacity, self.fuel.per_jump(), rng, mult, self._fuel_finder,
                                          companion=companion)
             free = [w["system"] for w in new if w.get("scoop_ls")]
             if why:

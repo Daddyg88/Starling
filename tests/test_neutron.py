@@ -257,6 +257,54 @@ class VoiceTests(unittest.TestCase):
         self.assertEqual([w["system"] for w in self.f.waypoints], ["Start", "N1"])
         self.assertNotIn("RouteFuelStops", self.keys())
 
+    def _list_with(self, rows):
+        import navigation.neutron_router as nr
+        router = nr.NeutronRouter(stars=rows)
+        old = nr.shared_router
+        nr.shared_router = lambda: router
+        self.addCleanup(setattr, nr, "shared_router", old)
+
+    def test_she_says_there_is_a_scoopable_star_in_range_when_low_on_fuel_at_a_neutron_star(self):
+        v = self.build()
+        self.state.fuel_capacity = 32.0
+        self._list_with([("Boeph YF-N d7-14", (0.0, 0.0, 0.0), 5.0, 7)])
+        v._companion_say({"StarSystem": "Boeph YF-N d7-14", "StarClass": "N", "FuelLevel": 5.0})
+        self.assertEqual(self.keys(), ["FuelWatchCompanion"])
+        self.assertEqual(self.narr.said[0][1]["ls"], 7)
+        v._companion_say({"StarSystem": "Boeph YF-N d7-14", "StarClass": "N", "FuelLevel": 5.0})
+        self.assertEqual(len(self.keys()), 1)                        # once per system
+
+    def test_no_call_out_when_the_tank_is_fine_the_star_is_scoopable_or_the_companion_is_far(self):
+        v = self.build()
+        self.state.fuel_capacity = 32.0
+        self._list_with([("Near", (0.0, 0.0, 0.0), 5.0, 7), ("Far", (1.0, 0.0, 0.0), 5.0, 9000)])
+        v._companion_say({"StarSystem": "Near", "StarClass": "N", "FuelLevel": 30.0})      # 94%
+        v._companion_say({"StarSystem": "Near", "StarClass": "G", "FuelLevel": 5.0})       # she can scoop the main star anyway
+        v._companion_say({"StarSystem": "Far", "StarClass": "N", "FuelLevel": 5.0})        # 9000 ls is too far to bother
+        self.assertEqual(self.keys(), [])
+
+    def test_when_edsm_fails_her_own_list_still_finds_a_fuel_star(self):
+        from navigation.fuel_stops import EdsmError
+        v = self.build()
+        self._list_with([("Neutron Fuel", (10.0, 0.0, 0.0), 5.0, 200)])
+
+        def broken(pos, radius):
+            raise EdsmError("timed out")
+        v._edsm.scoopable_near = broken
+        found = v._fuel_finder((0.0, 0.0, 0.0), 50)
+        self.assertEqual([f["system"] for f in found], ["Neutron Fuel"])
+
+    def test_with_neither_edsm_nor_a_list_it_still_fails_politely(self):
+        from navigation.fuel_stops import EdsmError
+        v = self.build()
+        self._list_with([("Plain", (10.0, 0.0, 0.0), 5.0, 0)])
+
+        def broken(pos, radius):
+            raise EdsmError("timed out")
+        v._edsm.scoopable_near = broken
+        with self.assertRaises(EdsmError):
+            v._fuel_finder((0.0, 0.0, 0.0), 50)
+
     def test_plot_phrases(self):
         for text, dest in [
             ("plot a neutron route to Colonia", "Colonia"),
