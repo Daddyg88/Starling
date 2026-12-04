@@ -168,7 +168,20 @@ class RouteMapLook(unittest.TestCase):
         self.assertEqual(gm.AHEAD, "#35e0ff")
         yellow = {dot[3] or dot[4] for dot in scene["dots"]}
         self.assertIn(gm.WAYPOINT, yellow)
-        self.assertTrue(all(colour for colour in {t[1] for t in scene["text"]}) and {t[1] for t in scene["text"]} == {gm.ORANGE})
+        self.assertTrue(all(colour for colour in {t[1] for t in scene["text"]}) and {t[1] for t in scene["text"]} == {gm.ORANGE, gm.FUEL})
+        self.assertIn(gm.FUEL, yellow)                                          # the test route's fuel star is green
+
+    def test_fuel_stops_are_green_and_counted(self):
+        steps = [{"system": n, "x": x, "y": 0.0, "z": z, "neutron": nt, "jumps": 2, **extra}
+                 for n, x, z, nt, extra in (("A", 0, 0, True, {}), ("F1", 0, 300, False, {"scoop": True}),
+                                            ("N", 0, 600, True, {"scoop_ls": 40}), ("Z", 0, 900, True, {}))]
+        scene = gm.build_scene(steps, 1, (0.0, 0.0, 0.0), "Z", 6, 3, 300)
+        green = [d for d in scene["dots"] if d[3] == gm.FUEL]
+        self.assertEqual(len(green), 2)                                         # the scoop star and the neutron with a companion
+        self.assertIn(("2 fuel stops ahead (green)", gm.FUEL), scene["text"])
+        plain = gm.build_scene([dict(w) for w in steps[:1] + steps[3:]], 1, (0.0, 0.0, 0.0), "Z", 2, 1, 300)
+        self.assertFalse([d for d in plain["dots"] if d[3] == gm.FUEL])
+        self.assertFalse([t for t in plain["text"] if "fuel stop" in t[0]])
 
 
 class RouteZoom(unittest.TestCase):

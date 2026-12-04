@@ -305,6 +305,15 @@ class VoiceTests(unittest.TestCase):
         with self.assertRaises(EdsmError):
             v._fuel_finder((0.0, 0.0, 0.0), 50)
 
+    def test_the_clipboard_note_is_said_now_and_then_not_every_time(self):
+        self.build(neutron__auto_plot=False)
+        notes = [self.f.fields()["clip"] for _ in range(17)]
+        self.assertEqual([i for i, n in enumerate(notes) if n], [0, 8, 16])
+
+    def test_no_clipboard_note_when_she_plots_the_waypoint_herself(self):
+        self.build(neutron__auto_plot=True)
+        self.assertEqual({self.f.fields()["clip"] for _ in range(10)}, {""})
+
     def test_plot_phrases(self):
         for text, dest in [
             ("plot a neutron route to Colonia", "Colonia"),

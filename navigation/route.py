@@ -98,6 +98,7 @@ class RouteFollower:
         self.schedule = schedule or self._real_schedule
         self.auto_plot = None           # set by the app: a function that runs the galaxy map macro
         self._auto_for = None           # the waypoint we already auto-plotted, so it happens once per waypoint
+        self._clip_count = 0            # how many times the clipboard note was due (said now and then, see _clip_note)
         self.waypoints = []
         self.index = 0                  # the waypoint we are heading for
         self.destination = ""
@@ -135,6 +136,7 @@ class RouteFollower:
             self.destination = destination
             self.index = 0
             self._auto_for = None
+            self._clip_count = 0
             while (self.index < len(self.waypoints) and here
                    and self.waypoints[self.index]["system"].casefold() == str(here).casefold()):
                 self.index += 1
@@ -231,7 +233,18 @@ class RouteFollower:
         count = "Last waypoint." if left == 1 else ("%d waypoints to go." % left if left > 1 else "")
         return {"count": count, "waypoints": left, "next": waypoint.get("system", ""), "jumps": self.jumps_left, "stops": self.stops_left(),
                 "left": self.total_jumps_left(), "destination": self.destination,
-                "clip": " It's on your clipboard." if self.settings.get("neutron.clipboard", True) else ""}
+                "clip": self._clip_note()}
+
+    CLIP_EVERY = 8           # how often she mentions the clipboard (it got tiresome on a long trip)
+
+    def _clip_note(self):
+        """' It's on your clipboard.' - said the first time and then only now and then. Never when she plots the waypoint herself,
+        because then you do not need to know."""
+        if not self.settings.get("neutron.clipboard", True) or self.settings.get("neutron.auto_plot", False):
+            return ""
+        said = self._clip_count
+        self._clip_count += 1
+        return " It's on your clipboard." if said % self.CLIP_EVERY == 0 else ""
 
     def _tell(self, key, **fields):
         if self.narrator is not None and self.settings.get("neutron.announce", True):
