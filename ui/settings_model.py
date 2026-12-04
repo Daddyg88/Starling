@@ -405,9 +405,6 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("neutron.emergency", "Emergency protocol when Spansh can't find me", "toggle",
                   help="If Spansh does not know the system you are in, she finds the nearest landmark that it does know (using EDAstro), "
                        "plots a course there in the game, and plots the neutron route from there. You can also say 'emergency protocol'"),
-            Field("neutron.auto_on_target", "Plot a neutron route by itself when I set a target", "toggle",
-                  help="Off = you ask her by voice ('plot a neutron route'). On: pick a destination in the galaxy map and she works out the neutron route to it by herself. "
-                       "Her own waypoint plotting and 'where to sell' targets are ignored"),
             Field("neutron.clipboard", "Copy the next waypoint to my clipboard", "toggle",
                   help="Then in the galaxy map: click search, Ctrl+V, Enter, and plot"),
             Field("neutron.auto_plot", "Plot each waypoint in the galaxy map for me", "toggle",

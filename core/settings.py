@@ -52,7 +52,7 @@ DEFAULTS = {
     "messages": {"read": True, "npc": False, "channels": "direct"},
     "voidcompass": {"enabled": True, "port": 7380},
     "neutron": {"enabled": True, "destination": "", "jump_range": 0, "range_margin": 0.9, "efficiency": 60,
-                "supercharge": 4, "auto_x6": True, "auto_on_target": False, "emergency": True, "clipboard": True, "announce": True, "auto_plot": True, "favourites": {},
+                "supercharge": 4, "auto_x6": True, "emergency": True, "clipboard": True, "announce": True, "auto_plot": True, "favourites": {},
                 "local_first": True, "compare_log": True, "normal_under_ly": 1500, "fuel_watch": True, "fuel_stops": True},
     "nomad": {"stow_hardpoints": True},
     "bookmarks": {"home": "", "b1": "", "b2": "", "b3": "", "b4": "", "b5": "", "b6": "", "b7": "", "b8": "", "b9": "", "b10": "", "fleet": "", "squad": ""},
