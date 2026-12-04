@@ -30,7 +30,7 @@ from personality.live_answers import LiveAnswers
 from personality.meaning import load_meaning
 from personality.mood_engine import effective_mood
 from personality.smalltalk import clean
-from personality.unanswered import ASK as ASK_UNANSWERED
+from personality.unanswered import ASK as ASK_UNANSWERED, CLEAR as CLEAR_UNANSWERED
 from personality import context
 
 log = get_logger("brain")
@@ -100,6 +100,7 @@ class Brain:
         self.ship_topic = None       # (ship name, time) of the last ship she talked about
         self.people = people  # personality/people.py: friends and family she has been told about (private)
         self.unanswered = unanswered  # personality/unanswered.py: the questions she could not answer, counted
+        self._tidy_unanswered()
         self.lookup = lookup         # personality/lookup.py: optional Wikipedia lookup for questions she cannot answer (off by default)
         self.llm = llm               # personality/llm.py: optional small local AI model for open chat (off by default)
         self.profile = profile       # memory/profile.py: what you have told her about yourself (likes, pets...)
@@ -308,6 +309,16 @@ class Brain:
             log.exception("Follow-up failed; carrying on")
             return None
 
+    def _tidy_unanswered(self):
+        """At start-up: drop old questions, and ones she can answer now."""
+        try:
+            if self.unanswered is None:
+                return
+            library = self.knowledge
+            self.unanswered.prune((lambda q: library.lookup(q) is not None) if library is not None else None)
+        except Exception:
+            log.exception("Could not tidy the unanswered list")
+
     def _note_unanswered(self, tidy):
         if self.unanswered is not None:
             try:
@@ -317,6 +328,9 @@ class Brain:
 
     def _unanswered_report(self, tidy):
         """'What couldn't you answer?' She reads out the three questions she has been asked most that she did not know."""
+        if self.unanswered is not None and CLEAR_UNANSWERED.search(tidy):
+            self.unanswered.clear()
+            return self._say(self._style_pick("unanswered_cleared", "Done. The list of questions I couldn't answer is empty."))
         if self.unanswered is None or not ASK_UNANSWERED.search(tidy):
             return None
         top = self.unanswered.top(3)
@@ -616,6 +630,8 @@ class Brain:
             self.chat_until = self.clock() + freechat.AI_WINDOW_SECONDS
             self.ai_until = self.chat_until
             self.topic = ("Chat_Generic", self.clock())
+            if freechat.is_question(words):
+                self._note_unanswered(tidy)                           # no fact of hers answered it: the AI made something up
             reply = ai if self._ai_spoken else self._say(ai)         # a streamed answer has already been said, sentence by sentence
             self._remember("Chat", tidy, reply)
             log.info("Brain: AI chat reply to %r (exchange %d)", tidy, turns)

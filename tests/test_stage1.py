@@ -63,7 +63,75 @@ class UnansweredTests(unittest.TestCase):
         self.assertFalse(ASK.search("what is the time"))
 
 
+class UnansweredTidyTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "u.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_it_never_grows_past_the_cap(self):
+        from personality import unanswered
+        u = Unanswered(self.path)
+        for i in range(unanswered.MAX_QUESTIONS + 40):
+            u.add("question number %d please" % i)
+        self.assertEqual(len(u.items), unanswered.MAX_QUESTIONS)
+        u.add("question number 0 please")                 # the one just added is never the one dropped
+        self.assertIn("question number 0 please", u.items)
+
+    def test_often_asked_questions_outlive_one_offs_when_full(self):
+        from personality import unanswered
+        u = Unanswered(self.path)
+        for _ in range(5):
+            u.add("how tall is everest")
+        for i in range(unanswered.MAX_QUESTIONS + 10):
+            u.add("one off question %d here" % i)
+        self.assertIn("how tall is everest", u.items)
+
+    def test_old_ones_and_answered_ones_are_pruned(self):
+        from datetime import date, timedelta
+        u = Unanswered(self.path)
+        for q in ("asked once long ago", "asked often long ago", "asked once recently", "she knows this now"):
+            u.add(q)
+        old = (date.today() - timedelta(days=40)).isoformat()
+        u.items["asked once long ago"]["last"] = old
+        u.items["asked often long ago"].update(n=4, last=old)
+        u.items["asked once recently"]["last"] = date.today().isoformat()
+        dropped = u.prune(lambda q: q == "she knows this now")
+        self.assertEqual(dropped, 2)
+        self.assertEqual(sorted(u.items), ["asked often long ago", "asked once recently"])
+        u.items["asked often long ago"]["last"] = (date.today() - timedelta(days=200)).isoformat()
+        self.assertEqual(u.prune(), 1)
+
+    def test_clear_phrases(self):
+        from personality.unanswered import CLEAR
+        for text in ("clear the questions you couldn t answer", "forget the questions you couldnt answer",
+                     "empty the list of questions you couldn t answer", "clear the unanswered list"):
+            self.assertTrue(CLEAR.search(text), text)
+        for text in ("what couldn t you answer", "clear the route", "what is the time"):
+            self.assertFalse(CLEAR.search(text), text)
+
+
 class BrainUnansweredTests(BrainBase):
+    def test_an_ai_chat_answer_to_a_question_is_counted_as_unanswered(self):
+        self.brain.unanswered = Unanswered(Path(self.tmp.name) / "ai.json")
+        self.brain._ai_reply = lambda tidy, words: "Probably a purple one, Commander."
+        self.assertTrue(self.ask("do you think a nebula could taste like blueberries"))
+        self.assertIn("do you think a nebula could taste like blueberries", self.brain.unanswered.items)
+
+    def test_an_ai_chat_answer_to_a_statement_is_not(self):
+        self.brain.unanswered = Unanswered(Path(self.tmp.name) / "ai2.json")
+        self.brain._ai_reply = lambda tidy, words: "Sounds lovely."
+        self.ask("the sunset over the station looked really lovely tonight")
+        self.assertEqual(self.brain.unanswered.items, {})
+
+    def test_she_clears_the_list_when_asked(self):
+        self.brain.unanswered = Unanswered(Path(self.tmp.name) / "c.json")
+        self.brain.unanswered.add("how tall is everest")
+        self.assertTrue(self.ask("clear the questions you couldn't answer"))
+        self.assertEqual(self.brain.unanswered.items, {})
+
     def test_she_reads_out_the_list(self):
         self.brain.unanswered = Unanswered(Path(self.tmp.name) / "u.json")
         self.assertTrue(self.ask("what couldn't you answer"))
