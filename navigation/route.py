@@ -180,7 +180,7 @@ class RouteFollower:
             self.clear()
             return
         self.copy_next()
-        key = "RouteNeutronNext" if reached["neutron"] else "RouteNext"
+        key = "RouteNeutronNext" if reached["neutron"] else ("RouteScoopNext" if reached.get("scoop") else "RouteNext")
         self.schedule(SPEAK_DELAY_SECONDS, lambda: self._tell(key, **self.fields()))
         if not reached["neutron"]:
             self.maybe_auto_plot()          # a fuel stop: nothing to supercharge, so go straight on

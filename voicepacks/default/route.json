@@ -211,5 +211,13 @@
   "Fuel's at half, about {jumps} jumps in the tank. A good time to start looking for a scoopable star.",
   "Half a tank, Commander. About {jumps} jumps left, so keep an eye out for a star to scoop.",
   "We're at {percent} percent fuel. Not urgent, but now's the time to start looking for somewhere to scoop."
+ ],
+ "RouteScoopNext": [
+  "Fuel star. Scoop until the tank is full, then head for {next}, {jumps} jumps. {count}{clip}",
+  "Scoopable star reached. Fill up, then {next}. {count}{clip}"
+ ],
+ "RouteFuelStops": [
+  "I put {count} fuel stop{s} into the route, the first at {first}. Scoop there and you will make it.",
+  "The tank would not last, so I added {count} scoop stop{s}. First one is {first}."
  ]
 }

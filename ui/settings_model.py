@@ -418,6 +418,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                        "and still asks Spansh if her own list can't do it. Off = Spansh first, her own list only as the backup"),
             Field("neutron.fuel_watch", "Fuel watch on a route (tells you when to scoop)", "toggle",
                   help="On a plotted route she works out what a jump costs from your own jumps, says at plot time if the tank will not cover the route, says 'scoop here' at a scoopable star when the tank is low, and warns at a star you cannot scoop when only a few jumps of fuel are left"),
+            Field("neutron.fuel_stops", "Plan fuel stops into long neutron routes", "toggle",
+                  help="When the tank would run low before the next neutron star, she asks EDSM (a public map) for a star you can scoop near it and puts it in the route as an extra stop. Only star positions are sent, nothing about you. If EDSM can't be reached the route is left alone"),
             Field("neutron.compare_log", "Check her own plotter against Spansh in the log", "toggle",
                   help="After Spansh answers she quietly plots the same trip with her own list and writes both jump counts to the log, "
                        "so you can see how close she is. Nothing is sent anywhere. Needs the neutron list"),

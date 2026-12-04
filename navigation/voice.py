@@ -23,6 +23,7 @@ from core import paths
 from core.identity import personalise
 from core.logger import get_logger
 from navigation.known_positions import KnownPositions
+from navigation.fuel_stops import Edsm, plan_stops
 from navigation.fuel_watch import FuelWatch
 from navigation.edastro import EdAstro, EdAstroError, distance
 from navigation.engineers import EngineerBook, distance as engineer_distance
@@ -244,6 +245,7 @@ class RouteVoice:
         self._last_auto = ""
         self._home_said = None
         self.fuel = FuelWatch()
+        self._edsm = Edsm()
         self.known = KnownPositions(paths.DATA_DIR / "known_positions.json")    # where systems are, remembered for her own plotter
         self._arrivals = 0
         self.edastro = EdAstro(cache_file=paths.DATA_DIR / "poi_cache.json")
@@ -993,6 +995,27 @@ class RouteVoice:
         except Exception:
             log.exception("Fuel watch failed")
 
+    def _add_fuel_stops(self, waypoints, rng):
+        """Puts a scoopable fuel star in front of any neutron star the tank could not reach. (waypoints, [names added]).
+        Any trouble (no internet, EDSM down, nothing found) leaves the route as it was."""
+        try:
+            if not self.settings.get("neutron.fuel_stops", True):
+                return waypoints, []
+            state = self.state_provider()
+            level, capacity = getattr(state, "fuel_main", None), getattr(state, "fuel_capacity", None)
+            if level is None or not capacity:
+                return waypoints, []
+            mult = 6 if int(self.supercharge()) == 6 else 4
+            new, added, why = plan_stops(waypoints, level, capacity, self.fuel.per_jump(), rng, mult, self._edsm.scoopable_near)
+            if why:
+                log.info("Fuel stops: %s", why)
+            if added:
+                log.info("Fuel stops added to the route: %s", ", ".join(added))
+            return new, added
+        except Exception:
+            log.exception("Fuel stops failed; the route stays as it was")
+            return waypoints, []
+
     def _fuel_plan(self):
         """At plot time: does the tank cover the route? Says so only when it does not."""
         try:
@@ -1064,6 +1087,7 @@ class RouteVoice:
             if start_pos:
                 self.known.learn(here, start_pos)
             self.known.save()
+            waypoints, stops = self._add_fuel_stops(waypoints, rng)
             self.follower.set_route(waypoints, target, here)
             if not self.follower.active:
                 self.narrator.say("RouteArrived", {"destination": target})
@@ -1074,7 +1098,10 @@ class RouteVoice:
                 self.narrator.say("RouteReadyDssa", {**self.follower.fields(), "carrier": note["carrier"], "system": note["system"]})
             else:
                 self.narrator.say("RouteReady", self.follower.fields())
-            self._fuel_plan()
+            if stops:
+                self.narrator.say("RouteFuelStops", {"count": len(stops), "s": "" if len(stops) == 1 else "s", "first": stops[0]})
+            else:
+                self._fuel_plan()
             self.follower.maybe_auto_plot()
         except SpanshError as error:
             self._route_note = None
