@@ -28,6 +28,7 @@ RESERVE = 0.25                 # never plan to arrive anywhere with less than th
 GUESS_PER_JUMP = 0.05          # before she has seen a jump: a jump costs about this share of the tank (a tester's ship used ~5%)
 FREE_LS = 600                  # a neutron star with a scoopable companion this close (light seconds) counts as a free fuel stop
 FREE_BELOW = 0.60              # ...used when the tank is under this share
+RADII = (30, 100)              # look close first (a small, quick answer); only widen when nothing close is good enough
 MAX_QUERIES = 12               # EDSM questions per route
 TIME_BUDGET = 45.0             # seconds for all of them
 USER_AGENT = "Starling/ship-companion"
@@ -44,19 +45,25 @@ def dist(a, b):
 class Edsm:
     """Asks EDSM for scoopable systems around a point. `opener` is only there so tests can fake the internet."""
 
-    def __init__(self, opener=None, timeout=6):
+    def __init__(self, opener=None, timeout=15, tries=2):
         self._open = opener or urllib.request.urlopen
         self.timeout = timeout
+        self.tries = tries
 
     def scoopable_near(self, pos, radius):
         """[{"system", "x", "y", "z", "star"}] for systems within radius of pos whose main star can be scooped."""
         query = urllib.parse.urlencode({"x": pos[0], "y": pos[1], "z": pos[2], "radius": int(min(radius, EDSM_MAX_RADIUS)),
                                         "showPrimaryStar": 1, "showCoordinates": 1})
         request = urllib.request.Request("%s?%s" % (EDSM_URL, query), headers={"User-Agent": USER_AGENT})
-        try:
-            with self._open(request, timeout=self.timeout) as answer:
-                rows = json.loads(answer.read().decode("utf-8"))
-        except (urllib.error.URLError, OSError, ValueError, TimeoutError) as error:
+        rows, error = None, None
+        for _ in range(max(1, self.tries)):                   # EDSM is sometimes slow: one more go before giving up
+            try:
+                with self._open(request, timeout=self.timeout) as answer:
+                    rows = json.loads(answer.read().decode("utf-8"))
+                break
+            except (urllib.error.URLError, OSError, ValueError, TimeoutError) as caught:
+                error = caught
+        if rows is None:
             raise EdsmError(str(error))
         if not isinstance(rows, list):
             raise EdsmError("EDSM gave an answer I do not understand")
@@ -112,26 +119,19 @@ def plan_stops(waypoints, level, capacity, per_jump, jump_range, boost, finder, 
         a, b = _pos(route[i - 1]), _pos(route[i])
         if a is None or b is None:
             return route, added, "a stop has no position"
-        if queries >= max_queries or time.monotonic() - began > budget:
-            return route, added, "too many questions for EDSM"
-        queries += 1
-        try:
-            candidates = finder(b, min(jump_range, EDSM_MAX_RADIUS))
-        except EdsmError as error:
-            return route, added, "EDSM: %s" % error
         reach_a = jump_range * (boost if route[i - 1].get("neutron") else 1)
         best = None
-        for c in candidates:
-            p = (c["x"], c["y"], c["z"])
-            d1, d2 = dist(a, p), dist(p, b)
-            if d1 <= 0 or d2 <= 0 or d2 > jump_range or d1 > reach_a * 3 or c["system"].casefold() in (w["system"].casefold() for w in route):
-                continue
-            j1, j2 = max(1, math.ceil(d1 / reach_a)), max(1, math.ceil(d2 / jump_range))
-            if level - per * j1 < capacity * 0.10:
-                continue                                        # we would be dry before we got there
-            score = (j1 + j2, d1 + d2)
-            if best is None or score < best[0]:
-                best = (score, c, j1, j2)
+        for radius in RADII:
+            if best is not None:
+                break
+            if queries >= max_queries or time.monotonic() - began > budget:
+                return route, added, "too many questions for EDSM"
+            queries += 1
+            try:
+                candidates = finder(b, min(jump_range, radius, EDSM_MAX_RADIUS))
+            except EdsmError as error:
+                return route, added, "EDSM: %s (asked around %s)" % (error, route[i]["system"])
+            best = _best(candidates, a, b, route, level, per, capacity, jump_range, reach_a)
         if best is None:
             return route, added, "no scoopable star near %s" % route[i]["system"]
         _, c, j1, j2 = best
@@ -145,3 +145,22 @@ def plan_stops(waypoints, level, capacity, per_jump, jump_range, boost, finder, 
         level -= per * j2
         i += 2                                                   # past F and B
     return route, added, why
+
+
+def _best(candidates, a, b, route, level, per, capacity, jump_range, reach_a):
+    """The scoopable star that needs the fewest jumps: reachable from A, and one normal jump from B."""
+    best = None
+    names = {w["system"].casefold() for w in route}
+    if True:
+        for c in candidates:
+            p = (c["x"], c["y"], c["z"])
+            d1, d2 = dist(a, p), dist(p, b)
+            if d1 <= 0 or d2 <= 0 or d2 > jump_range or d1 > reach_a * 3 or c["system"].casefold() in names:
+                continue
+            j1, j2 = max(1, math.ceil(d1 / reach_a)), max(1, math.ceil(d2 / jump_range))
+            if level - per * j1 < capacity * 0.10:
+                continue                                        # we would be dry before we got there
+            score = (j1 + j2, d1 + d2)
+            if best is None or score < best[0]:
+                best = (score, c, j1, j2)
+    return best

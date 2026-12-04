@@ -249,6 +249,7 @@ class RouteVoice:
         self._home_said = None
         self.fuel = FuelWatch()
         self._edsm = Edsm()
+        self._replanned_at = -1e9
         self.known = KnownPositions(paths.DATA_DIR / "known_positions.json")    # where systems are, remembered for her own plotter
         self._arrivals = 0
         self.edastro = EdAstro(cache_file=paths.DATA_DIR / "poi_cache.json")
@@ -969,8 +970,57 @@ class RouteVoice:
             said = self.fuel.on_jump(data, getattr(state, "fuel_capacity", None), left)
             if said:
                 self.narrator.say(said[0], said[1])
+                if said[0] in ("FuelWatchHalf", "FuelWatchNoScoop") and self.settings.get("neutron.fuel_stops", True) \
+                        and self.clock() - self._replanned_at > 45:
+                    self._replanned_at = self.clock()
+                    self.spawn(lambda: self._replan_fuel(data))      # the warning is not enough: find a star to scoop and plot it
         except Exception:
             log.exception("Fuel watch failed")
+
+    def _replan_fuel(self, data):
+        """Mid-route: the tank is getting low and this is not a scoopable star. Put a fuel star into what is left of the route."""
+        try:
+            follower = self.follower
+            if not follower.active:
+                return
+            pos = data.get("StarPos")
+            if not (isinstance(pos, (list, tuple)) and len(pos) == 3):
+                return
+            state = self.state_provider()
+            level, capacity = data.get("FuelLevel"), getattr(state, "fuel_capacity", None)
+            if level is None or not capacity:
+                return
+            ahead = [dict(w) for w in follower.waypoints[follower.index:]]
+            here = {"system": str(data.get("StarSystem") or "here"), "jumps": 0, "x": float(pos[0]), "y": float(pos[1]), "z": float(pos[2]),
+                    "neutron": str(data.get("StarClass") or "") == "N"}
+            if ahead and ahead[0]["system"].casefold() == here["system"].casefold():
+                ahead = ahead[1:]
+            if not ahead:
+                return
+            mult = 6 if int(self.supercharge()) == 6 else 4
+            new, added, why = plan_stops([here] + ahead, level, capacity, self.fuel.per_jump(), self.jump_range(), mult,
+                                         self._edsm.scoopable_near, companion=self._companion())
+            free = [w["system"] for w in new if w.get("scoop_ls")]
+            if why:
+                log.info("Fuel stops on the way: %s", why)
+            if not added and not free:
+                return
+            if follower.replace_tail(new[1:]):
+                log.info("Fuel stops on the way: %d extra jump stop(s) %s; %d free companion scoop(s)", len(added), ", ".join(added), len(free))
+                if added:
+                    self.narrator.say("RouteFuelStops", {"count": len(added), "s": "" if len(added) == 1 else "s", "first": added[0]})
+                follower.copy_next()
+                follower.maybe_auto_plot(reason="fuel stop")
+        except Exception:
+            log.exception("Re-planning the fuel stops failed; the route stays as it was")
+
+    def _companion(self):
+        try:
+            from navigation.neutron_router import shared_router
+            router = shared_router()
+            return router.scoop_ls_of if router.ready and router.has_scoop_data else None
+        except Exception:
+            return None
 
     def _add_fuel_stops(self, waypoints, rng):
         """Puts a scoopable fuel star in front of any neutron star the tank could not reach. (waypoints, [names added]).

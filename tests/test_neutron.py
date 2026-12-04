@@ -216,6 +216,47 @@ class VoiceTests(unittest.TestCase):
     def keys(self):
         return [k for k, _ in self.narr.said]
 
+    def test_low_fuel_mid_route_puts_a_scoop_star_into_what_is_left(self):
+        v = self.build(neutron__fuel_stops=True)
+        self.state.fuel_capacity = 32.0
+        wps = [{"system": "Start", "neutron": True, "jumps": 0, "x": 0.0, "y": 0.0, "z": 0.0},
+               {"system": "N1", "neutron": True, "jumps": 3, "x": 300.0, "y": 0.0, "z": 0.0},
+               {"system": "N2", "neutron": True, "jumps": 3, "x": 600.0, "y": 0.0, "z": 0.0},
+               {"system": "N3", "neutron": True, "jumps": 3, "x": 900.0, "y": 0.0, "z": 0.0}]
+        self.f.set_route(wps, "Far", here="Start")
+        from types import SimpleNamespace
+        self.f.on_jump(SimpleNamespace(data={"StarSystem": "N1"}))     # we have just arrived at N1
+        asked = []
+
+        def fake(pos, radius):
+            asked.append((pos, radius))
+            return [{"system": "Fuelly", "x": 585.0, "y": 0.0, "z": 0.0, "star": "K"}]
+        v._edsm.scoopable_near = fake
+        v.fuel.used = [2.0]
+        data = {"StarSystem": "N1", "StarPos": [300.0, 0.0, 0.0], "StarClass": "N", "FuelLevel": 12.0}
+        v._replan_fuel(data)
+        names = [w["system"] for w in self.f.waypoints]
+        self.assertIn("Fuelly", names)
+        self.assertLess(names.index("Fuelly"), names.index("N3"))
+        self.assertEqual(names[:2], ["Start", "N1"])                 # what was already passed is kept
+        self.assertIn("RouteFuelStops", self.keys())
+        self.assertTrue(asked)
+
+    def test_replan_leaves_the_route_alone_when_edsm_fails(self):
+        from navigation.fuel_stops import EdsmError
+        v = self.build(neutron__fuel_stops=True)
+        self.state.fuel_capacity = 32.0
+        wps = [{"system": "Start", "neutron": True, "jumps": 0, "x": 0.0, "y": 0.0, "z": 0.0},
+               {"system": "N1", "neutron": True, "jumps": 3, "x": 600.0, "y": 0.0, "z": 0.0}]
+        self.f.set_route(wps, "Far", here="Start")
+
+        def broken(pos, radius):
+            raise EdsmError("timed out")
+        v._edsm.scoopable_near = broken
+        v._replan_fuel({"StarSystem": "Start", "StarPos": [0.0, 0.0, 0.0], "StarClass": "N", "FuelLevel": 4.0})
+        self.assertEqual([w["system"] for w in self.f.waypoints], ["Start", "N1"])
+        self.assertNotIn("RouteFuelStops", self.keys())
+
     def test_plot_phrases(self):
         for text, dest in [
             ("plot a neutron route to Colonia", "Colonia"),

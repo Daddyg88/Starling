@@ -141,6 +141,17 @@ class RouteFollower:
             self.jumps_left = self.waypoints[self.index]["jumps"] if self.active else 0
             self.save()
 
+    def replace_tail(self, tail):
+        """Swap everything still ahead of us (used when a fuel stop is put in mid-route). Keeps the stops already passed."""
+        with self._lock:
+            if not self.active or not tail:
+                return False
+            self.waypoints = self.waypoints[:self.index] + list(tail)
+            self.jumps_left = self.waypoints[self.index]["jumps"]
+            self._auto_for = None
+            self.save()
+            return True
+
     def clear(self):
         with self._lock:
             self.waypoints, self.index, self.destination, self.jumps_left = [], 0, "", 0
