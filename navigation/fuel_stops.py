@@ -26,6 +26,8 @@ EDSM_URL = "https://www.edsm.net/api-v1/sphere-systems"
 EDSM_MAX_RADIUS = 100          # the most EDSM allows in one sphere search
 RESERVE = 0.25                 # never plan to arrive anywhere with less than this share of the tank
 GUESS_PER_JUMP = 0.05          # before she has seen a jump: a jump costs about this share of the tank (a tester's ship used ~5%)
+FREE_LS = 600                  # a neutron star with a scoopable companion this close (light seconds) counts as a free fuel stop
+FREE_BELOW = 0.60              # ...used when the tank is under this share
 MAX_QUERIES = 12               # EDSM questions per route
 TIME_BUDGET = 45.0             # seconds for all of them
 USER_AGENT = "Starling/ship-companion"
@@ -75,25 +77,36 @@ def _pos(waypoint):
         return None
 
 
-def plan_stops(waypoints, level, capacity, per_jump, jump_range, boost, finder, max_queries=MAX_QUERIES, budget=TIME_BUDGET):
+def plan_stops(waypoints, level, capacity, per_jump, jump_range, boost, finder, max_queries=MAX_QUERIES, budget=TIME_BUDGET, companion=None):
     """Returns (new waypoints, [names of the stops added], why) where why is "" or a short note about a stop she could not find.
 
     waypoints   Spansh/own-plotter shape: the first is where you are, each has "jumps" (jumps from the one before) and x, y, z.
     level       tonnes in the main tank now; capacity the tank size.
     per_jump    tonnes one jump costs (None = guess from the tank size).
-    boost       how many times longer a jump is from a neutron star (4 or 6)."""
+    boost       how many times longer a jump is from a neutron star (4 or 6).
+    companion   optional: name -> light seconds to a scoopable star in the same system (or None). A neutron star with a close
+                companion is a FREE fuel stop (no extra jump): it is marked "scoop_ls" and the tank counts as full there."""
     if not waypoints or len(waypoints) < 2 or not capacity or level is None or jump_range <= 0:
         return list(waypoints or []), [], ""
     capacity, level = float(capacity), float(level)
     per = float(per_jump) if per_jump else capacity * GUESS_PER_JUMP
     floor = capacity * RESERVE
-    route, added, why, queries = [dict(w) for w in waypoints], [], "", 0
+    route, added, why, queries, free = [dict(w) for w in waypoints], [], "", 0, []
     began = time.monotonic()
     i = 1
     while i < len(route):
         cost = per * int(route[i].get("jumps") or 0)
         if level - cost >= floor:
             level -= cost
+            if companion and route[i].get("neutron") and level < capacity * FREE_BELOW:
+                try:
+                    ls = companion(route[i]["system"])
+                except Exception:
+                    ls = None
+                if ls and ls <= FREE_LS:
+                    route[i]["scoop_ls"] = int(ls)
+                    free.append(route[i]["system"])
+                    level = capacity                             # a free stop: scoop the companion
             i += 1
             continue
         a, b = _pos(route[i - 1]), _pos(route[i])

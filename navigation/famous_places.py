@@ -13,6 +13,7 @@ PLACES = {
     "Epsilon Indi": (3.125, -8.875, 7.125),
     "Aldebaran": (1.4375, -22.40625, -62.75),
     "Trappist-1": (-21.65625, -35.0, 10.03125),
+    "Jackson's Lighthouse": (157.0, -27.0, -70.0),                            # neutron star near the bubble, the usual start of the Colonia run
     "Alioth": (-33.65625, 72.46875, -20.65625),
     "Eravate": (-42.4375, -3.15625, 59.65625),
     "Achenar": (67.5, -119.46875, 24.84375),
@@ -43,6 +44,7 @@ ALIASES = {
     "epsilon indi": "Epsilon Indi",
     "aldebaran": "Aldebaran",
     "trappist 1": "Trappist-1", "trappist one": "Trappist-1", "trappist-1": "Trappist-1",
+    "jacksons lighthouse": "Jackson's Lighthouse", "jackson's lighthouse": "Jackson's Lighthouse", "the lighthouse": "Jackson's Lighthouse",
     "alioth": "Alioth",
     "eravate": "Eravate",
     "achenar": "Achenar",

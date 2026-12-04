@@ -219,5 +219,9 @@
  "RouteFuelStops": [
   "I put {count} fuel stop{s} into the route, the first at {first}. Scoop there and you will make it.",
   "The tank would not last, so I added {count} scoop stop{s}. First one is {first}."
+ ],
+ "RouteNeutronScoop": [
+  "Neutron star. Boost now. There is a scoopable star in this system, {ls} light seconds away, if you want fuel. Next is {next}, {jumps} jumps. {count}{clip}",
+  "Supercharge first. The tank is getting low, and a scoopable star is {ls} light seconds from here. Then {next}. {count}{clip}"
  ]
 }

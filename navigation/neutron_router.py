@@ -206,6 +206,20 @@ class NeutronRouter:
             return None
         return value or None
 
+    def scoop_ls_of(self, name):
+        """scoop_ls for a star found by name (None when it is not in the list, or has no scoopable companion)."""
+        text = " ".join(str(name or "").split())
+        if not text or not self._blob or not self.has_scoop_data:
+            return None
+        at = self._blob.find(b"\n" + text.encode("utf-8") + b"\n")
+        if at >= 0:
+            i = int(np.searchsorted(self._offsets, at + 1, side="right")) - 1
+        elif self._blob.startswith(text.encode("utf-8") + b"\n"):
+            i = 0
+        else:
+            return None
+        return self.scoop_ls(i)
+
     def name_of(self, i):
         return self._blob[self._offsets[i]:self._offsets[i + 1] - 1].decode("utf-8", "replace")
 

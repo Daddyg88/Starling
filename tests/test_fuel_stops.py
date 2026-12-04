@@ -81,6 +81,24 @@ class PlanStopsTests(unittest.TestCase):
         self.assertEqual(json.dumps(ROUTE), before)
 
 
+class FreeStopTests(unittest.TestCase):
+    def test_a_close_companion_is_a_free_stop_with_no_extra_jump(self):
+        route = [wp("Here", 0, 0), wp("A", 400, 4), wp("B", 800, 4), wp("C", 1200, 4)]
+        ls = {"A": 300, "B": 300, "C": None}          # A: tank still 62%, too full to bother; B: 37%, scoop here
+        new, added, _ = plan_stops(route, 28, 32, 2.0, 100, 4, lambda p, r: self.fail("no EDSM question needed"),
+                                   companion=lambda n: ls.get(n))
+        self.assertEqual(added, [])
+        self.assertEqual([w["system"] for w in new], ["Here", "A", "B", "C"])
+        self.assertNotIn("scoop_ls", new[1])
+        self.assertEqual(new[2]["scoop_ls"], 300)
+
+    def test_far_companions_do_not_count(self):
+        route = [wp("Here", 0, 0), wp("A", 400, 4), wp("B", 800, 4)]
+        new, added, _ = plan_stops(route, 20, 32, 2.0, 100, 4, lambda p, r: [star("Fuelly", 770)], companion=lambda n: 5000)
+        self.assertEqual(added, ["Fuelly"])
+        self.assertFalse(any(w.get("scoop_ls") for w in new))
+
+
 class FakeAnswer(io.BytesIO):
     def __enter__(self):
         return self

@@ -983,12 +983,22 @@ class RouteVoice:
             if level is None or not capacity:
                 return waypoints, []
             mult = 6 if int(self.supercharge()) == 6 else 4
-            new, added, why = plan_stops(waypoints, level, capacity, self.fuel.per_jump(), rng, mult, self._edsm.scoopable_near)
+            companion = None
+            try:
+                from navigation.neutron_router import shared_router
+                router = shared_router()
+                if router.ready and router.has_scoop_data:
+                    companion = router.scoop_ls_of          # a neutron star with a close scoopable companion is a free stop
+            except Exception:
+                log.exception("Could not read the scoop column")
+            new, added, why = plan_stops(waypoints, level, capacity, self.fuel.per_jump(), rng, mult, self._edsm.scoopable_near,
+                                         companion=companion)
+            free = [w["system"] for w in new if w.get("scoop_ls")]
             if why:
                 log.info("Fuel stops: %s", why)
-            if added:
-                log.info("Fuel stops added to the route: %s", ", ".join(added))
-            return new, added
+            if added or free:
+                log.info("Fuel stops: %d extra jump stop(s) %s; %d free companion scoop(s) %s", len(added), ", ".join(added), len(free), ", ".join(free))
+            return new, added + free
         except Exception:
             log.exception("Fuel stops failed; the route stays as it was")
             return waypoints, []
