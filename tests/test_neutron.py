@@ -272,7 +272,7 @@ class VoiceTests(unittest.TestCase):
         self.assertFalse(self.v._busy)
 
     def test_unknown_to_spansh_uses_our_own_plotter(self):
-        self.build(spansh=FakeSpansh(SpanshError("Spansh doesn't know a system called X.")))
+        self.build(spansh=FakeSpansh(SpanshError("Spansh doesn't know a system called X.")), neutron__local_first=False)
         asked = []
         self.v._local_route = lambda here, target, rng: asked.append((here, target, rng)) or [dict(w) for w in ROUTE]
         self.v.try_handle("plot a neutron route to Greou Eorg KX-U e2-0")
@@ -311,8 +311,18 @@ class VoiceTests(unittest.TestCase):
         self.assertEqual(len([c for c in self.spansh.asked if c[0] == "route"]), 1)
         self.assertEqual(self.keys()[-1], "RouteReady")
 
-    def test_default_is_spansh_first(self):
+    def test_default_is_her_own_plotter_first_with_spansh_as_the_fallback(self):
         self.build()
+        self._fresh_known()
+        self.v._warm_list = lambda: None
+        calls = []
+        self.v._local_route = lambda *a, **k: calls.append(a) or None          # her list cannot do it
+        self.v.try_handle("plot a neutron route to colonia")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(self.keys()[-1], "RouteReady")                       # Spansh answered instead
+
+    def test_switched_off_spansh_goes_first(self):
+        self.build(neutron__local_first=False)
         self._fresh_known()
         self.v._warm_list = lambda: None
         calls = []

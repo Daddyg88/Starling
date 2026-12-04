@@ -1055,7 +1055,7 @@ class RouteVoice:
                 return
             self._warm_list()
             waypoints, target, source = None, None, "spansh"
-            if self.settings.get("neutron.local_first", False):
+            if self.settings.get("neutron.local_first", True):
                 spoken = " ".join(str(name or "").split())
                 waypoints = self._local_route(here, spoken, rng, "Plotting with Starling's own neutron list first (you switched that on)")
                 if waypoints is not None:

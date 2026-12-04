@@ -413,9 +413,9 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("neutron.auto_plot", "Plot each waypoint in the galaxy map for me", "toggle",
                   help="She runs the galaxy map macro by herself after a route is made and after each supercharge. "
                        "You can always say 'plot the next waypoint'. Needs the keys in Elite's controls (see the guide)"),
-            Field("neutron.local_first", "Use her own neutron plotter first (no waiting for Spansh)", "toggle",
+            Field("neutron.local_first", "Use her own neutron plotter first (Spansh is the backup)", "toggle",
                   help="Needs the neutron list (data/neutron_stars.csv.gz, see the guide). She plots from her own list in about a second, "
-                       "and still asks Spansh if her own list can't do it. Off = Spansh first, her own list only as the backup"),
+                       "and still asks Spansh if her own list can't do it. On by default. Off = Spansh first, her own list only as the backup"),
             Field("neutron.fuel_watch", "Fuel watch on a route (tells you when to scoop)", "toggle",
                   help="On a plotted route she works out what a jump costs from your own jumps, says at plot time if the tank will not cover the route, says 'scoop here' at a scoopable star when the tank is low, and warns at a star you cannot scoop when only a few jumps of fuel are left"),
             Field("neutron.fuel_stops", "Plan fuel stops into long neutron routes", "toggle",
