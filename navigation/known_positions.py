@@ -8,6 +8,7 @@ import os
 import threading
 
 from core.paths import DATA_DIR
+from navigation.famous_places import position as famous_position
 
 FILE = DATA_DIR / "known_positions.json"
 MAX_ENTRIES = 20000                 # about 1 MB: more than anyone visits
@@ -37,7 +38,7 @@ class KnownPositions:
 
     def get(self, name):
         row = self._items.get(_key(name))
-        return (row[1], row[2], row[3]) if row else None
+        return (row[1], row[2], row[3]) if row else famous_position(name)      # the famous ones are built in
 
     def learn(self, name, position):
         """Remember a position. Returns True if it was new or changed."""

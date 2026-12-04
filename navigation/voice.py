@@ -23,6 +23,7 @@ from core import paths
 from core.identity import personalise
 from core.logger import get_logger
 from navigation.known_positions import KnownPositions
+from navigation.famous_places import ALIASES
 from navigation.fuel_stops import Edsm, plan_stops
 from navigation.fuel_watch import FuelWatch
 from navigation.edastro import EdAstro, EdAstroError, distance
@@ -158,6 +159,10 @@ def clean(text):
     text = re.sub(r"[^a-z0-9*\s]", " ", str(text or "").lower().replace("*", " star "))
     text = _FILLER.sub(" ", text)
     return " ".join(text.split())
+
+
+for _spoken, _system in ALIASES.items():                      # the famous ones (navigation/famous_places.py), said the way clean() leaves a sentence
+    FAVOURITES.setdefault(clean(_spoken), _system)
 
 
 _NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",

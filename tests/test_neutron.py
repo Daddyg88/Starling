@@ -512,7 +512,7 @@ class VoiceTests(unittest.TestCase):
         self.state.fsd_target = "Colonia"
         self.state.fsd_target_address = 1558243964
         v._learn_target_position("Colonia")
-        self.assertIsNone(v.known.get("Colonia"))
+        self.assertEqual(v.known.get("Colonia"), (-9530.5, -910.28125, 19808.125))      # the built-in true position, not a guess from the number
 
     def test_fuel_watch_speaks_while_a_route_is_active(self):
         self.build()

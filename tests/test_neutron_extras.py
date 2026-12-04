@@ -159,7 +159,7 @@ class Known(unittest.TestCase):
             known.save()
             again = KnownPositions(path)
             self.assertEqual(again.get("COLONIA"), (-9530.5, -910.28, 19808.125))
-            self.assertIsNone(again.get("Sol"))
+            self.assertIsNone(again.get("Nowhere Special"))
 
     def test_learn_route_takes_every_stop_with_a_position(self):
         with tempfile.TemporaryDirectory() as d:
