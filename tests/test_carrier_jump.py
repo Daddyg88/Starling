@@ -140,6 +140,23 @@ class CancelledAndArrived(unittest.TestCase):
         self.assertEqual(got, [])
 
 
+class SquadronCarrierAboard(unittest.TestCase):
+    def test_riding_the_squadron_carrier_uses_its_name_not_its_callsign(self):
+        jump = {"event": "CarrierJump", "Docked": True, "StationName": "EAOC", "StationType": "SquadronCarrier",
+                "MarketID": SQUAD, "StarSystem": "HIP 30377", "SystemAddress": 79247165795}
+        got, state = run([stats(), stats(SQUAD, "SquadronCarrier", "Fort Agincourt", "EAOC", 877), jump])
+        self.assertEqual(said(got, "CarrierJumpDone")[0]["carrier"], "Fort Agincourt")
+        self.assertEqual(state.fleet_carrier_name, "Sea Breeze")          # your fleet carrier is still yours
+        self.assertEqual(state.carrier_names["EAOC"], "Fort Agincourt")
+
+    def test_docking_lines_name_the_squadron_carrier_too(self):
+        from events.carriers import spoken_station
+        _, state = run([stats(SQUAD, "SquadronCarrier", "Fort Agincourt", "EAOC", 877)])
+        self.assertEqual(spoken_station({"StationName": "EAOC", "StationType": "SquadronCarrier"}, state), "Fort Agincourt")
+        _, state = run([stats(SQUAD, "SquadronCarrier", "Fort Agincourt", "EA0-C1X", 877)])
+        self.assertEqual(spoken_station({"StationName": "EA0-C1X", "StationType": "FleetCarrier"}, state), "Fort Agincourt")
+
+
 class Wiring(unittest.TestCase):
     NAMES = ("CarrierJumpOrdered", "CarrierJumpCalledOff", "CarrierJumpDone")
 

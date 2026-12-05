@@ -46,6 +46,8 @@ def is_own_carrier(entry, state):
 def spoken_station(entry, state):
     """What she should call this station: a carrier's NAME, never its serial, when the name is known."""
     station = _text(entry.get("StationName"))
+    if station and str(entry.get("StationType", "")).lower() == "squadroncarrier":
+        return (getattr(state, "carrier_names", None) or {}).get(station.upper()) or station      # squadron callsigns are 4 letters (EAOC), not XXX-XXX
     if station and (is_own_carrier(entry, state) or str(entry.get("StationType", "")).lower() == "fleetcarrier") and looks_like_callsign(station):
         if is_own_carrier(entry, state):
             return _text(getattr(state, "fleet_carrier_name", None)) or station
@@ -190,9 +192,14 @@ class CarrierStats(BaseEvent):
     def update_state(self, entry, state):
         note_carrier(state, entry, name=_text(entry.get("Name")), callsign=_text(entry.get("Callsign")),
                      fuel=entry.get("FuelLevel"), jump_range=entry.get("JumpRangeCurr"))
+        callsign = _text(entry.get("Callsign"))
+        if callsign and _text(entry.get("Name")):
+            names = getattr(state, "carrier_names", None)
+            if names is not None:
+                names[callsign.upper()] = _text(entry.get("Name"))      # so a carrier you dock at or ride is called by its NAME, squadron carrier too
         if is_squadron(entry):
             return                                  # the squadron carrier's stats must not replace your own fleet carrier
-        callsign = _text(entry.get("Callsign"))
+
         if callsign:
             state.fleet_carrier_callsign = callsign
         name = _text(entry.get("Name"))
@@ -234,7 +241,8 @@ class CarrierJump(BaseEvent):
             note_carrier(state, {"CarrierID": entry.get("MarketID")}, system=_text(entry.get("StarSystem")), address=entry.get("SystemAddress"))
         system = _text(entry.get("StarSystem"))
         if system:
-            state.pending_events.append(("CarrierJumpDone", {"carrier": spoken_station(entry, state) or "the carrier", "system": system}))
+            known = (getattr(state, "carriers", None) or {}).get(entry.get("MarketID"), {}).get("name")
+            state.pending_events.append(("CarrierJumpDone", {"carrier": known or spoken_station(entry, state) or "the carrier", "system": system}))
 
     def handle(self, entry):
         return {"_silent": True}
