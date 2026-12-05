@@ -30,7 +30,7 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from core import updater                      # noqa: E402  (pure standard library)
+from core import single_instance, updater     # noqa: E402  (pure standard library)
 from core.updater import UpdateError          # noqa: E402
 
 def use_installed_updater(app):
@@ -68,6 +68,19 @@ try:
     from launcher_config import REPO          # noqa: E402
 except Exception:                             # pragma: no cover
     REPO = ""
+
+ALREADY_STARTING = "Starling is already starting. Give her a moment: after an update she needs about 30 seconds."
+ALREADY_RUNNING = "Starling is already running. Look for her window or the taskbar."
+START_FROM = 0.6                 # the bar's position when the last step (starting her) begins
+
+
+def start_text(seconds):
+    """What the start-up window says while she loads (so a slow start never looks like a crash)."""
+    if seconds < 6:
+        return "Starting Starling..."
+    if seconds < 25:
+        return "Starting Starling... waking her up (%d s). After an update this can take up to 30 seconds." % int(seconds)
+    return "Still starting (%d s). Her voice and listening are loading: she has not crashed." % int(seconds)
 
 PYTHON_VERSION = "3.12.8"
 PYTHON_URL = "https://www.python.org/ftp/python/%s/python-%s-amd64.exe" % (PYTHON_VERSION, PYTHON_VERSION)
@@ -220,8 +233,10 @@ def find_system_python():
 
 
 class Launcher:
-    def __init__(self, layout, say, repo=REPO, run=subprocess.run, popen=subprocess.Popen, ask=None):
+    def __init__(self, layout, say, repo=REPO, run=subprocess.run, popen=subprocess.Popen, ask=None, progress=None, pause=time.sleep):
         self.l, self.say, self.repo, self.run, self.popen = layout, say, repo, run, popen
+        self.progress = progress or (lambda fraction: None)      # progress(0..1): moves the start-up window's bar
+        self.pause = pause
         self.ask = ask                       # ask(info, current_version) -> "now", "later" or "always"; None = just update
 
     def settings_path(self):
@@ -369,10 +384,15 @@ class Launcher:
                                    "Details are in launcher.log.")
             self.l.req_mark.write_text(wanted)
 
+    def app_lock_path(self):
+        return single_instance.lock_file(self.l.app / "data")
+
     def start_dashboard(self, watch_seconds=25):
-        """Starts the dashboard and watches it for a few seconds. If it dies straight away, say why (instead of
-        silently showing nothing, which is what a hidden window does)."""
+        """Starts the dashboard and watches it until her window is up (she leaves a "ready" note) or `watch_seconds` pass. If it dies
+        straight away, say why (instead of silently showing nothing, which is what a hidden window does).
+        Returns "ready", "already_running" or None (still loading when the time ran out)."""
         self.say("Starting Starling...")
+        self.progress(START_FROM)
         exe = self.l.pythonw if self.l.pythonw.exists() else self.l.python
         extra = {"STARLING_LAUNCHER": "1", "PYTHONUTF8": "1"}
         if getattr(sys, "frozen", False):
@@ -381,13 +401,21 @@ class Launcher:
             extra["STARLING_REPO"] = self.repo               # so the dashboard's update page knows where to look
         env = clean_env(extra)
         errors = self.l.home / "dashboard_output.txt"
+        data = self.l.app / "data"
+        single_instance.clear_ready(data)
         with open(errors, "w", encoding="utf-8", errors="replace") as out:
             process = self.popen([str(exe), "main.py", "--dashboard"], cwd=str(self.l.app), env=env,
                                  stdout=out, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
-        deadline = time.time() + watch_seconds
+        began = time.time()
+        deadline = began + watch_seconds
+        shown = ""
         while time.time() < deadline:
             code = process.poll() if hasattr(process, "poll") else None
             if code is not None:
+                if code == single_instance.EXIT_ALREADY_RUNNING:
+                    self.log("Another Starling was already running, so this one stopped.")
+                    self.say(ALREADY_RUNNING)
+                    return "already_running"
                 tail = ""
                 try:
                     tail = errors.read_text(encoding="utf-8", errors="replace")[-1500:]
@@ -397,8 +425,20 @@ class Launcher:
                 last = [line for line in tail.splitlines() if line.strip()][-6:]
                 raise RuntimeError("Starling started but closed straight away (code %s).\n\n%s\n\n"
                                    "The full text is in %s" % (code, "\n".join(last), errors))
+            waited = time.time() - began
+            if single_instance.is_ready(data):
+                self.log("Dashboard is up after %.0f s." % waited)
+                self.say("Starling is ready.")
+                self.progress(1.0)
+                return "ready"
+            text = start_text(waited)
+            if text != shown:
+                shown = text
+                self.say(text)
+            self.progress(START_FROM + (1.0 - START_FROM) * min(waited / max(watch_seconds, 1), 0.95))
             time.sleep(0.5)
         self.log("Dashboard is running.")
+        return None
 
     def shortcut_wanted(self):
         """True unless you switched it off (app.desktop_shortcut = false in settings.json)."""
@@ -436,18 +476,44 @@ class Launcher:
         return False
 
     def run_all(self):
+        """Does everything. Returns None normally, or "already_starting" / "already_running" when another copy beat this one to it."""
         self.l.home.mkdir(parents=True, exist_ok=True)
+        gate = single_instance.InstanceLock(self.l.home / "launcher.lock")      # two clicks on Starling.exe: the second one stops
+        if not gate.acquire():
+            self.log("Starling.exe was opened again while the first one was still starting.")
+            self.say(ALREADY_STARTING)
+            return "already_starting"
+        try:
+            return self._run_all()
+        finally:
+            gate.release()
+
+    def _run_all(self):
+        self.progress(0.03)
+        if single_instance.is_running(self.app_lock_path()):          # she is open already (or the old copy is still closing after a restart)
+            self.say("Waiting for the other Starling to close...")
+            if not single_instance.wait_until_free(self.app_lock_path(), 20, sleep=self.pause,
+                                                   progress=lambda s: self.say("Waiting for the other Starling to close (%d s)..." % s)):
+                self.log("Starling is already running: not starting a second copy.")
+                self.say(ALREADY_RUNNING)
+                return "already_running"
         first_run = not (self.l.app / "main.py").exists()
         if not first_run:
             if use_installed_updater(self.l.app):
                 self.log("Using the update code from the installed Starling")
+            self.progress(0.08)
             self.apply_waiting_update()
+        self.progress(0.2)
         self.get_newest(first_run)
         if not (self.l.app / "main.py").exists():
             raise RuntimeError("Starling isn't installed and couldn't be downloaded.")
+        self.progress(0.45)
         self.ensure_environment()
-        self.start_dashboard()
-        self.make_desktop_shortcut()                        # only once, and only after she has started
+        self.progress(START_FROM)
+        result = self.start_dashboard()
+        if result != "already_running":
+            self.make_desktop_shortcut()                    # only once, and only after she has started
+        return result
 
 
 def main():
@@ -461,16 +527,26 @@ def main():
             root.iconbitmap(str(HERE / "ui" / "assets" / "starling.ico"))
         except Exception:
             pass
-        root.geometry("460x120")
+        root.geometry("460x140")
         root.resizable(False, False)
         label = tk.Label(root, text="Starting Starling...", wraplength=430, justify="left")
         label.pack(padx=16, pady=(18, 8), anchor="w")
-        bar = ttk.Progressbar(root, mode="indeterminate", length=428)
+        bar = ttk.Progressbar(root, mode="determinate", maximum=100, length=428)
         bar.pack(padx=16)
-        bar.start(12)
+        clock = tk.Label(root, text="", fg="#777777")
+        clock.pack(padx=16, pady=(4, 0), anchor="w")
+        began = time.time()
+
+        def tick():                                   # a ticking number proves the window is alive, even in a long step
+            clock.config(text="%d s" % int(time.time() - began))
+            root.after(1000, tick)
+        tick()
         say = lambda text: root.after(0, lambda: label.config(text=text))
+
+        def progress(fraction):
+            root.after(0, lambda: bar.config(value=max(0.0, min(1.0, fraction)) * 100))
     except Exception:
-        root, say = None, (lambda text: None)
+        root, say, progress = None, (lambda text: None), (lambda fraction: None)
     if root is not None and needs_choice():
         try:
             save_home(choose_folder(root, tk, filedialog))
@@ -513,16 +589,18 @@ def main():
         done.wait()
         return answer[0] if answer else "later"
 
-    launcher = Launcher(layout, say, ask=ask)
+    launcher = Launcher(layout, say, ask=ask, progress=progress)
 
     def work():
+        stopped = None
         try:
-            launcher.run_all()
+            stopped = launcher.run_all()
         except Exception as error:
             launcher.log("FAILED: %s" % error)
             problem.append(str(error))
         if root is not None:
-            root.after(1200 if not problem else 0, root.quit)
+            # leave the "already running" message up long enough to read
+            root.after(0 if problem else (4000 if stopped in ("already_starting", "already_running") else 1200), root.quit)
 
     if root is not None:
         threading.Thread(target=work, daemon=True).start()

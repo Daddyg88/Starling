@@ -73,6 +73,19 @@ def main():
     options.add_argument("--debug", action="store_true", help="show everything the game writes")
     args = options.parse_args()
 
+    # Only ONE live copy: a second Starling would read the journal and talk over the first. The quick tests (--check, --demo, voice
+    # and microphone tests...) never take the lock, so the launcher's "does the new version start?" check can run beside her.
+    instance_lock = None
+    live = not (args.check or args.demo or args.voice_test or args.build_voice_cache or args.listen_test
+                or args.controls_test or args.record_buttons or args.debug)
+    if live:
+        from core import paths, single_instance
+        instance_lock, got_it = single_instance.acquire_or_wait(single_instance.lock_file(paths.DATA_DIR), seconds=10)
+        if not got_it:
+            print("Starling is already running (or still starting). Look for her window or the taskbar.")
+            return single_instance.EXIT_ALREADY_RUNNING
+        single_instance.clear_ready(paths.DATA_DIR)
+
     app = App()
     from core import crash
     from core.version import __version__
@@ -192,7 +205,9 @@ def main():
         return 1
     finally:
         app.stop()
-        crash.mark_clean_exit()          # reached on every normal stop and on every error that was logged; a real crash never gets here
+        if instance_lock is not None:
+            instance_lock.release()
+        crash.mark_clean_exit()         # reached on every normal stop and on every error that was logged; a real crash never gets here
 
 
 if __name__ == "__main__":

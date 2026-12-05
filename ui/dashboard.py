@@ -2123,6 +2123,11 @@ class Dashboard:
         self.root.destroy()
 
     def run(self):
+        try:                                                  # the start-up window waits for this note instead of guessing
+            from core import paths, single_instance
+            self.root.after(1500, lambda: single_instance.mark_ready(paths.DATA_DIR))
+        except Exception:
+            pass
         self.root.mainloop()
 
 
