@@ -95,9 +95,11 @@ class CarrierJournal(unittest.TestCase):
 
     def test_events_are_registered_and_quiet(self):
         registry = load_registry()
-        for name in ("CarrierStats", "CarrierLocation", "CarrierJump", "SquadronStartup"):
+        for name in ("CarrierStats", "CarrierLocation", "SquadronStartup"):
             self.assertIn(name, registry)
             self.assertFalse(registry[name].announce)
+        self.assertIn("CarrierJump", registry)                                   # it only carries the 'we arrived' line: the event itself says nothing
+        self.assertEqual(registry["CarrierJump"].handle({}), {"_silent": True})
 
     def test_carrier_location_sets_the_system(self):
         state = self.feed({"event": "CarrierLocation", "CarrierID": 1, "StarSystem": "Colonia"})

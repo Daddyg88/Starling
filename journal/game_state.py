@@ -64,6 +64,7 @@ class GameState:
     fleet_carrier_callsign: Optional[str] = None   # your own fleet carrier (CarrierStats), so we know which carrier is yours
     fleet_carrier_name: Optional[str] = None       # its name (CarrierStats), which she says instead of the serial
     fleet_carrier_id: Optional[int] = None         # its id; the same number is the MarketID when you dock at it
+    carriers: dict = field(default_factory=dict)       # carrier id -> what the journal said (name, type, tritium, where): fleet AND squadron carriers
     carrier_names: dict = field(default_factory=dict)  # callsign -> name, for other carriers when the journal tells us
     fleet_carrier_pos: Optional[tuple] = None      # galaxy coordinates of that system when the journal gave them (for 'how far is my carrier')
     fleet_carrier_system: Optional[str] = None     # where it is now (CarrierLocation, CarrierJump, or docking at it)

@@ -1,5 +1,5 @@
 {
- "_help": "Carrier route lines. Fields: {destination} {carrier} {system} {squadron}. Plotting uses the normal route lines afterwards. Where/how far: {carrier} (its NAME) {system} {distance} {ly}.",
+ "_help": "Carrier route lines. Fields: {destination} {carrier} {system} {squadron}. Plotting uses the normal route lines afterwards. Where/how far: {carrier} (its NAME) {system} {distance} {ly}. Carrier jump lines (CarrierJumpOrdered, CarrierJumpCalledOff, CarrierJumpDone): {carrier} (its NAME) {system} {when} (e.g. 'in about 16 minutes') {details} (a rough distance and the tritium on board, when known; may be empty).",
  "CarrierPlotting": [
   "Plotting a route to the {carrier} in {destination}. One moment.",
   "Heading for the {carrier}. Working out the route to {destination}.",
@@ -74,5 +74,61 @@
  "CarrierWhereHere": [
   "{carrier} is right here in {system}, Commander.",
   "We're in {system}, and so is {carrier}. No distance to worry about."
+ ],
+ "CarrierJumpOrdered": [
+  "Carrier jump locked in. {carrier} leaves for {system} {when}. {details}",
+  "{carrier} is jumping to {system} {when}. {details}",
+  "Jump ordered, Commander. Destination {system}, departing {when}. {details}",
+  "Right, {carrier} heads for {system} {when}. {details}",
+  "Course set for {system}. {carrier} departs {when}. {details}"
+ ],
+ "CarrierJumpOrdered_Sarcastic": [
+  "Another carrier jump. {carrier} to {system}, {when}. Try to be aboard. {details}",
+  "{carrier} off to {system} {when}. Do pack a bag. {details}",
+  "Lovely, we are moving house again. {system}, {when}. {details}"
+ ],
+ "CarrierJumpOrdered_Close": [
+  "All set, love. {carrier} goes to {system} {when}. {details}",
+  "Our home is heading for {system} {when}, Commander. {details}",
+  "{carrier} jumps to {system} {when}. I'll keep you company. {details}"
+ ],
+ "CarrierJumpOrdered_Frustrated": [
+  "Fine. {carrier} jumps to {system} {when}. {details}",
+  "{carrier} to {system}, {when}. There. Happy? {details}"
+ ],
+ "CarrierJumpCalledOff": [
+  "Carrier jump cancelled. {carrier} is staying put.",
+  "Jump called off. {carrier} stays where it is.",
+  "Cancelled, Commander. {carrier} is not going anywhere."
+ ],
+ "CarrierJumpCalledOff_Sarcastic": [
+  "Changed your mind? {carrier} stays put.",
+  "Jump cancelled. Decisive as ever."
+ ],
+ "CarrierJumpCalledOff_Close": [
+  "No problem, love. {carrier} stays where it is.",
+  "Cancelled. We're staying right here together."
+ ],
+ "CarrierJumpCalledOff_Frustrated": [
+  "Cancelled. After all that. {carrier} stays put.",
+  "Right, jump off then. {carrier} isn't moving."
+ ],
+ "CarrierJumpDone": [
+  "Carrier jump complete. We're in {system}.",
+  "{carrier} has arrived at {system}.",
+  "We're in {system}, Commander. The jump went fine.",
+  "Jump finished. Welcome to {system}."
+ ],
+ "CarrierJumpDone_Sarcastic": [
+  "We've arrived at {system}. Try not to look so surprised.",
+  "{system}. Not bad for a floating shopping centre."
+ ],
+ "CarrierJumpDone_Close": [
+  "We made it, love. {system}.",
+  "Home has moved. Welcome to {system}, Commander."
+ ],
+ "CarrierJumpDone_Frustrated": [
+  "Finally. We're in {system}.",
+  "We're in {system}. Took long enough."
  ]
 }
