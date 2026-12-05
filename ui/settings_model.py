@@ -549,7 +549,7 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("hologram.listening_colour", "Hologram turns green when she is listening", "toggle",
                   help="Green while you hold push-to-talk, or after she asks you a question. Never just because the microphone is open"),
             Field("hologram.thinking_colour", "Hologram turns amber when she is thinking", "toggle",
-                  help="Only while the optional AI chat is working on an answer"),
+                  help="While the optional AI chat is working on an answer, and while she plots a neutron route (the first one can take a little while)"),
             Field("hologram.ai_colour", "Hologram turns purple in AI chat mode", "toggle",
                   help='Purple while she is talking with the AI model and listening for your reply without her name. Say "Starling, normal mode" to end it (it also ends by itself after a few exchanges or a quiet moment)'),
             Field("hologram.flicker", "Hologram flicker", "toggle", help="She flickers and glitches a little (the rings and the lights stay steady). Switch off for a steady picture"),

@@ -314,6 +314,22 @@ class VoiceTests(unittest.TestCase):
         self.build(neutron__auto_plot=True)
         self.assertEqual({self.f.fields()["clip"] for _ in range(10)}, {""})
 
+    def test_she_counts_as_working_only_while_a_route_is_being_plotted(self):
+        v = self.build()
+        seen = []
+        v._plot_now_inner = lambda name, rule=False: seen.append(v.working)
+        self.assertEqual(v.working, 0)
+        v._plot_now("Colonia")
+        self.assertEqual(seen, [1])
+        self.assertEqual(v.working, 0)
+
+        def boom(name, rule=False):
+            raise RuntimeError("x")
+        v._plot_now_inner = boom
+        with self.assertRaises(RuntimeError):
+            v._plot_now("Colonia")
+        self.assertEqual(v.working, 0)                          # never stuck on amber after a crash
+
     def test_plot_phrases(self):
         for text, dest in [
             ("plot a neutron route to Colonia", "Colonia"),

@@ -250,6 +250,7 @@ class RouteVoice:
         self._home_said = None
         self.fuel = FuelWatch()
         self._edsm = Edsm()
+        self.working = 0                 # above 0 while she is plotting a route (hologram: amber)
         self._replanned_at = -1e9
         self._companion_said = ""
         self.known = KnownPositions(paths.DATA_DIR / "known_positions.json")    # where systems are, remembered for her own plotter
@@ -1128,6 +1129,13 @@ class RouteVoice:
                 self.known.save()
 
     def _plot_now(self, name, rule=False):
+        self.working += 1                                  # the hologram turns amber while she works a route out (the first one can take a while)
+        try:
+            self._plot_now_inner(name, rule)
+        finally:
+            self.working = max(0, self.working - 1)
+
+    def _plot_now_inner(self, name, rule=False):
         try:
             state = self.state_provider()
             here = getattr(state, "system", None) if state is not None else None

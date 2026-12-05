@@ -298,7 +298,8 @@ class HologramFeed:
         if not self.app.settings.get("hologram.thinking_colour", True):
             return False
         brain = getattr(self.app, "brain", None)
-        return bool(brain is not None and getattr(brain, "thinking", 0) > 0)
+        route = getattr(self.app, "route_voice", None)             # plotting a neutron route counts as thinking too
+        return bool((brain is not None and getattr(brain, "thinking", 0) > 0) or (route is not None and getattr(route, "working", 0) > 0))
 
 
 class HologramWindow:

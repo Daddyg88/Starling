@@ -187,6 +187,12 @@ class Feed(unittest.TestCase):
         self.app.state.game_quit = True
         self.assertTrue(self.feed.game_quit())
 
+    def test_plotting_a_route_turns_her_amber_too(self):
+        self.app.route_voice = type("R", (), {"working": 0})()
+        self.assertFalse(self.feed.thinking())
+        self.app.route_voice.working = 1
+        self.assertTrue(self.feed.thinking())
+
     def test_a_broken_event_never_raises(self):
         self.holo = None
         self.app.bus.fire("speech.started", text="hi")      # no hologram yet: just ignored
