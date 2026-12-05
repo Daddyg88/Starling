@@ -59,6 +59,27 @@ class AustralianTests(unittest.TestCase):
         out = f.apply("Docking complete.", "normal")
         self.assertTrue(any(w in out for w in words), out)
 
+    def test_the_same_word_is_not_said_again_soon_and_never_two_lines_running(self):
+        f, d = make(roll=0.0)                     # the dice always say yes, so only the guards hold her back
+        aussie(f)
+        words = texts(d, "Aussie_Open") | texts(d, "Aussie_Close")
+        used, framed = [], []
+        for _ in range(40):
+            out = f.apply("Docking complete.", "normal")
+            hit = [w for w in words if w in out]
+            framed.append(bool(hit))
+            if hit:
+                used.append(max(hit, key=len))
+        self.assertTrue(used)
+        self.assertFalse(any(a and b for a, b in zip(framed, framed[1:])), framed)        # never two in a row
+        for i, word in enumerate(used):
+            self.assertNotIn(word, used[max(0, i - 4):i], used)                           # not repeated within a few frames
+
+    def test_the_pools_are_big_enough_to_not_sound_repeated(self):
+        d = make()[1]
+        self.assertGreaterEqual(len(texts(d, "Aussie_Open")), 10)
+        self.assertGreaterEqual(len(texts(d, "Aussie_Close")), 12)
+
     def test_chitchat_pool_only_when_on(self):
         from tests.test_chitchat import Base
         self.assertTrue(texts(make()[1], "ChitChat_Aussie"))

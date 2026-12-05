@@ -510,6 +510,23 @@ class CommandRunner:
             return "the galaxy map is not on screen any more"
         return None
 
+    MAP_PATIENCE_SECONDS = 4.0     # a slow PC (or a capture card) can take several seconds to show the galaxy map
+
+    def _wait_for_map(self):
+        """The map key was pressed but Status.json still says cockpit: give a slow computer more time before giving up.
+        Returns the extra seconds waited when the map came, None when it did not (a tester's log: the map opened a moment
+        AFTER she had stopped the macro, in 16 of 56 tries)."""
+        waited = 0.0
+        while waited < self.MAP_PATIENCE_SECONDS:
+            self.sleep(0.25)
+            waited += 0.25
+            if self._gui_focus() == 6:
+                self.sleep(0.4)                              # let the map finish drawing before the next key
+                return waited
+            if self._gui_focus() == "?":
+                return None                                  # Status.json is unreadable: do not guess
+        return None
+
     def galaxy_map_open(self):
         """True while Status.json says the galaxy map is the screen you are looking at (GuiFocus 6)."""
         state = self.state_provider()
@@ -572,6 +589,9 @@ class CommandRunner:
                 self.sleep(step[1])
                 trace.append("%s>gui%s" % (pressed[-1] if pressed else "-", self._gui_focus()))
                 if command.id == "plot_waypoint":
+                    if pressed and pressed[-1] == "GalaxyMapOpen" and self._gui_focus() == 0:
+                        waited = self._wait_for_map()
+                        trace.append("late map>%s" % ("opened after %.1f s" % waited if waited is not None else "never came"))
                     stopped = self._map_macro_problem(steps[position + 1:])
                     if stopped:
                         trace.append("stopped>" + stopped)

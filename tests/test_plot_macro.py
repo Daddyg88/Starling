@@ -175,6 +175,21 @@ class RunMacro(unittest.TestCase):
         self.assertLess(len(self.rec.events), 8)         # the long run of Select/zoom/hold keys never happened
         self.assertNotIn("hold", " ".join(str(e) for e in self.rec.events[-1:]).lower())
 
+    def test_a_slow_computer_gets_time_for_the_map_to_appear(self):
+        r = self.runner()
+        r.state_provider = self._screens(0, 0, 0, 6)     # the map shows up a moment after the first check (a tester's PC)
+        outcome = r.run_text("plot the next waypoint")[0]
+        self.assertEqual(outcome.status, "done")
+        self.assertGreater(len(self.rec.events), 8)       # the whole macro ran
+
+    def test_a_map_that_never_comes_still_stops_it_in_the_end(self):
+        r = self.runner()
+        r.state_provider = self._screens(0)
+        outcome = r.run_text("plot the next waypoint")[0]
+        self.assertEqual(outcome.status, "failed")
+        self.assertIn("galaxy map", outcome.detail)
+        self.assertLess(len(self.rec.events), 3)          # only the map key was pressed
+
     def test_a_jump_starting_stops_it_even_when_the_map_is_open(self):
         r = self.runner()
         r.state_provider = self._screens(6, flags=1 << 30)

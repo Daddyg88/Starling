@@ -39,7 +39,9 @@ TONE_CHANCE = 0.45               # of the remarks she makes, this share come fro
 NEUTRAL_BOOST = 1.6              # she keeps her personality when calm: Neutral makes remarks this much more often
 AUSSIE_PET_CHANCE = 0.5            # Australian mode: this share of pet names are Australian (Mate, Legend...)
 AUSSIE_REMARK_CHANCE = 0.4         # Australian mode: this share of her remarks are Australian
-AUSSIE_FRAME_CHANCE = 0.2          # Australian mode: this share of ordinary lines get a short Australian word at the start or end
+AUSSIE_FRAME_CHANCE = 0.12         # Australian mode: this share of ordinary lines get a short Australian word at the start or end
+AUSSIE_MIN_GAP = 3                 # ...but never two lines in a row, nor again within this many ordinary lines
+AUSSIE_REMEMBER = 8                # ...and a word is not used again until this many other frames have been said (a tester heard "She'll be right" over and over)
 DARK_HUMOUR_CHANCE = 0.2          # of the remarks she makes, about one in five is gallows humour
 
 
@@ -51,6 +53,8 @@ class Flavour:
         self.rng = rng or random.Random()
         self.clock = clock
         self._last_remark = None
+        self._aussie_recent = []            # the last few Australian words used (not repeated soon)
+        self._aussie_since = AUSSIE_MIN_GAP
         self.combat_provider = combat_provider      # () -> True while you are in a fight: no pet names or remarks then
 
     def in_combat(self):
@@ -202,13 +206,30 @@ class Flavour:
 
     def _aussie_frame(self, text):
         """Australian mode: a short Australian word before the line, or after it (never after a question)."""
-        if self.rng.random() >= AUSSIE_FRAME_CHANCE:
+        self._aussie_since += 1
+        if self._aussie_since <= AUSSIE_MIN_GAP or self.rng.random() >= AUSSIE_FRAME_CHANCE:
             return text
-        if text.rstrip().endswith("?") or self.rng.random() < 0.5:
-            word = self._pick("Aussie_Open")
-            return "%s %s" % (word, text.lstrip()) if word else text
-        word = self._pick("Aussie_Close")
-        return "%s %s" % (text.rstrip(), word) if word else text
+        opening = text.rstrip().endswith("?") or self.rng.random() < 0.5
+        word = self._fresh_aussie_word("Aussie_Open" if opening else "Aussie_Close")
+        if not word:
+            return text
+        self._aussie_since = 0
+        return "%s %s" % (word, text.lstrip()) if opening else "%s %s" % (text.rstrip(), word)
+
+    def _fresh_aussie_word(self, key):
+        """An Australian word she has not used lately (a few tries; if the pool is tiny, any word but the very last one)."""
+        word = None
+        for _ in range(8):
+            word = self._pick(key)
+            if word and word not in self._aussie_recent:
+                break
+        else:
+            if word and self._aussie_recent and word == self._aussie_recent[-1]:
+                return None
+        if word:
+            self._aussie_recent.append(word)
+            del self._aussie_recent[:-AUSSIE_REMEMBER]
+        return word
 
     # ---- the one call the speaker makes ----
     def apply(self, text, priority="normal"):
