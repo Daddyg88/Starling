@@ -222,5 +222,23 @@
  ],
  "ShipTargeted_Thargoid_Frustrated": [
   "{Ship}. Thargoid. Shoot it."
+ ],
+ "CrimeBountyPayoff": [
+  "Bounties paid off: {total_text} credits to {where}.",
+  "All squared up with {where}. That was {total_text} credits.",
+  "Paid {total_text} credits to {where}. You're clean there.",
+  "Debt cleared, Commander. {total_text} credits, {where}."
+ ],
+ "CrimeBountyPayoff_Sarcastic": [
+  "{total_text} credits to {where}. Crime does pay. Just not you.",
+  "Paid up with {where}. Try being good for a week."
+ ],
+ "CrimeBountyPayoff_Close": [
+  "All sorted, love. {total_text} credits to {where}.",
+  "Done. {where} are off your back."
+ ],
+ "CrimeBountyPayoff_Frustrated": [
+  "{total_text} credits gone to {where}. Wonderful.",
+  "Paid. Don't do it again."
  ]
 }

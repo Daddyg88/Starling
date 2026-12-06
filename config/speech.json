@@ -64,6 +64,7 @@
     "FuelPanic": 45,
     "UndiscoveredSystem": 10,
     "JumpsLeft": 60,
+    "CrimeBountyPayoff": 15,
     "CarrierJumpOrdered": 20,
     "CarrierJumpCalledOff": 10,
     "CarrierJumpDone": 30,
