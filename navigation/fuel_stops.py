@@ -10,8 +10,12 @@ F is a star you CAN scoop (O B A F G K M). EDSM (a public player-made map, edsm.
 have a scoopable main star?". F must be close enough to A (one boosted jump, or a few) and close enough to B (a normal jump).
 After F the tank counts as full again.
 
-Nothing here presses a key. If EDSM cannot be reached, or finds nothing, the route is left alone and the plain fuel watch
-(navigation/fuel_watch.py) still warns you on the way. The stop is an ordinary waypoint with "scoop": true."""
+A neutron star that has a scoopable star in its own system (her neutron list knows, offline) is a FREE stop: no extra jump, just a trip
+in supercruise. The planner looks ahead from where the tank first drops under 60%, and picks the free stop with the nearest star among the
+neutron stops the tank can still reach above the reserve. Only when there is none does it ask EDSM / her list for an extra jump stop.
+
+Nothing here presses a key. If nothing is found, the route is left alone and the plain fuel watch (navigation/fuel_watch.py) still warns you
+on the way, and the mid-route re-plan tries again. The stop is an ordinary waypoint with "scoop": true."""
 import json
 import logging
 import math
@@ -24,9 +28,11 @@ log = logging.getLogger(__name__)
 
 EDSM_URL = "https://www.edsm.net/api-v1/sphere-systems"
 EDSM_MAX_RADIUS = 100          # the most EDSM allows in one sphere search
-RESERVE = 0.25                 # never plan to arrive anywhere with less than this share of the tank
+RESERVE = 0.30                 # never plan to arrive anywhere with less than this share of the tank
+HARD_MIN = 0.10                # the very least she will plan to arrive with, when nothing better exists
 GUESS_PER_JUMP = 0.05          # before she has seen a jump: a jump costs about this share of the tank (a tester's ship used ~5%)
-FREE_LS = 600                  # a neutron star with a scoopable companion this close (light seconds) counts as a free fuel stop
+FREE_LS = 30000                # a neutron star with a scoopable companion this close (light seconds) counts as a free fuel stop (a long
+                               # supercruise trip, but no extra jump: the nearest one in reach is picked)
 FREE_BELOW = 0.60              # ...used when the tank is under this share
 RADII = (30, 100)              # look close first (a small, quick answer); only widen when nothing close is good enough
 MAX_QUERIES = 12               # EDSM questions per route
@@ -100,19 +106,49 @@ def plan_stops(waypoints, level, capacity, per_jump, jump_range, boost, finder, 
     floor = capacity * RESERVE
     route, added, why, queries, free = [dict(w) for w in waypoints], [], "", 0, []
     began = time.monotonic()
+    known = {}
+
+    def ls_of(index):
+        """Light seconds to a scoopable star in this neutron stop's own system (her list), or None."""
+        stop = route[index]
+        if not companion or not stop.get("neutron"):
+            return None
+        name = stop["system"]
+        if name not in known:
+            try:
+                ls = companion(name)
+            except Exception:
+                ls = None
+            known[name] = int(ls) if ls and ls <= FREE_LS else None
+        return known[name]
+
+    def nearest_free(start, at_level):
+        """(index, ls) of the free stop with the nearest star among the neutron stops from `start` on that the tank still reaches
+        above the reserve (None when there is none)."""
+        best, lv = None, at_level
+        for k in range(start, len(route)):
+            if k > start:
+                lv -= per * int(route[k].get("jumps") or 0)
+                if lv < floor:
+                    break
+            ls = ls_of(k)
+            if ls and (best is None or ls < best[1]):
+                best = (k, ls)
+        return best
+
+    def take_free(index):
+        route[index]["scoop_ls"] = ls_of(index)
+        free.append(route[index]["system"])
+
     i = 1
     while i < len(route):
         cost = per * int(route[i].get("jumps") or 0)
         if level - cost >= floor:
             level -= cost
-            if companion and route[i].get("neutron") and level < capacity * FREE_BELOW:
-                try:
-                    ls = companion(route[i]["system"])
-                except Exception:
-                    ls = None
-                if ls and ls <= FREE_LS:
-                    route[i]["scoop_ls"] = int(ls)
-                    free.append(route[i]["system"])
+            if level < capacity * FREE_BELOW:
+                best = nearest_free(i, level)
+                if best and best[0] == i:
+                    take_free(i)
                     level = capacity                             # a free stop: scoop the companion
             i += 1
             continue
@@ -120,20 +156,32 @@ def plan_stops(waypoints, level, capacity, per_jump, jump_range, boost, finder, 
         if a is None or b is None:
             return route, added, "a stop has no position"
         reach_a = jump_range * (boost if route[i - 1].get("neutron") else 1)
-        best = None
+        best, trouble = None, ""
         for radius in RADII:
             if best is not None:
                 break
             if queries >= max_queries or time.monotonic() - began > budget:
-                return route, added, "too many questions for EDSM"
+                trouble = trouble or "too many questions for EDSM"
+                break
             queries += 1
             try:
                 candidates = finder(b, min(jump_range, radius, EDSM_MAX_RADIUS))
             except EdsmError as error:
-                return route, added, "EDSM: %s (asked around %s)" % (error, route[i]["system"])
+                trouble = "EDSM: %s (asked around %s)" % (error, route[i]["system"])
+                break
             best = _best(candidates, a, b, route, level, per, capacity, jump_range, reach_a)
         if best is None:
-            return route, added, "no scoopable star near %s" % route[i]["system"]
+            # no extra jump stop: this neutron stop itself may be a free one, if we still get there with something left
+            if ls_of(i) and level - cost >= capacity * HARD_MIN:
+                level -= cost
+                take_free(i)
+                level = capacity
+                i += 1
+                continue
+            why = why or trouble or "no scoopable star near %s" % route[i]["system"]
+            level = max(level - cost, 0.0)                       # she cannot fix this one: carry on, a later stop may still help
+            i += 1
+            continue
         _, c, j1, j2 = best
         stop = {"system": c["system"], "neutron": bool(c.get("neutron")), "scoop": True, "jumps": int(j1),
                 "distance_left": round(float(route[i].get("distance_left") or 0) + dist((c["x"], c["y"], c["z"]), b), 2),
@@ -162,7 +210,7 @@ def _best(candidates, a, b, route, level, per, capacity, jump_range, reach_a):
             j1, j2 = max(1, math.ceil(d1 / reach_a)), max(1, math.ceil(d2 / jump_range))
             if level - per * j1 < capacity * 0.10:
                 continue                                        # we would be dry before we got there
-            score = (j1 + j2, 1 if c.get("ls") else 0, d1 + d2)
+            score = (j1 + j2, 1 if c.get("ls") else 0, int(c.get("ls") or 0), d1 + d2)
             if best is None or score < best[0]:
                 best = (score, c, j1, j2)
     return best

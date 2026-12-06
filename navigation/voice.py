@@ -987,13 +987,16 @@ class RouteVoice:
             follower = self.follower
             if not follower.active:
                 return
-            pos = data.get("StarPos")
-            if not (isinstance(pos, (list, tuple)) and len(pos) == 3):
-                return
             state = self.state_provider()
+            pos = data.get("StarPos") or getattr(state, "star_pos", None)    # the jump event itself carries no position: the journal state has it
+            if not (isinstance(pos, (list, tuple)) and len(pos) == 3):
+                log.info("Fuel re-plan: no position for %s, so no fuel stop could be worked out", data.get("StarSystem"))
+                return
             level, capacity = data.get("FuelLevel"), getattr(state, "fuel_capacity", None)
             if level is None or not capacity:
+                log.info("Fuel re-plan: the tank size or level is not known")
                 return
+            log.info("Fuel re-plan at %s: %.0f%% of the tank", data.get("StarSystem"), 100.0 * float(level) / float(capacity))
             ahead = [dict(w) for w in follower.waypoints[follower.index:]]
             here = {"system": str(data.get("StarSystem") or "here"), "jumps": 0, "x": float(pos[0]), "y": float(pos[1]), "z": float(pos[2]),
                     "neutron": str(data.get("StarClass") or "") == "N"}
@@ -1008,6 +1011,7 @@ class RouteVoice:
             if why:
                 log.info("Fuel stops on the way: %s", why)
             if not added and not free:
+                log.info("Fuel re-plan: no fuel stop found for the rest of the route")
                 return
             self._mark_scoops(new)
             if follower.replace_tail(new[1:]):
@@ -1019,17 +1023,23 @@ class RouteVoice:
         except Exception:
             log.exception("Re-planning the fuel stops failed; the route stays as it was")
 
-    FAR_LS = 1500            # a neutron star whose scoopable companion is this close (light seconds) is an offline fuel stop
-    SAY_LS = 4000            # ...and she mentions a companion up to this far when you arrive low on fuel
+    FAR_LS = 30000           # a neutron star whose scoopable companion is this close (light seconds) is an offline fuel stop
+    SAY_LS = 30000           # ...and she mentions a companion up to this far when you arrive low on fuel
+    EDSM_REST = 120.0        # after EDSM fails (503, timeout) she does not ask it again for this many seconds: her own list is used
+    _edsm_down_until = 0.0
 
     def _fuel_finder(self, pos, radius):
         """Scoopable stars near pos: EDSM (any scoopable main star), plus neutron stars from her own list that have a close
         scoopable companion. When EDSM cannot be reached her own list is used alone, so a fuel stop is still found offline."""
         found, trouble = [], None
-        try:
-            found = self._edsm.scoopable_near(pos, radius)
-        except EdsmError as error:
-            trouble = error
+        if self.clock() < self._edsm_down_until:
+            trouble = EdsmError("EDSM is not answering right now")
+        else:
+            try:
+                found = self._edsm.scoopable_near(pos, radius)
+            except EdsmError as error:
+                trouble = error
+                self._edsm_down_until = self.clock() + self.EDSM_REST
         local = []
         try:
             from navigation.neutron_router import shared_router

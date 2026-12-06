@@ -92,9 +92,52 @@ class FreeStopTests(unittest.TestCase):
         self.assertNotIn("scoop_ls", new[1])
         self.assertEqual(new[2]["scoop_ls"], 300)
 
+    def legs(self, n=6, jumps=2):
+        return [wp("Here", 0, 0)] + [wp(chr(65 + i), 400 * (i + 1), jumps) for i in range(n)]
+
+    def test_she_picks_the_nearest_star_among_the_stops_the_tank_can_still_reach(self):
+        # 32 t, 2 t a jump, 2 jumps a leg: D is at 50%, E at 37%, F would be at 25% (under the 30% reserve)
+        ls = {"D": 2000, "E": 100}
+        new, added, _ = plan_stops(self.legs(), 32, 32, 2.0, 100, 4, lambda p, r: self.fail("no EDSM question needed"),
+                                   companion=lambda n: ls.get(n))
+        self.assertEqual(added, [])
+        self.assertEqual({w["system"]: w.get("scoop_ls") for w in new if w.get("scoop_ls")}, {"E": 100})
+
+    def test_a_nearer_star_earlier_wins_too(self):
+        ls = {"D": 100, "E": 2000}
+        new, _, _ = plan_stops(self.legs(), 32, 32, 2.0, 100, 4, lambda p, r: self.fail("no EDSM question needed"),
+                               companion=lambda n: ls.get(n))
+        self.assertEqual({w["system"]: w.get("scoop_ls") for w in new if w.get("scoop_ls")}, {"D": 100})
+
+    def test_a_star_up_to_30000_light_seconds_away_still_counts(self):
+        new, _, _ = plan_stops(self.legs(), 32, 32, 2.0, 100, 4, lambda p, r: [], companion=lambda n: 30000 if n == "E" else None)
+        self.assertEqual(new[5]["scoop_ls"], 30000)
+
+    def test_after_a_free_stop_the_tank_counts_as_full(self):
+        new, _, _ = plan_stops(self.legs(n=12), 32, 32, 2.0, 100, 4, lambda p, r: [], companion=lambda n: 500 if n in "EKL" else None)
+        self.assertEqual([w["system"] for w in new if w.get("scoop_ls")], ["E", "K"])         # E at 37%, then full again until K
+
+    def test_when_the_finder_fails_a_neutron_stop_with_a_star_is_used_if_the_tank_gets_there(self):
+        route = [wp("Here", 0, 0), wp("A", 400, 8)]                     # 16 t leg from 20 t: arrives with 4 t (12%)
+        def broken(pos, radius):
+            raise EdsmError("503")
+        new, added, _ = plan_stops(route, 20, 32, 2.0, 100, 4, broken, companion=lambda n: 700)
+        self.assertEqual(added, [])
+        self.assertEqual(new[1]["scoop_ls"], 700)
+
+    def test_one_failed_question_no_longer_gives_up_on_the_whole_route(self):
+        calls = []
+        def broken(pos, radius):
+            calls.append(pos)
+            raise EdsmError("503")
+        route = [wp("Here", 0, 0), wp("A", 400, 2), wp("B", 800, 1)]       # 12 t: A is under the reserve (no star, EDSM down), B has a star
+        new, added, why = plan_stops(route, 12, 32, 2.0, 100, 4, broken, companion=lambda n: 900 if n == "B" else None)
+        self.assertIn("503", why)
+        self.assertEqual(new[2]["scoop_ls"], 900)                    # the later free stop was still found
+
     def test_far_companions_do_not_count(self):
         route = [wp("Here", 0, 0), wp("A", 400, 4), wp("B", 800, 4)]
-        new, added, _ = plan_stops(route, 20, 32, 2.0, 100, 4, lambda p, r: [star("Fuelly", 770)], companion=lambda n: 5000)
+        new, added, _ = plan_stops(route, 20, 32, 2.0, 100, 4, lambda p, r: [star("Fuelly", 770)], companion=lambda n: 40000)
         self.assertEqual(added, ["Fuelly"])
         self.assertFalse(any(w.get("scoop_ls") for w in new))
 

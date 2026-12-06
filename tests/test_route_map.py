@@ -195,7 +195,7 @@ class PossibleFuelStops(unittest.TestCase):
         big = [d for d in scene["dots"] if d[3] == gm.FUEL and d[2] > 4.0]
         small = [d for d in scene["dots"] if d[3] == gm.FUEL and d[2] <= 4.0]
         self.assertEqual((len(big), len(small)), (0, 2))
-        self.assertIn(("2 more with a scoopable star close (small green)", gm.FUEL), scene["text"])
+        self.assertIn(("2 more with a scoopable star in the system (small green)", gm.FUEL), scene["text"])
         self.assertFalse([t for t in scene["text"] if "fuel stop" in t[0]])           # nothing was PLANNED as a stop
 
     def test_a_planned_stop_is_still_the_big_one_and_not_counted_twice(self):
@@ -204,7 +204,7 @@ class PossibleFuelStops(unittest.TestCase):
         scene = gm.build_scene(steps, 1, (0.0, 0.0, 0.0), "Z", 8, 4, 300)
         self.assertEqual(len([d for d in scene["dots"] if d[3] == gm.FUEL and d[2] > 4.0]), 1)
         self.assertIn(("1 fuel stop ahead (green)", gm.FUEL), scene["text"])
-        self.assertIn(("1 more with a scoopable star close (small green)", gm.FUEL), scene["text"])
+        self.assertIn(("1 more with a scoopable star in the system (small green)", gm.FUEL), scene["text"])
 
     def test_passed_ones_are_dimmer_and_a_route_without_any_is_unchanged(self):
         scene = gm.build_scene(self.steps(), 3, (0.0, 0.0, 0.0), "Z", 8, 4, 300)

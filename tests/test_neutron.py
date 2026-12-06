@@ -242,6 +242,58 @@ class VoiceTests(unittest.TestCase):
         self.assertIn("RouteFuelStops", self.keys())
         self.assertTrue(asked)
 
+    def _mid_route(self, v):
+        self.state.fuel_capacity = 32.0
+        wps = [{"system": "Start", "neutron": True, "jumps": 0, "x": 0.0, "y": 0.0, "z": 0.0},
+               {"system": "N1", "neutron": True, "jumps": 3, "x": 300.0, "y": 0.0, "z": 0.0},
+               {"system": "N2", "neutron": True, "jumps": 3, "x": 600.0, "y": 0.0, "z": 0.0},
+               {"system": "N3", "neutron": True, "jumps": 3, "x": 900.0, "y": 0.0, "z": 0.0}]
+        self.f.set_route(wps, "Far", here="Start")
+        from types import SimpleNamespace
+        self.f.on_jump(SimpleNamespace(data={"StarSystem": "N1"}))
+        v.fuel.used = [2.0]
+
+    def test_replan_works_with_the_real_jump_event_which_has_no_position(self):
+        v = self.build(neutron__fuel_stops=True)
+        self._mid_route(v)
+        self.state.star_pos = (300.0, 0.0, 0.0)                       # the journal state has it; the FSDJump data does not
+        v._edsm.scoopable_near = lambda pos, radius: [{"system": "Fuelly", "x": 585.0, "y": 0.0, "z": 0.0, "star": "K"}]
+        v._replan_fuel({"StarSystem": "N1", "StarClass": "N", "FuelLevel": 12.0, "JumpDist": 80.0, "FuelUsed": 2.0})   # what FSDJump keeps
+        self.assertIn("Fuelly", [w["system"] for w in self.f.waypoints])
+
+    def test_replan_uses_her_own_list_when_edsm_is_down(self):
+        from navigation.fuel_stops import EdsmError
+        v = self.build(neutron__fuel_stops=True)
+        self._mid_route(v)
+        self.state.star_pos = (300.0, 0.0, 0.0)
+        self._list_with([("N2", (600.0, 0.0, 0.0), 5.0, 800)])         # N2 has a scoopable star 800 light seconds away
+
+        def down(pos, radius):
+            raise EdsmError("HTTP Error 503: Service Unavailable")
+        v._edsm.scoopable_near = down
+        v._replan_fuel({"StarSystem": "N1", "StarClass": "N", "FuelLevel": 12.0})
+        n2 = [w for w in self.f.waypoints if w["system"] == "N2"][0]
+        self.assertEqual(n2["scoop_ls"], 800)
+
+    def test_edsm_gets_a_rest_after_it_fails(self):
+        from navigation.fuel_stops import EdsmError
+        v = self.build()
+        now, asked = [1000.0], []
+        v.clock = lambda: now[0]
+
+        def down(pos, radius):
+            asked.append(pos)
+            raise EdsmError("503")
+        v._edsm.scoopable_near = down
+        self._list_with([("Some", (0.0, 0.0, 0.0), 5.0, 100)])
+        self.assertEqual(len(v._fuel_finder((5.0, 0.0, 0.0), 30)), 1)   # her own list still answers
+        self.assertEqual(len(asked), 1)
+        v._fuel_finder((5.0, 0.0, 0.0), 30)
+        self.assertEqual(len(asked), 1)                                  # no second try while EDSM is resting
+        now[0] += 121
+        v._fuel_finder((5.0, 0.0, 0.0), 30)
+        self.assertEqual(len(asked), 2)
+
     def test_replan_leaves_the_route_alone_when_edsm_fails(self):
         from navigation.fuel_stops import EdsmError
         v = self.build(neutron__fuel_stops=True)
@@ -276,13 +328,13 @@ class VoiceTests(unittest.TestCase):
 
     def test_neutron_stops_with_a_scoopable_star_close_are_marked_for_the_map(self):
         v = self.build()
-        self._list_with([("Close", (0.0, 0.0, 0.0), 5.0, 90), ("Edge", (1.0, 0.0, 0.0), 5.0, 1500), ("Far", (2.0, 0.0, 0.0), 5.0, 1600),
+        self._list_with([("Close", (0.0, 0.0, 0.0), 5.0, 90), ("Edge", (1.0, 0.0, 0.0), 5.0, 30000), ("Far", (2.0, 0.0, 0.0), 5.0, 31000),
                          ("Bare", (3.0, 0.0, 0.0), 5.0, 0), ("Planned", (4.0, 0.0, 0.0), 5.0, 40)])
         wps = [{"system": n, "neutron": True, "jumps": 2, "x": 0.0, "y": 0.0, "z": 0.0} for n in ("Close", "Edge", "Far", "Bare", "Missing")]
         wps.append({"system": "Planned", "neutron": True, "jumps": 2, "scoop_ls": 40})
         wps.append({"system": "Close", "neutron": False, "jumps": 2})                  # not a neutron stop: left alone
         v._mark_scoops(wps)
-        self.assertEqual([w.get("scoop_near") for w in wps], [90, 1500, None, None, None, None, None])
+        self.assertEqual([w.get("scoop_near") for w in wps], [90, 30000, None, None, None, None, None])
 
     def test_marking_never_breaks_the_route_when_the_list_is_missing(self):
         v = self.build()
@@ -297,10 +349,10 @@ class VoiceTests(unittest.TestCase):
     def test_no_call_out_when_the_tank_is_fine_the_star_is_scoopable_or_the_companion_is_far(self):
         v = self.build()
         self.state.fuel_capacity = 32.0
-        self._list_with([("Near", (0.0, 0.0, 0.0), 5.0, 7), ("Far", (1.0, 0.0, 0.0), 5.0, 9000)])
+        self._list_with([("Near", (0.0, 0.0, 0.0), 5.0, 7), ("Far", (1.0, 0.0, 0.0), 5.0, 40000)])
         v._companion_say({"StarSystem": "Near", "StarClass": "N", "FuelLevel": 30.0})      # 94%
         v._companion_say({"StarSystem": "Near", "StarClass": "G", "FuelLevel": 5.0})       # she can scoop the main star anyway
-        v._companion_say({"StarSystem": "Far", "StarClass": "N", "FuelLevel": 5.0})        # 9000 ls is too far to bother
+        v._companion_say({"StarSystem": "Far", "StarClass": "N", "FuelLevel": 5.0})        # 40000 ls is too far to bother
         self.assertEqual(self.keys(), [])
 
     def test_when_edsm_fails_her_own_list_still_finds_a_fuel_star(self):

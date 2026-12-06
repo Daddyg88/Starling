@@ -298,7 +298,7 @@ def build_scene(waypoints, index, here, destination="", jumps_left=0, stops_left
             scene["text"].append(("%d fuel stop%s ahead (green)" % (fuel_ahead, "" if fuel_ahead == 1 else "s"), FUEL))
         near_ahead = sum(1 for p in points if p.get("near") and not p.get("fuel") and p["index"] >= index)
         if near_ahead:
-            scene["text"].append(("%d more with a scoopable star close (small green)" % near_ahead, FUEL))
+            scene["text"].append(("%d more with a scoopable star in the system (small green)" % near_ahead, FUEL))
         names = regions_along(points)
         if names:
             scene["text"].append(("Via " + " > ".join(names), MUTED))
