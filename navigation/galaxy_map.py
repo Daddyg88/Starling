@@ -35,7 +35,7 @@ BEHIND = "#1f7f8f"                        # the same cyan, dimmer: the part you 
 WAYPOINT = "#ffd42a"                      # yellow: the waypoints
 WAYPOINT_DONE = "#8a7420"                 # yellow, dimmer: waypoints you have passed
 NEUTRON = WAYPOINT
-FUEL = "#3dff7a"                          # green: a planned fuel stop (a scoopable star, or a neutron star with a scoopable companion)
+FUEL = "#3dff7a"                          # green: a planned fuel stop (a big dot), or a neutron star with a scoopable star close by (a small dot)
 FUEL_DONE = "#1f8a42"                     # green, dimmer: a fuel stop you have passed
 HERE = AHEAD
 GOAL = WAYPOINT
@@ -173,7 +173,8 @@ def route_points(waypoints):
         if has_position(waypoint):
             out.append({"system": str(waypoint.get("system", "")), "x": float(waypoint["x"]), "y": float(waypoint["y"]),
                         "z": float(waypoint["z"]), "neutron": bool(waypoint.get("neutron")), "index": index,
-                        "fuel": bool(waypoint.get("scoop") or waypoint.get("scoop_ls"))})
+                        "fuel": bool(waypoint.get("scoop") or waypoint.get("scoop_ls")),
+                        "near": bool(waypoint.get("scoop_near"))})
     return out
 
 
@@ -263,6 +264,9 @@ def build_scene(waypoints, index, here, destination="", jumps_left=0, stops_left
             if point.get("fuel"):
                 scene["dots"].append((cx, cy, 3.6 if flown else 4.6, FUEL_DONE if flown else FUEL, ""))      # fuel stops: bigger and green
                 continue
+            if point.get("near"):                     # a neutron star with a scoopable star close by: a possible fuel stop, a smaller green dot
+                scene["dots"].append((cx, cy, 3.0 if flown else 3.8, FUEL_DONE if flown else FUEL, ""))
+                continue
             colour = WAYPOINT_DONE if flown else WAYPOINT
             scene["dots"].append((cx, cy, 2.6 if flown else 3.4, colour, ""))
         goal = px(points[-1])
@@ -271,7 +275,7 @@ def build_scene(waypoints, index, here, destination="", jumps_left=0, stops_left
         nxt = next((p for p in points if p["index"] >= index), None)
         if nxt is not None:
             cx, cy = px(nxt)
-            scene["dots"].append((cx, cy, 6.5, "", FUEL if nxt.get("fuel") else WAYPOINT))
+            scene["dots"].append((cx, cy, 6.5, "", FUEL if (nxt.get("fuel") or nxt.get("near")) else WAYPOINT))
             if here_point is not None:
                 hx, hy = px(here_point)
                 scene["lines"].append((hx, hy, cx, cy, AHEAD, 1, (3, 3)))
@@ -292,6 +296,9 @@ def build_scene(waypoints, index, here, destination="", jumps_left=0, stops_left
         fuel_ahead = sum(1 for p in points if p.get("fuel") and p["index"] >= index)
         if fuel_ahead:
             scene["text"].append(("%d fuel stop%s ahead (green)" % (fuel_ahead, "" if fuel_ahead == 1 else "s"), FUEL))
+        near_ahead = sum(1 for p in points if p.get("near") and not p.get("fuel") and p["index"] >= index)
+        if near_ahead:
+            scene["text"].append(("%d more with a scoopable star close (small green)" % near_ahead, FUEL))
         names = regions_along(points)
         if names:
             scene["text"].append(("Via " + " > ".join(names), MUTED))

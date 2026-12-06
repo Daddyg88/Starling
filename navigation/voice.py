@@ -1009,6 +1009,7 @@ class RouteVoice:
                 log.info("Fuel stops on the way: %s", why)
             if not added and not free:
                 return
+            self._mark_scoops(new)
             if follower.replace_tail(new[1:]):
                 log.info("Fuel stops on the way: %d extra jump stop(s) %s; %d free companion scoop(s)", len(added), ", ".join(added), len(free))
                 if added:
@@ -1077,6 +1078,28 @@ class RouteVoice:
             return None
 
     def _add_fuel_stops(self, waypoints, rng):
+        new, added = self._plan_fuel_stops(waypoints, rng)
+        self._mark_scoops(new)
+        return new, added
+
+    def _mark_scoops(self, waypoints):
+        """Every neutron stop whose list entry has a scoopable star close by gets "scoop_near" (light seconds), so the route map can
+        show it as a small green dot. Only a picture: it changes no plan and no spoken line."""
+        try:
+            from navigation.neutron_router import shared_router
+            router = shared_router()
+            if not (router.ready and router.has_scoop_data):
+                return
+            for waypoint in waypoints:
+                if not waypoint.get("neutron") or waypoint.get("scoop") or waypoint.get("scoop_ls"):
+                    continue
+                ls = router.scoop_ls_of(waypoint["system"])
+                if ls and ls <= self.FAR_LS:
+                    waypoint["scoop_near"] = int(ls)
+        except Exception:
+            log.exception("Could not mark the scoopable stars on the route")
+
+    def _plan_fuel_stops(self, waypoints, rng):
         """Puts a scoopable fuel star in front of any neutron star the tank could not reach. (waypoints, [names added]).
         Any trouble (no internet, EDSM down, nothing found) leaves the route as it was."""
         try:

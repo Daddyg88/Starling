@@ -184,6 +184,39 @@ class RouteMapLook(unittest.TestCase):
         self.assertFalse([t for t in plain["text"] if "fuel stop" in t[0]])
 
 
+class PossibleFuelStops(unittest.TestCase):
+    def steps(self):
+        return [{"system": n, "x": x, "y": 0.0, "z": z, "neutron": True, "jumps": 2, **extra}
+                for n, x, z, extra in (("A", 0, 0, {}), ("N1", 0, 300, {"scoop_near": 80}), ("N2", 0, 600, {}),
+                                       ("N3", 0, 900, {"scoop_near": 400}), ("Z", 0, 1200, {}))]
+
+    def test_neutron_stars_with_a_scoopable_star_close_are_small_green_dots(self):
+        scene = gm.build_scene(self.steps(), 1, (0.0, 0.0, 0.0), "Z", 8, 4, 300)
+        big = [d for d in scene["dots"] if d[3] == gm.FUEL and d[2] > 4.0]
+        small = [d for d in scene["dots"] if d[3] == gm.FUEL and d[2] <= 4.0]
+        self.assertEqual((len(big), len(small)), (0, 2))
+        self.assertIn(("2 more with a scoopable star close (small green)", gm.FUEL), scene["text"])
+        self.assertFalse([t for t in scene["text"] if "fuel stop" in t[0]])           # nothing was PLANNED as a stop
+
+    def test_a_planned_stop_is_still_the_big_one_and_not_counted_twice(self):
+        steps = self.steps()
+        steps[1]["scoop_ls"] = 80
+        scene = gm.build_scene(steps, 1, (0.0, 0.0, 0.0), "Z", 8, 4, 300)
+        self.assertEqual(len([d for d in scene["dots"] if d[3] == gm.FUEL and d[2] > 4.0]), 1)
+        self.assertIn(("1 fuel stop ahead (green)", gm.FUEL), scene["text"])
+        self.assertIn(("1 more with a scoopable star close (small green)", gm.FUEL), scene["text"])
+
+    def test_passed_ones_are_dimmer_and_a_route_without_any_is_unchanged(self):
+        scene = gm.build_scene(self.steps(), 3, (0.0, 0.0, 0.0), "Z", 8, 4, 300)
+        self.assertTrue([d for d in scene["dots"] if d[3] == gm.FUEL_DONE])
+        plain = [dict(w) for w in self.steps()]
+        for w in plain:
+            w.pop("scoop_near", None)
+        scene = gm.build_scene(plain, 1, (0.0, 0.0, 0.0), "Z", 8, 4, 300)
+        self.assertFalse([d for d in scene["dots"] if d[3] in (gm.FUEL, gm.FUEL_DONE)])
+        self.assertFalse([t for t in scene["text"] if "scoopable" in t[0]])
+
+
 class RouteZoom(unittest.TestCase):
     def points(self):
         return [{"system": "S%d" % i, "x": float(x), "y": 0.0, "z": float(z), "neutron": True, "index": i}

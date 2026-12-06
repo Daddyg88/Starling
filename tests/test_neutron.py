@@ -274,6 +274,26 @@ class VoiceTests(unittest.TestCase):
         v._companion_say({"StarSystem": "Boeph YF-N d7-14", "StarClass": "N", "FuelLevel": 5.0})
         self.assertEqual(len(self.keys()), 1)                        # once per system
 
+    def test_neutron_stops_with_a_scoopable_star_close_are_marked_for_the_map(self):
+        v = self.build()
+        self._list_with([("Close", (0.0, 0.0, 0.0), 5.0, 90), ("Edge", (1.0, 0.0, 0.0), 5.0, 1500), ("Far", (2.0, 0.0, 0.0), 5.0, 1600),
+                         ("Bare", (3.0, 0.0, 0.0), 5.0, 0), ("Planned", (4.0, 0.0, 0.0), 5.0, 40)])
+        wps = [{"system": n, "neutron": True, "jumps": 2, "x": 0.0, "y": 0.0, "z": 0.0} for n in ("Close", "Edge", "Far", "Bare", "Missing")]
+        wps.append({"system": "Planned", "neutron": True, "jumps": 2, "scoop_ls": 40})
+        wps.append({"system": "Close", "neutron": False, "jumps": 2})                  # not a neutron stop: left alone
+        v._mark_scoops(wps)
+        self.assertEqual([w.get("scoop_near") for w in wps], [90, 1500, None, None, None, None, None])
+
+    def test_marking_never_breaks_the_route_when_the_list_is_missing(self):
+        v = self.build()
+        import navigation.neutron_router as nr
+        old = nr.shared_router
+        nr.shared_router = lambda: (_ for _ in ()).throw(RuntimeError("no list"))
+        self.addCleanup(setattr, nr, "shared_router", old)
+        wps = [{"system": "A", "neutron": True, "jumps": 1}]
+        v._mark_scoops(wps)
+        self.assertNotIn("scoop_near", wps[0])
+
     def test_no_call_out_when_the_tank_is_fine_the_star_is_scoopable_or_the_companion_is_far(self):
         v = self.build()
         self.state.fuel_capacity = 32.0
