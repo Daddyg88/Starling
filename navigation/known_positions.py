@@ -24,6 +24,7 @@ class KnownPositions:
         self._lock = threading.Lock()
         self._items = {}            # key -> [name, x, y, z]
         self._dirty = 0
+        self.fallback = None        # another place to ask (the stars you have visited), set by the plotter
         self._load()
 
     def _load(self):
@@ -38,7 +39,13 @@ class KnownPositions:
 
     def get(self, name):
         row = self._items.get(_key(name))
-        return (row[1], row[2], row[3]) if row else famous_position(name)      # the famous ones are built in
+        if row:
+            return (row[1], row[2], row[3])
+        if self.fallback is not None:
+            found = self.fallback(name)
+            if found:
+                return found
+        return famous_position(name)                                        # the famous ones are built in
 
     def learn(self, name, position):
         """Remember a position. Returns True if it was new or changed."""

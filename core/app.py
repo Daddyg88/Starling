@@ -870,6 +870,8 @@ class App:
             self.route_voice.plot_macro = lambda system: self.plot_system_by_macro(system)
             self.route_voice.game_target = lambda: choose_target(getattr(self, "journal_folder", None), self.state)
             self.bus.subscribe("FSDJump", self.route_voice.on_arrival)
+            self.bus.subscribe("FuelScoop", self.route_voice.on_scoop)
+            self._start_visited_backfill()
             self.route_voice.journal_folder_provider = lambda: getattr(self, "journal_folder", None)
             self.bus.subscribe("CollectCargo", self.route_voice.on_cargo)
         except Exception:
@@ -910,6 +912,25 @@ class App:
             return saved + (max(0.0, (now - started) / 3600.0) if started is not None else 0.0)
         except Exception:
             return 0.0
+
+    def _start_visited_backfill(self):
+        """Once, in the background: reads the old journals for every star you have been to and every place you scooped fuel."""
+        try:
+            visited = self.route_voice.visited
+            folder = getattr(self, "journal_folder", None) or find_journal_folder(self.settings.get("journal.folder", ""))
+            if visited.backfilled or not folder:
+                return
+            import threading
+
+            def work():
+                try:
+                    added = visited.backfill(folder, stop=lambda: getattr(self, "_stopping", False))
+                    self.log.info("Visited stars: read the old journals, %d systems known, %d with a fuel scoop", len(visited), visited.scoop_count())
+                except Exception:
+                    self.log.exception("Reading the old journals for visited stars failed")
+            threading.Thread(target=work, name="visited-backfill", daemon=True).start()
+        except Exception:
+            self.log.exception("The visited-stars reader could not start")
 
     def start_stats_history(self):
         """Once, in the background: reads the old journals so she knows which systems you have been in and scanned."""
@@ -1227,6 +1248,7 @@ class App:
 
     # ---- shutting down ----
     def stop(self):
+        self._stopping = True
         try:
             self.bus.timer.report()                      # one last line: where her time went since the last report
         except Exception:

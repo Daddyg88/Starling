@@ -23,6 +23,7 @@ from core import paths
 from core.identity import personalise
 from core.logger import get_logger
 from navigation.known_positions import KnownPositions
+from navigation.visited_stars import VisitedStars
 from navigation.famous_places import ALIASES
 from navigation.fuel_stops import Edsm, EdsmError, plan_stops
 from navigation.fuel_watch import LOW_PERCENT as FUEL_LOW_PERCENT, SCOOPABLE as FUEL_SCOOPABLE
@@ -254,6 +255,8 @@ class RouteVoice:
         self._replanned_at = -1e9
         self._companion_said = ""
         self.known = KnownPositions(paths.DATA_DIR / "known_positions.json")    # where systems are, remembered for her own plotter
+        self.visited = VisitedStars(paths.DATA_DIR / "visited_stars.json")      # the stars you have been to, and where you scooped fuel
+        self.known.fallback = self.visited.get                                  # so "take me to <a star I have been to>" works offline
         self._arrivals = 0
         self.edastro = EdAstro(cache_file=paths.DATA_DIR / "poi_cache.json")
         self.emergency_file = paths.DATA_DIR / "emergency_route.json"
@@ -1027,6 +1030,26 @@ class RouteVoice:
     SAY_LS = 30000           # ...and she mentions a companion up to this far when you arrive low on fuel
     EDSM_REST = 120.0        # after EDSM fails (503, timeout) she does not ask it again for this many seconds: her own list is used
     _edsm_down_until = 0.0
+    _visits = 0
+
+    def on_scoop(self, event):
+        """You really scooped fuel here: the star is proven, so it can be used as a fuel stop later (no internet needed)."""
+        try:
+            data = getattr(event, "data", None) or {}
+            system = getattr(self.state_provider(), "system", None)
+            if system and (data.get("Scooped") or 0) > 0 and self.visited.scooped(system):
+                self._visits += 1
+                if self._visits >= 25:
+                    self._visits = 0
+                    self.visited.save()
+        except Exception:
+            log.exception("Remembering a fuel scoop failed")
+
+    def visited_scoop_stars(self, pos, radius):
+        try:
+            return self.visited.scoop_stars_near(pos, radius)
+        except Exception:
+            return []
 
     def _fuel_finder(self, pos, radius):
         """Scoopable stars near pos: EDSM (any scoopable main star), plus neutron stars from her own list that have a close
@@ -1049,10 +1072,14 @@ class RouteVoice:
         except Exception:
             log.exception("Could not look in her own list for fuel stops")
         if trouble is not None:
-            if not local:
+            if not local and not self.visited_scoop_stars(pos, radius):
                 raise trouble
             log.info("Fuel stops: EDSM did not answer (%s); using her own list", trouble)
-        return found + local
+        have = {c["system"].casefold() for c in found + local}
+        proven = [c for c in self.visited_scoop_stars(pos, radius) if c["system"].casefold() not in have]
+        if trouble is not None and not local and not proven:
+            raise trouble
+        return found + local + proven
 
     def _companion_say(self, data):
         """Arriving low on fuel at a star you cannot scoop, in a system her list says has a scoopable star: tell the Commander."""
@@ -1155,6 +1182,11 @@ class RouteVoice:
     def _remember_arrival(self, event):
         data = getattr(event, "data", None) or {}
         system, pos = data.get("StarSystem"), data.get("StarPos")
+        if system and pos and len(pos) == 3 and self.visited.learn(system, pos):
+            self._visits += 1
+            if self._visits >= 25:
+                self._visits = 0
+                self.visited.save()
         if system and pos and len(pos) == 3 and self.known.learn(system, pos):
             self._arrivals += 1
             if self._arrivals >= 25:                    # write to disk now and then, not on every jump

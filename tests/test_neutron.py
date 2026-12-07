@@ -377,6 +377,31 @@ class VoiceTests(unittest.TestCase):
         with self.assertRaises(EdsmError):
             v._fuel_finder((0.0, 0.0, 0.0), 50)
 
+    def test_a_star_where_you_scooped_before_is_a_fuel_stop_even_with_edsm_down(self):
+        from navigation.fuel_stops import EdsmError
+        from navigation.visited_stars import VisitedStars
+        v = self.build()
+        self._list_with([("Plain", (10.0, 0.0, 0.0), 5.0, 0)])
+        v.visited = VisitedStars(Path(tempfile.mkdtemp()) / "v.json")
+        v.visited.learn("My Fuel Star", (20.0, 0.0, 0.0))
+        v.visited.scooped("My Fuel Star")
+
+        def broken(pos, radius):
+            raise EdsmError("timed out")
+        v._edsm.scoopable_near = broken
+        self.assertEqual([f["system"] for f in v._fuel_finder((0.0, 0.0, 0.0), 50)], ["My Fuel Star"])
+
+    def test_the_scoop_event_is_remembered_for_the_system_you_are_in(self):
+        from navigation.visited_stars import VisitedStars
+        v = self.build()
+        v.visited = VisitedStars(Path(tempfile.mkdtemp()) / "v.json")
+        v.visited.learn("Here", (1.0, 2.0, 3.0))
+        self.state.system = "Here"
+        class E:
+            data = {"Scooped": 4.0, "Total": 20.0}
+        v.on_scoop(E())
+        self.assertEqual(v.visited.scoop_count(), 1)
+
     def test_the_clipboard_note_is_said_now_and_then_not_every_time(self):
         self.build(neutron__auto_plot=False)
         notes = [self.f.fields()["clip"] for _ in range(17)]
