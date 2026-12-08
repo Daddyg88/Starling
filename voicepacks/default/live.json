@@ -78,5 +78,15 @@
  ],
  "Live_Bio_Genus": [
   "{genus} species pay between {worst_value} and {best_value}. The best of them is {best}."
+ ],
+ "Live_Fit": [
+  "You've got {total} weapons fitted: {weapons}. Plus {utility} utility mounts in use and {internal} internal modules.",
+  "Weapons fitted: {weapons}, {total} in all. {utility} utility mounts and {internal} internal modules are in use."
+ ],
+ "Live_Fit_NoWeapons": [
+  "No weapons fitted. {utility} utility mounts in use and {internal} internal modules."
+ ],
+ "Live_Fit_Unknown": [
+  "I haven't seen your ship's fit yet. Open the outfitting screen or switch ships and I'll know."
  ]
 }

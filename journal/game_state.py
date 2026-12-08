@@ -19,6 +19,7 @@ class GameState:
     station: Optional[str] = None
     docked: bool = False
     in_supercruise: bool = False
+    slot_fit: Optional[dict] = None          # what is fitted, counted from the Loadout event: weapons by size, utility mounts, internals
     max_jump_range: Optional[float] = None  # ly, from the Loadout event (used for neutron routes)
     fuel_capacity: Optional[float] = None   # main tank size in tonnes
     hull_health: float = 1.0                # 1.0 = 100 percent
@@ -74,6 +75,7 @@ class GameState:
     materials: dict = field(default_factory=dict)   # engineering materials held: {"iron": 120, ...} (journal/materials.py)
     nsp_seen: set = field(default_factory=set)   # names of notable stellar phenomena she already told you about this session
     nsp_system: object = None        # the system she last said "there is an NSP here" in
+    route_active: object = None             # a function the neutron route follower sets: True while she is following a neutron route
     pending_events: list = field(default_factory=list)   # (name, data) she should announce after this journal line
     route_map_hidden: bool = False          # "hide the route map" (the overlay on the right of the screen)
     target_locked: bool = False             # a ship is locked (ShipTargeted)

@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.206 - Law and Disorder part 2, scan mute, ship fit
+
+events/commit_crime.py: Bounty, Faction and a hostile flag worked out from Jurisdictions; wanted set from it. events/crime_confirm.py (new, silent): ConfirmedBounty/ConfirmedFine, sets wanted; in config/events.json. events/scan.py: route_quiet flag when a neutron star is scanned while state.route_active() is true; personality/line_keys.py skips Scan_NeutronStar for it; core/app.py sets state.route_active from the route follower. events/loadout.py: count_fit -> state.slot_fit. personality/live_answers.py: _fit; voicepacks/default/live.json: Live_Fit, Live_Fit_NoWeapons, Live_Fit_Unknown. Tests in tests/test_law_disorder.py.
+
 ## 0.96.205 - Visited stars
 
 navigation/visited_stars.py (new): VisitedStars (data/visited_stars.json: name -> x, y, z, scoop count; learn, scooped, get, been_here, scoop_stars_near, backfill once from old journals, save). navigation/voice.py: on_scoop (FuelScoop event, uses state.system), _remember_arrival learns visits, _fuel_finder adds proven scoop stars near the point (works with EDSM down). navigation/known_positions.py: fallback to the visited list. core/app.py: _start_visited_backfill (background thread, stops on app stop), FuelScoop subscribed. tests/test_visited_stars.py and two tests in tests/test_neutron.py.

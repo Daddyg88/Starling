@@ -85,5 +85,88 @@ class Copperhead(unittest.TestCase):
         self.assertEqual(ships.ship_name("Copperhead"), "Copperhead")
 
 
+COMMIT = {"event": "CommitCrime", "timestamp": "2026-12-09T20:00:00Z", "CrimeType": "assault", "Victim": "x", "Jurisdictions": [
+    {"Type": "Faction", "Name": "Sidewinder Syndicate", "FactionID": 1, "Bounty": 400, "Confirmed": False, "Hostile": False},
+    {"Type": "Power", "Name": "Felicia Winters", "PowerID": 2, "Bounty": 100, "Confirmed": True, "Hostile": True}]}
+
+
+class NewCrimeLines(unittest.TestCase):
+    def test_commit_crime_old_fields_are_worked_out_from_jurisdictions(self):
+        got, state = run([COMMIT])
+        data = dict(got)["CommitCrime"]
+        self.assertEqual(data["Bounty"], 500)
+        self.assertEqual(data["Faction"], "Sidewinder Syndicate")
+        self.assertTrue(data["hostile"])
+        self.assertTrue(state.wanted)
+
+    def test_commit_crime_old_style_still_works(self):
+        got, state = run([{"event": "CommitCrime", "timestamp": "2026-12-01T20:00:00Z", "CrimeType": "murder", "Faction": "F", "Bounty": 1000}])
+        self.assertEqual(dict(got)["CommitCrime"]["Bounty"], 1000)
+        self.assertTrue(state.wanted)
+
+    def test_commit_crime_with_no_bounty_is_not_wanted(self):
+        got, state = run([{"event": "CommitCrime", "timestamp": "2026-12-01T20:00:00Z", "CrimeType": "x", "Jurisdictions": [{"Type": "Faction", "Name": "F", "Bounty": 0}]}])
+        self.assertFalse(state.wanted)
+
+    def test_crime_confirm_marks_wanted_and_stays_quiet(self):
+        entry = {"event": "CrimeConfirm", "timestamp": "2026-12-09T20:00:00Z", "Jurisdictions": [
+            {"Type": "Faction", "Name": "F", "FactionID": 1, "ConfirmedBounty": 2000, "ConfirmedFine": 0}]}
+        got, state = run([entry])
+        self.assertEqual(got, [])                                   # announce is False: nothing is said
+        self.assertTrue(state.wanted)
+        from events.crime_confirm import CrimeConfirm
+        self.assertEqual(CrimeConfirm().handle(entry)["total"], 2000)
+        self.assertIn("CrimeConfirm", json.loads(Path("config/events.json").read_text(encoding="utf-8"))["events"])
+
+    def test_commit_crime_without_any_jurisdictions_does_not_raise(self):
+        run([{"event": "CommitCrime", "timestamp": "2026-12-01T20:00:00Z", "CrimeType": "x", "Jurisdictions": None}])
+
+
+class ShipFit(unittest.TestCase):
+    MODULES = [{"Slot": "LargeHardpoint1"}, {"Slot": "LargeHardpoint2"}, {"Slot": "MediumHardpoint1"}, {"Slot": "MediumHardpoint2"},
+               {"Slot": "TinyHardpoint1"}, {"Slot": "TinyHardpoint2"}, {"Slot": "Slot01_Size6"}, {"Slot": "Slot02_Size5"}, {"Slot": "Military01"},
+               {"Slot": "PowerPlant"}, {"Slot": "FrameShiftDrive"}]
+
+    def test_counts_only_what_is_fitted(self):
+        from events.loadout import count_fit
+        self.assertEqual(count_fit(self.MODULES), {"weapons": {"large": 2, "medium": 2}, "utility": 2, "internal": 3})
+
+    def test_loadout_fills_the_state_and_she_answers(self):
+        from personality.live_answers import LiveAnswers
+        got, state = run([{"event": "Loadout", "timestamp": "2026-12-09T20:00:00Z", "Ship": "copperhead", "ShipID": 1, "Modules": self.MODULES}])
+        key, values = LiveAnswers(lambda: state).answer("what hardpoints do I have")
+        self.assertEqual(key, "Live_Fit")
+        self.assertEqual(values["weapons"], "2 large, 2 medium")
+        lines = json.loads(Path("voicepacks/default/live.json").read_text(encoding="utf-8"))
+        for line in lines["Live_Fit"]:
+            line.format(**values)
+
+    def test_unknown_fit_and_other_questions(self):
+        from personality.live_answers import LiveAnswers
+        answers = LiveAnswers(lambda: GameState())
+        self.assertEqual(answers.answer("what hardpoints do I have")[0], "Live_Fit_Unknown")
+        self.assertIsNone(answers.answer("what is my suit loadout"))
+
+
+class NeutronScanMute(unittest.TestCase):
+    NEUTRON = {"event": "Scan", "timestamp": "2026-12-09T20:00:00Z", "BodyName": "X A", "StarType": "N", "BodyID": 1, "DistanceFromArrivalLS": 0.0}
+
+    def _keys(self, active):
+        from core.event_bus import Event
+        from personality.line_keys import keys_for
+        bus, got = EventBus(), []
+        bus.subscribe("*", lambda e: got.append(e))
+        state = GameState()
+        state.route_active = (lambda: active)
+        EventProcessor(bus, {}, state, load_registry()).handle_entry(dict(self.NEUTRON), silent=False)
+        return [k for e in got if e.name == "Scan" for k in keys_for(e)]
+
+    def test_neutron_scan_line_is_said_without_a_route(self):
+        self.assertIn("Scan_NeutronStar", self._keys(False))
+
+    def test_neutron_scan_line_is_muted_during_a_neutron_route(self):
+        self.assertNotIn("Scan_NeutronStar", self._keys(True))
+
+
 if __name__ == "__main__":
     unittest.main()

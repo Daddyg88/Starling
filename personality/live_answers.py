@@ -36,6 +36,8 @@ HULL = {"hull", "armour", "armor", "integrity", "damaged", "damage", "hp"}
 SHIELDS = {"shield", "shields"}
 CARGO = {"cargo", "hold"}
 CARGO_ASK = {"much", "many", "space", "room", "capacity", "full", "carrying", "carry", "left", "free", "have", "got", "my", "empty", "load"}
+FIT = {"hardpoints", "hardpoint", "slots", "slot", "utility", "utilities", "loadout", "fitted", "fit", "weapons", "mounts", "internals"}
+FIT_NOT = {"suit", "suits", "srv", "carrier", "fleet", "engineer", "engineers", "buy", "sell", "price", "cost", "worth", "module", "modules"}
 BIO = {"exobiology", "exobiologist", "exobio", "biology", "bio", "bios", "biological", "organic", "organics", "species", "flora", "lifeform",
        "lifeforms", "samples", "sample", "biologicals"}
 BEST = {"highest", "most", "best", "top", "biggest", "maximum", "max", "richest", "greatest", "priciest", "expensive", "valuable",
@@ -63,13 +65,27 @@ class LiveAnswers:
             return None
         words = set(said)
         joined = " ".join(said)
-        for check in (self._bio, self._fuel, self._hull, self._shields, self._cargo, self._range, self._jumps, self._material):
+        for check in (self._bio, self._fit, self._fuel, self._hull, self._shields, self._cargo, self._range, self._jumps, self._material):
             found = check(words, joined, state)
             if found is not None:
                 return found
         return None
 
     # ---- the ship ----
+    @staticmethod
+    def _fit(words, joined, state):
+        """"What hardpoints do I have?" The journal lists only what is fitted, so she says what is fitted."""
+        if not _any(words, FIT) or _any(words, FIT_NOT) or not _any(words, SELF | {"what", "whats", "which", "how"}):
+            return None
+        fit = getattr(state, "slot_fit", None)
+        if not fit:
+            return "Live_Fit_Unknown", {}
+        weapons = ", ".join("%d %s" % (n, size) for size, n in sorted(fit["weapons"].items(), key=lambda kv: ("huge", "large", "medium", "small").index(kv[0])))
+        total = sum(fit["weapons"].values())
+        if not total:
+            return "Live_Fit_NoWeapons", {"utility": fit["utility"], "internal": fit["internal"]}
+        return "Live_Fit", {"total": total, "weapons": weapons, "utility": fit["utility"], "internal": fit["internal"]}
+
     @staticmethod
     def _fuel(words, joined, state):
         if not _any(words, FUEL) or _any(words, FUEL_NOT) or not _any(words, SELF):

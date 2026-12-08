@@ -32,7 +32,19 @@ class Scan(BaseEvent):
     keep = ("BodyName", "StarType", "PlanetClass", "TerraformState", "Landable", "WasDiscovered", "WasMapped", "WasFootfalled",)
     summary = "Scanned {BodyName}"
 
+    def handle(self, entry):
+        data = super().handle(entry)
+        if self._quiet:
+            data["route_quiet"] = True                   # the neutron route already says "neutron star reached": no second line for the same star
+        return data
+
+    _quiet = False
+
     def update_state(self, entry, state):
+        try:
+            self._quiet = entry.get("StarType") == "N" and bool(state.route_active and state.route_active())
+        except Exception:
+            self._quiet = False
         state.exobiology.note_body(entry)
         state.pending_events.extend(state.bio.note_scan(entry))
         name, gravity, kelvin = entry.get("BodyName"), entry.get("SurfaceGravity"), entry.get("SurfaceTemperature")

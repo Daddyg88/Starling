@@ -35,7 +35,7 @@ def scan_keys(data):
     if data.get("TerraformState") == "Terraformable":
         return ["Scan_Terraformable"]
     if star == "N":
-        return ["Scan_NeutronStar"]
+        return [] if data.get("route_quiet") else ["Scan_NeutronStar"]
     if star in ("H", "SupermassiveBlackHole"):
         return ["Scan_BlackHole"]
     return []

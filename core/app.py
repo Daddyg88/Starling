@@ -865,6 +865,7 @@ class App:
             narrator = Narrator(lambda: self.speech, lambda: self.dialogue, self.settings)
             self.route_follower = RouteFollower(self.bus, self.settings, narrator, lambda: self.state)
             self.route_follower.attach()
+            self.state.route_active = lambda: self.route_follower is not None and self.route_follower.active
             self.route_voice = RouteVoice(self.route_follower, Spansh(), narrator, self.settings, lambda: self.state)
             from navigation.game_target import choose_target
             self.route_voice.plot_macro = lambda system: self.plot_system_by_macro(system)
