@@ -20,6 +20,15 @@ def _text(value):
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
+def nice_name(value):
+    """The game writes carrier and squadron names in CAPITALS ("BATTLESTAR PEGASUS"). A voice can spell those out letter by letter, so
+    an all-capitals name is turned into ordinary capitals ("Battlestar Pegasus"). A name with any lower-case letter is left exactly as it is."""
+    text = _text(value)
+    if text and text.isupper() and len(text) > 1:
+        return " ".join(word.capitalize() if len(word) > 1 else word for word in text.split(" "))
+    return text
+
+
 CALLSIGN = re.compile(r"^[A-Z0-9]{3}-[A-Z0-9]{3}$")
 
 
@@ -73,6 +82,8 @@ def load_memory(state, path=None):
         value = data.get(field)
         if field == "fleet_carrier_pos":
             value = tuple(value) if isinstance(value, list) and len(value) == 3 else None
+        if field == "fleet_carrier_name":
+            value = nice_name(value)                # a name saved in capitals by an older version
         if value and not getattr(state, field, None):
             setattr(state, field, value)
     _last_saved.clear()
@@ -190,19 +201,19 @@ class CarrierStats(BaseEvent):
     announce = False
 
     def update_state(self, entry, state):
-        note_carrier(state, entry, name=_text(entry.get("Name")), callsign=_text(entry.get("Callsign")),
+        note_carrier(state, entry, name=nice_name(entry.get("Name")), callsign=_text(entry.get("Callsign")),
                      fuel=entry.get("FuelLevel"), jump_range=entry.get("JumpRangeCurr"))
         callsign = _text(entry.get("Callsign"))
         if callsign and _text(entry.get("Name")):
             names = getattr(state, "carrier_names", None)
             if names is not None:
-                names[callsign.upper()] = _text(entry.get("Name"))      # so a carrier you dock at or ride is called by its NAME, squadron carrier too
+                names[callsign.upper()] = nice_name(entry.get("Name"))      # so a carrier you dock at or ride is called by its NAME, squadron carrier too
         if is_squadron(entry):
             return                                  # the squadron carrier's stats must not replace your own fleet carrier
 
         if callsign:
             state.fleet_carrier_callsign = callsign
-        name = _text(entry.get("Name"))
+        name = nice_name(entry.get("Name"))
         if name:
             state.fleet_carrier_name = name
         if entry.get("CarrierID"):
@@ -321,6 +332,6 @@ class SquadronStartup(BaseEvent):
     announce = False
 
     def update_state(self, entry, state):
-        name = _text(entry.get("SquadronName"))
+        name = nice_name(entry.get("SquadronName"))
         if name:
             state.squadron = name

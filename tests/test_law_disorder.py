@@ -168,6 +168,34 @@ class CopperheadName(unittest.TestCase):
         self.assertEqual(state.ship_model, "Copperhead")
 
 
+class CarrierNameInCapitals(unittest.TestCase):
+    """The journal writes the carrier's name in capitals (BATTLESTAR PEGASUS); a voice can spell that out letter by letter."""
+
+    def test_nice_name(self):
+        from events.carriers import nice_name
+        self.assertEqual(nice_name("BATTLESTAR PEGASUS"), "Battlestar Pegasus")
+        self.assertEqual(nice_name("EAST ORION COMPANY"), "East Orion Company")
+        self.assertEqual(nice_name("Already Fine"), "Already Fine")
+        self.assertEqual(nice_name("The ARK"), "The ARK")             # any lower case letter: left alone
+        self.assertEqual(nice_name("Q"), "Q")
+        self.assertIsNone(nice_name(""))
+        self.assertIsNone(nice_name(None))
+
+    def test_carrier_stats_stores_the_spoken_name_and_docked_says_it(self):
+        from events.carriers import spoken_station
+        stats = {"event": "CarrierStats", "timestamp": "2026-12-09T15:10:35Z", "CarrierID": 3711030784, "CarrierType": "FleetCarrier",
+                 "Callsign": "G6G-WVH", "Name": "BATTLESTAR PEGASUS", "FuelLevel": 650}
+        got, state = run([stats])
+        self.assertEqual(state.fleet_carrier_name, "Battlestar Pegasus")
+        self.assertEqual(state.carrier_names["G6G-WVH"], "Battlestar Pegasus")
+        docked = {"event": "Docked", "StationName": "G6G-WVH", "StationType": "FleetCarrier", "MarketID": 3711030784}
+        self.assertEqual(spoken_station(docked, state), "Battlestar Pegasus")
+
+    def test_squadron_name_is_tidied(self):
+        got, state = run([{"event": "SquadronStartup", "timestamp": "2026-12-09T14:40:47Z", "SquadronID": 1, "SquadronName": "EAST ORION COMPANY"}])
+        self.assertEqual(state.squadron, "East Orion Company")
+
+
 class NeutronScanMute(unittest.TestCase):
     NEUTRON = {"event": "Scan", "timestamp": "2026-12-09T20:00:00Z", "BodyName": "X A", "StarType": "N", "BodyID": 1, "DistanceFromArrivalLS": 0.0}
 

@@ -415,7 +415,8 @@ class App:
         if hasattr(stt, "hint_words"):          # give the recogniser her name and this player's own phrases
             from core.identity import wake_phrase
             stt.hint_words = lambda: (wake_phrase(self.settings),
-                                      self.learning.top_phrases() if self.learning is not None else [])
+                                      self.learning.top_phrases() if self.learning is not None else [],
+                                      self._names_to_hear())
         gate = self.start_push_to_talk()
         self.listener = Listener(self.bus, stt, self.settings, lambda: MicrophoneStream(device), gate=gate)
         self.listener.on_barge = lambda: self.speech.interrupt() if self.speech is not None else None
@@ -913,6 +914,21 @@ class App:
             return saved + (max(0.0, (now - started) / 3600.0) if started is not None else 0.0)
         except Exception:
             return 0.0
+
+    def _names_to_hear(self):
+        """Your carrier(s) and squadron, so the listening part spells them right (it hears "Battlestar Pegasus" as something odd otherwise)."""
+        try:
+            state = self.state
+            names = [getattr(state, "fleet_carrier_name", None), getattr(state, "squadron", None)]
+            names += list((getattr(state, "carrier_names", None) or {}).values())
+            seen, out = set(), []
+            for name in names:
+                if name and name.casefold() not in seen:
+                    seen.add(name.casefold())
+                    out.append(name)
+            return out
+        except Exception:
+            return []
 
     def _start_visited_backfill(self):
         """Once, in the background: reads the old journals for every star you have been to and every place you scooped fuel."""

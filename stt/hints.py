@@ -13,9 +13,13 @@ MAX_CHARS = 420
 MAX_PHRASES = 12
 
 
-def build_hint(wake_name="Starling", phrases=()):
-    """'Starling. <the player's own most-used phrases>. <the Elite words>' - the name first, the words last."""
+def build_hint(wake_name="Starling", phrases=(), names=()):
+    """'Starling. <your carrier and squadron names>. <the player's own most-used phrases>. <the Elite words>' - the name first, the words last."""
     parts = [(wake_name or "Starling").strip().rstrip(".") + "."]
+    for name in list(names)[:4]:                          # the player's carrier(s) and squadron: odd names are the ones she mishears
+        name = str(name or "").strip()
+        if name and name.rstrip(".") + "." not in parts:
+            parts.append(name.rstrip(".") + ".")
     for phrase in list(phrases)[:MAX_PHRASES]:
         phrase = str(phrase).strip()
         if phrase and phrase not in parts:

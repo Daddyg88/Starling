@@ -93,6 +93,14 @@ class Hint(unittest.TestCase):
         self.assertLessEqual(len(text), MAX_CHARS)
         self.assertIn("neutron route", text)
 
+    def test_hint_carries_the_carrier_and_squadron_names(self):
+        text = build_hint("Starling", ["lower gear"], ["Battlestar Pegasus", "East Orion Company", "Battlestar Pegasus", ""])
+        self.assertIn("Battlestar Pegasus.", text)
+        self.assertIn("East Orion Company.", text)
+        self.assertEqual(text.count("Battlestar Pegasus"), 1)
+        self.assertLessEqual(len(text), MAX_CHARS)
+        self.assertTrue(text.startswith("Starling."))
+
     def test_many_phrases_still_fit(self):
         text = build_hint("A very long wake phrase indeed", ["some quite long player phrase number %d" % i for i in range(40)])
         self.assertLessEqual(len(text), MAX_CHARS)

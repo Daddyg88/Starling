@@ -127,8 +127,8 @@ class FasterWhisperSTT(BaseSTT):
         if self.hint_words is None:
             return HINT
         try:
-            name, phrases = self.hint_words()
-            return build_hint(name, phrases)
+            got = self.hint_words()
+            return build_hint(*got)
         except Exception:
             return HINT                       # the hint is a bonus: never let it stop her listening
 
