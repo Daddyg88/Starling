@@ -25,6 +25,11 @@ class ShipPictureTests(unittest.TestCase):
             self.assertEqual(ship_pictures.picture_for("", "Anaconda", folders=[folder]).name, "anaconda.jpg")
             self.assertIsNone(ship_pictures.picture_for("python", folders=[folder]))
 
+    def test_the_copperhead_has_its_picture_by_code_and_by_name(self):
+        self.assertEqual(ship_pictures.picture_for("mediumsmuggler01", "").name, "copperhead.webp")
+        self.assertEqual(ship_pictures.picture_for("mediumsmuggler01", "Copperhead").name, "copperhead.webp")
+        self.assertEqual(ship_pictures.picture_for("", "Copperhead").name, "copperhead.webp")
+
     def test_mk1_wiki_names_match(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "sidewinder1.png").write_bytes(b"x")
