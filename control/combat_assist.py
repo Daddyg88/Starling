@@ -11,6 +11,9 @@ Auto pips
     She finds your fire buttons from Elite's controls file (Primary fire and Secondary fire): keyboard keys, and
     joystick buttons on the X52. You can also list extra buttons in settings.json under combat_assist.fire_buttons.
 
+    Utility items such as the manifest scan neutraliser are held with the same fire button, so she cannot tell them from a weapon. Put
+    them in their own fire group and name that group in the setting "pips_skip_groups" (for example C): in that group she leaves the pips alone.
+
 Heat sinks
     Elite does not tell programs the heat percentage either. The game's own overheat warning (about 100%) is the
     earliest signal there is, so she fires a heat sink then. Never while docked, landed or fuel scooping.
@@ -40,6 +43,17 @@ def _flag(state, bit):
 
 def hardpoints_out(state):
     return _flag(state, HARDPOINTS_BIT)
+
+
+def skip_groups(text):
+    """"C" or "c, 3" or "C D" -> {2, 3}: fire groups (A-H or 1-8) where she must NOT move the pips. Status.json counts the groups from 0."""
+    found = set()
+    for token in re.split(r"[\s,;]+", str(text or "").strip().lower()):
+        if len(token) == 1 and "a" <= token <= "h":
+            found.add(ord(token) - ord("a"))
+        elif token.isdigit() and 1 <= int(token) <= 8:
+            found.add(int(token) - 1)
+    return found
 
 
 def key_spec_from_elite(name):
@@ -160,6 +174,9 @@ class CombatAssist:
             return False                      # a panel or map is open (docking request, galaxy map...): the fire key is only a menu key there
         if getattr(state, "in_nomad", False):
             return False                      # the Nomad reports "hardpoints out" all the time: no auto pips there
+        group = getattr(state, "fire_group", None)
+        if group is not None and group in skip_groups(self.option("pips_skip_groups", "")):
+            return False                      # a fire group the player named (the manifest scan neutraliser lives there): holding fire is not a fight
         # Analysis mode with the hardpoints in is mining lasers OR the discovery / composition scanner, and the game flags look the same.
         # So analysis mode only counts while you are mining (a limpet, prospector or refinery event in the last few minutes).
         mining_now = time.monotonic() < float(getattr(state, "mining_until", 0.0) or 0.0)

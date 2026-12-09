@@ -140,6 +140,8 @@ class StatusReader:
             state.gui_focus = int(status.get("GuiFocus") or 0)
             state.in_world = bool(flags or flags2)          # the menu and the loading screens write no switches at all
             state.altitude = float(status["Altitude"]) if isinstance(status.get("Altitude"), (int, float)) else None
+            group = status.get("FireGroup", status.get("Firegroup"))
+            state.fire_group = int(group) if isinstance(group, int) and not isinstance(group, bool) and group >= 0 else None
             state.selected_weapon = str(status.get("SelectedWeapon") or "")
             state.health = float(status["Health"]) if isinstance(status.get("Health"), (int, float)) else None
             state.suit_energy = suit_energy(status)

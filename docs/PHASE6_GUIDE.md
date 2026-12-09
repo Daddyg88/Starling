@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.211 - No auto pips in named fire groups
+
+control/combat_assist.py: skip_groups(text) (A-H or 1-8 -> 0-based numbers); fighting() is False when state.fire_group is in combat_assist.pips_skip_groups. journal/status_reader.py: state.fire_group from Status.json FireGroup. journal/game_state.py: fire_group. core/settings.py, config/settings.json, ui/settings_model.py: the setting and its text box. Tests in tests/test_combat_assist.py (SkipGroupTests).
+
 ## 0.96.210 - Copperhead picture
 
 ui/assets/ships/copperhead.webp (370 x 208, from a screenshot the player supplied). tests/test_ship_pictures_moods.py: the Copperhead is found by code name and by name.

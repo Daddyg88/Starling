@@ -282,6 +282,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="While your hardpoints are out she puts the pips in weapons when you hold a fire button, and back to systems and engines when you let go. Uses your Primary/Secondary fire buttons from Elite"),
             Field("combat_assist.pips_analysis", "Combat: also in analysis mode while mining (mining lasers)", "toggle",
                   help="The same pips to weapons while you hold a fire button, but when the cockpit is in analysis mode while you are mining. The Discovery and Composition scanners never get auto pips"),
+            Field("combat_assist.pips_skip_groups", "Combat: fire groups with NO auto pips (for example C)", "text",
+                  help="The manifest scan neutraliser, scanner scrambler and other utility items are held with the same fire button as a weapon, so she would put the pips in weapons for them. Put them in their own fire group in Elite, then type that group's letter here (A to H, several allowed: C, D). In those groups she never moves the pips. Empty = every group gets auto pips"),
             Field("combat_assist.x52_trigger", "Joystick trigger counts as fire 1 and 2 (any HOTAS)", "toggle",
                   help="Buttons 1 and 2 of your flight stick (any make: X52, X56, Warthog, T16000M, VKB, Virpil...) (both trigger stages) always send pips to weapons, even if Elite's controls do not list them"),
             Field("combat_assist.heat_sink", "Combat: deploy a heat sink when overheating", "toggle",

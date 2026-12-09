@@ -46,6 +46,7 @@ class GameState:
     in_nomad: bool = False                  # the Nomad (a ship-launched vessel) is out; the game reports it as an SRV
     status_flags: int = 0                   # the raw "Flags" from Status.json (gear, lights...), used by voice commands
     status_flags2: int = 0
+    fire_group: Optional[int] = None         # Status.json FireGroup (0 = group A, 1 = B ...); None when the game does not say
     selected_weapon: str = ""        # Status.json SelectedWeapon (on foot); empty when none
     suit_energy: object = None        # Status.json suit energy 0-1, only if the game provides one (the manual lists none)
     health: object = None             # Status.json Health, 0-1 on foot (None when absent)

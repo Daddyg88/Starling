@@ -146,6 +146,44 @@ class PipTests(Base):
         self.assertEqual(DEFAULT_PIPS_DOWN[0], "ResetPowerDistribution")
 
 
+class SkipGroupTests(Base):
+    def test_group_names(self):
+        from control.combat_assist import skip_groups
+        self.assertEqual(skip_groups("C"), {2})
+        self.assertEqual(skip_groups("c, 4 d"), {2, 3})
+        self.assertEqual(skip_groups("Z 0 9 neutraliser"), set())
+        self.assertEqual(skip_groups(""), set())
+        self.assertEqual(skip_groups(None), set())
+
+    def test_no_pips_in_the_named_fire_group(self):
+        self.settings.values["combat_assist.pips_skip_groups"] = "C"
+        self.state.fire_group = 2                                   # group C: the neutraliser
+        self.reader.down.add("key:Space")
+        self.assertEqual(self.assist.poll_once(), "")
+        self.assertEqual(self.keys(), "")
+
+    def test_other_groups_still_get_pips(self):
+        self.settings.values["combat_assist.pips_skip_groups"] = "C"
+        self.state.fire_group = 0
+        self.reader.down.add("key:Space")
+        self.assertEqual(self.assist.poll_once(), "up")
+
+    def test_unknown_group_or_empty_setting_changes_nothing(self):
+        self.reader.down.add("key:Space")
+        self.state.fire_group = 2
+        self.assertEqual(self.assist.poll_once(), "up")             # nothing named: pips as before
+
+    def test_status_json_fills_the_fire_group(self):
+        from journal.status_reader import StatusReader
+        from tests.helpers import make_processor
+        processor, _bus, _heard = make_processor()
+        reader = StatusReader(None, processor, min_gap_seconds={})
+        reader.handle_status({"Flags": 1 << 6, "FireGroup": 2})
+        self.assertEqual(processor.state.fire_group, 2)
+        reader.handle_status({"Flags": 1 << 6})
+        self.assertIsNone(processor.state.fire_group)
+
+
 class HeatSinkTests(Base):
     def setUp(self):
         super().setUp()
