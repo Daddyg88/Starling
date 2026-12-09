@@ -274,6 +274,28 @@ class MappedTests(unittest.TestCase):
         h.on_entry(dict(approach, MarketID=5), silent=True)
         self.assertEqual(len(rig.narrator.said), 1)
 
+    def test_an_engineers_base_gets_no_hack_offer(self):
+        rig = Rig()
+        self.addCleanup(rig.cleanup)
+        rig.state.status_flags2 |= 1 << 12                      # gliding in
+        rig.hack.on_entry({"event": "ApproachSettlement", "Name": "The Jackrabbit", "MarketID": 901})
+        rig.hack.on_entry({"event": "ApproachSettlement", "Name": "Beck Facility", "MarketID": 902, "StationGovernment": "$government_Anarchy;"})
+        self.assertEqual(rig.narrator.said, [])
+
+    def test_start_hack_at_an_engineers_base_says_no(self):
+        rig = Rig()
+        self.addCleanup(rig.cleanup)
+        rig.settlement = {"name": "Rascal's Choice", "market": 903, "group": None, "pads": None, "map": None}
+        self.assertIn("engineer", rig.hack.try_handle("start hack"))
+        self.assertEqual(rig.narrator.said, ["Hack_Engineer"])
+        self.assertFalse(rig.hack.active)
+
+    def test_an_engineering_silo_is_still_a_normal_settlement(self):
+        from navigation.hack import is_engineer_base
+        self.assertFalse(is_engineer_base("Makubuya Engineering Silo"))
+        self.assertTrue(is_engineer_base("  the jackrabbit "))
+        self.assertFalse(is_engineer_base(""))
+
     def test_an_anarchy_base_is_called_out_as_a_good_place(self):
         rig = Rig()
         self.addCleanup(rig.cleanup)

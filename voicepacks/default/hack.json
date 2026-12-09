@@ -55,6 +55,10 @@
   "I've lost the link, because you've left the base. I've kept what I had.",
   "Signal lost. You've wandered off. What I saw is saved."
  ],
+ "Hack_Engineer": [
+  "That's an engineer's base. Nothing to hack there, Commander.",
+  "Engineers don't get hacked. Go and say hello to them instead."
+ ],
  "Hack_NoSettlement": [
   "There's no base to hack here. Walk up to a settlement on foot first.",
   "I can't find a base near you. Get out of the ship and walk up to one first."

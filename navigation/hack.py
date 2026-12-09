@@ -48,6 +48,21 @@ _STATUS = re.compile(r"^(?:how(?: is| s) the (?:hack|scan|survey|mapping)(?: goi
 _THIS_IS = re.compile(r"^(?:this|that|the) (?:base|settlement|site|place) is (?:an? )?(?P<what>.+)$")
 
 
+_ENGINEER_BASES = None
+
+
+def is_engineer_base(name):
+    """The engineers' own bases (The Jackrabbit, Beck Facility ...) are not settlements anyone can map or hack: no offer, and no game there."""
+    global _ENGINEER_BASES
+    if _ENGINEER_BASES is None:
+        try:
+            from navigation import engineers
+            _ENGINEER_BASES = {e.station.casefold() for e in engineers.load() if e.station}
+        except Exception:
+            _ENGINEER_BASES = set()
+    return " ".join(str(name or "").split()).casefold() in _ENGINEER_BASES
+
+
 def clean(text):
     text = re.sub(r"[^a-z0-9 ]", " ", str(text or "").lower())
     return re.sub(r"\s+", " ", text).strip()
@@ -246,6 +261,9 @@ class HackMode:
         key = str(entry.get("MarketID") or entry.get("Name") or "")
         if not key or key in self._announced:
             return
+        if is_engineer_base(entry.get("Name_Localised") or entry.get("Name")):
+            self._announced.add(key)
+            return
         state = self.mapped_state(key)
         if state == "mine":
             self._announced.add(key)
@@ -323,6 +341,9 @@ class HackMode:
             return "The hack is already running."
         s = self.settlement_provider()
         state = self.state_provider()
+        if s is not None and is_engineer_base(s.get("name")):
+            self.say("Hack_Engineer")
+            return "An engineer's base cannot be hacked."
         if s is None:
             self.say("Hack_NoSettlement")
             return "There is no base to hack here. Walk up to a settlement on foot first."
