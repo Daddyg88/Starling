@@ -148,6 +148,26 @@ class ShipFit(unittest.TestCase):
         self.assertIsNone(answers.answer("what is my suit loadout"))
 
 
+class CopperheadName(unittest.TestCase):
+    """The real journal (9 Dec 2026): the Copperhead's code name is mediumsmuggler01 and its Loadout has no Ship_Localised."""
+
+    def test_code_name_is_said_as_copperhead(self):
+        from core.ships import ship_name
+        self.assertEqual(ship_name("mediumsmuggler01"), "Copperhead")
+        self.assertEqual(ship_name("mediumsmuggler01", "Copperhead"), "Copperhead")
+
+    def test_loadout_without_a_localised_name_still_names_the_ship(self):
+        got, state = run([{"event": "Loadout", "timestamp": "2026-12-09T14:45:52Z", "Ship": "mediumsmuggler01", "ShipID": 75, "ShipName": "",
+                           "Modules": [{"Slot": "MediumHardpoint1", "Item": "hpt_pulselaser_fixed_small"}, {"Slot": "Slot09_Size2", "Item": "int_supercruiseassist"}]}])
+        self.assertEqual(state.ship_model, "Copperhead")
+        self.assertEqual(state.slot_fit, {"weapons": {"medium": 1}, "utility": 0, "internal": 1})
+
+    def test_swap_then_loadout_keeps_the_proper_name(self):
+        got, state = run([{"event": "ShipyardSwap", "timestamp": "2026-12-09T14:45:50Z", "ShipType": "mediumsmuggler01", "ShipType_Localised": "Copperhead", "ShipID": 75},
+                          {"event": "Loadout", "timestamp": "2026-12-09T14:45:52Z", "Ship": "mediumsmuggler01", "ShipID": 75, "Modules": []}])
+        self.assertEqual(state.ship_model, "Copperhead")
+
+
 class NeutronScanMute(unittest.TestCase):
     NEUTRON = {"event": "Scan", "timestamp": "2026-12-09T20:00:00Z", "BodyName": "X A", "StarType": "N", "BodyID": 1, "DistanceFromArrivalLS": 0.0}
 

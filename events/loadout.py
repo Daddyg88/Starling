@@ -2,7 +2,7 @@
 
 from events.base_event import BaseEvent
 from core.event_bus import LOW
-from core.ships import is_ship
+from core.ships import is_ship, ship_name
 
 
 _WEAPON_SIZES = {"tiny": "utility", "small": "small", "medium": "medium", "large": "large", "huge": "huge"}
@@ -35,7 +35,7 @@ class Loadout(BaseEvent):
             return                                  # the Nomad or an SRV: not a ship, so nothing about your ship changes
         state.ship = entry.get("Ship") or state.ship
         state.ship_name = entry.get("ShipName") or state.ship_name
-        state.ship_model = entry.get("Ship_Localised") or state.ship_model
+        state.ship_model = entry.get("Ship_Localised") or state.ship_model or (ship_name(entry.get("Ship")) or None)     # the Copperhead's Loadout has no Ship_Localised
         capacity = entry.get("FuelCapacity")
         if isinstance(capacity, dict) and isinstance(capacity.get("Main"), (int, float)):
             state.fuel_capacity = capacity["Main"]
