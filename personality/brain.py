@@ -23,7 +23,7 @@ from core import paths
 from core.identity import personalise
 from core.logger import get_logger
 from core.ships import ship_name
-from mining import minerals
+from mining import commodities, minerals
 from personality import freechat
 from personality.knowledge import Knowledge, convert, maths
 from personality.live_answers import LiveAnswers
@@ -155,6 +155,9 @@ class Brain:
         if reply is not None:
             return reply
         reply = self._unanswered_report(tidy)
+        if reply is not None:
+            return reply
+        reply = self._trade_turn(tidy)
         if reply is not None:
             return reply
         reply = self._ship_turn(tidy)
@@ -907,13 +910,14 @@ class Brain:
         """'Where should I sell the platinum?' Looks up the best nearby buyers in the background and says the answer."""
         if self.prices is None or not self.prices.enabled():
             return self._say_pool("Price_Disabled", {}, remember=False)
-        commodity = minerals.from_speech(tidy) or (self.mining.to_sell() if self.mining is not None else None)
+        trade = None if minerals.from_speech(tidy) else commodities.from_speech(tidy)
+        commodity = minerals.from_speech(tidy) or (trade[0] if trade else None) or (self.mining.to_sell() if self.mining is not None else None)
         if not commodity:
             return self._say_pool("Price_Which", {}, remember=False)
         system = getattr(self._state(), "system", None)
         if not system:
             return self._say_pool("Price_NoSystem", {}, remember=False)
-        material = minerals.spoken(commodity)
+        material = trade[1] if trade else minerals.spoken(commodity)
         first = self._say_pool("Price_Looking", {}, remember=False)
 
         order = self._order(tidy)
@@ -923,12 +927,29 @@ class Brain:
         self.prices.lookup_async(system, commodity, done, order=order)
         return first
 
+    _WANT_TO_BUY = re.compile(r"\b(?:buy|find|get|need|want|locate|purchase|source|stock|looking for|look for|search for|pick up|sells?|selling|cheapest|nearest|closest)\b")
+    _WANT_TO_SELL = re.compile(r"\b(?:sell|offload|off load|unload|dump|get rid of)\b")
+
+    def _trade_turn(self, tidy):
+        """'find me narcotics', 'I want to buy battle weapons', 'where can I sell slaves': a trade good plus a wish to buy or sell.
+        This must come before the chatty topics, or "I want to buy" is taken for a question about carriers."""
+        if self.prices is None or not commodities.from_speech(tidy):
+            return None
+        if self._WANT_TO_SELL.search(tidy):
+            return self._do_sellprice({}, None, tidy)
+        if self._WANT_TO_BUY.search(tidy):
+            return self._do_buyprice({}, None, tidy)
+        return None
+
     @staticmethod
     def _commodity_from(tidy):
         """'where can i buy some liquid oxygen' -> ('liquidoxygen', 'Liquid Oxygen'). Minerals use their known names."""
         known = minerals.from_speech(tidy)
         if known:
             return known, minerals.spoken(known)
+        trade = commodities.from_speech(tidy)
+        if trade:
+            return trade
         found = re.search(r"\b(?:buy|get|find|purchase|sells?|selling|cheapest|pick up|priced?)\s+(?:some |any |the |a |an |more |lowest |best )*([a-z ]{3,30}?)(?: near| around| close| here| nearby| in | for | at | from | please|$)", tidy)
         if not found:
             return None, ""

@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.213 - Find me narcotics (trade goods lookup)
+
+mining/commodities.py: spoken name -> (Ardent symbol, label), from_speech(), spoken(). personality/brain.py: _trade_turn() runs before _ship_turn/_live_turn and the intent loop (so "i want to buy" is not Brain_Carriers via meaning and "battle weapons" is not the fit answer); _commodity_from and _do_sellprice use the list. tests/test_trade_goods.py.
+
 ## 0.96.212 - No hack at engineer bases
 
 navigation/hack.py: is_engineer_base(name) (station names from config/engineers.json, cached); on_entry skips them; start() says no. voicepacks/default/hack.json: Hack_Engineer. Tests in tests/test_hack.py.

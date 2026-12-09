@@ -256,6 +256,7 @@ Measured = a real size (metres per map unit) from tester marks. Provisional = on
 - [ ] 0.96.148: open any long settings page and check every grey explanation wraps (resize the window too). A tester confirmed AI chat on the graphics card works (7B answered in 0.2 s).
 - [ ] 0.96.149: land at Lorenz Leisure Site, Bray Leisure Complex, Kwon's Reception, Anyadike Fortress, Worster's Command, Kabbah Barracks or Ganguly Forge and check the map is already lined up; if wrong, say 'reset settlement map' and tell me.
 
+- Trade goods lookup (0.96.213): NOT TESTED in the real game: say "find me narcotics" and "find me battle weapons" and check she looks them up. If a good fails, tell me its name so I can add it to mining/commodities.py.
 - No hack at engineers (0.96.212): NOT TESTED in the real game: glide into an engineer's base and check she makes no hack offer; if she still does, send the journal so I can see the exact ApproachSettlement name (it may not match config/engineers.json).
 - No auto pips in a fire group (0.96.211): NOT TESTED in the real game: put the neutraliser in its own fire group (say C), type C in the Combat page box, hold fire on it and check the pips stay put; then check a weapon group still moves the pips. If it does nothing, send a Status.json from the game (it must contain FireGroup).
 - Copperhead picture (0.96.210): NOT TESTED in the real game: fly the Copperhead and look at the Home page.
