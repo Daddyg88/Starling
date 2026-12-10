@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.215 - Kestrel Mk 2, Lynx Highliner, Anaconda Mk 2 names
+
+config/ships.json: smallcombat01_nx, mediumtransport01, anacondamkii. Found by comparing SrvSurvey's ship list (net/CanonnStation.cs) with ours. Its Copperhead pad data (medium pad, landing offset about -0.8 m, -50.3 m) is noted but unused: Starling has no ship-to-pad offset table. tests/test_ship_pictures_moods.py.
+
 ## 0.96.214 - Hull reset and Law and Disorder clean-up
 
 state.hull_health was only set by HullDamage. Now also: RepairAll (1.0), Repair with Item Hull or All (1.0), Resurrect (1.0), Loadout HullHealth (real value, ships only), and HullDamage is ignored while Status flag 1<<26 (InSRV) is set. Interstellar Factors: Brain._do_service answers Service_Removed (voicepacks/default/services.json) and never searches. Government "Criminal" counts as pirate in navigation/hack.py and navigation/hack_next.py (Spansh filter asks for Anarchy and Criminal). events/system_facts.py turns underscores into spaces and title-cases the security level. ui/hologram_window.py POSE_TEST_SECONDS typo fixed. tests/test_hull_reset.py, test_services.py, test_hack.py.

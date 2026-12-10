@@ -256,6 +256,7 @@ Measured = a real size (metres per map unit) from tester marks. Provisional = on
 - [ ] 0.96.148: open any long settings page and check every grey explanation wraps (resize the window too). A tester confirmed AI chat on the graphics card works (7B answered in 0.2 s).
 - [ ] 0.96.149: land at Lorenz Leisure Site, Bray Leisure Complex, Kwon's Reception, Anyadike Fortress, Worster's Command, Kabbah Barracks or Ganguly Forge and check the map is already lined up; if wrong, say 'reset settlement map' and tell me.
 
+- New ship names (0.96.215): NOT TESTED in the real game: if you fly a Kestrel Mk 2, Lynx Highliner or Anaconda Mk 2, check she says the right name and shows the picture.
 - Hull figure and Law and Disorder clean-up (0.96.214): NOT TESTED in the real game: take some hull damage, repair at a station and ask "what is my hull"; she should say 100 percent. Also drive the SRV into a wall and check the ship hull figure does not drop. Not done: RepairDrone (limpet repair) does not raise the figure; a ship swap or the next Loadout fixes it.
 - Trade goods lookup (0.96.213): NOT TESTED in the real game: say "find me narcotics" and "find me battle weapons" and check she looks them up. If a good fails, tell me its name so I can add it to mining/commodities.py.
 - No hack at engineers (0.96.212): NOT TESTED in the real game: glide into an engineer's base and check she makes no hack offer; if she still does, send the journal so I can see the exact ApproachSettlement name (it may not match config/engineers.json).

@@ -25,6 +25,13 @@ class ShipPictureTests(unittest.TestCase):
             self.assertEqual(ship_pictures.picture_for("", "Anaconda", folders=[folder]).name, "anaconda.jpg")
             self.assertIsNone(ship_pictures.picture_for("python", folders=[folder]))
 
+    def test_newer_ships_without_a_localised_name_are_said_properly_and_have_pictures(self):
+        from core.ships import ship_name
+        for code, said, picture in (("smallcombat01_nx", "Kestrel Mark 2", "kestrel2.webp"), ("mediumtransport01", "Lynx Highliner", "lynxhighliner.webp"),
+                                    ("anacondamkii", "Anaconda Mark 2", "anaconda2.webp")):
+            self.assertEqual(ship_name(code), said)
+            self.assertEqual(ship_pictures.picture_for(code, "").name, picture)
+
     def test_the_copperhead_has_its_picture_by_code_and_by_name(self):
         self.assertEqual(ship_pictures.picture_for("mediumsmuggler01", "").name, "copperhead.webp")
         self.assertEqual(ship_pictures.picture_for("mediumsmuggler01", "Copperhead").name, "copperhead.webp")
