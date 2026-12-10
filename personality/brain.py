@@ -1014,8 +1014,23 @@ class Brain:
         if not service:
             return None
         first = self._say_pool("Service_Looking", {"Service": spoken}, remember=False)
+        if service == "Record Cleaner":
+            from mining.services import RECORD_CLEANER
+            self.services.lookup_async(system, lambda stations, ok: self._say_record_cleaner(spoken, stations, ok), RECORD_CLEANER)
+            return first
         self.services.lookup_async(system, lambda stations, ok: self._say_service(spoken, stations, ok), service)
         return first
+
+    def _say_record_cleaner(self, spoken, stations, ok):
+        """Record Cleaners are new and the service name is not certain, so when Spansh has none she says what she knows instead of 'nothing'."""
+        if not ok or stations:
+            return self._say_service(spoken, stations, ok)
+        seen = getattr(self._state(), "record_cleaners", None)
+        from navigation.record_cleaners import SEEN
+        latest = seen.latest() if seen is not None else dict(SEEN[0])      # a Record Cleaner seen in the real game, when she has not learned one yet
+        if latest:
+            return self._say_pool("Cleaner_SeenBefore", {"Station": latest["station"], "System": latest["system"]})
+        return self._say_pool("Cleaner_None", {})
 
     def _say_service(self, spoken, stations, ok):
         if not ok:

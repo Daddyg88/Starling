@@ -164,3 +164,74 @@ class OfferRouteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RecordCleanerTests(BrainFlow):
+    SENTENCES = ("where is the nearest record cleaner", "find me a record cleaner", "i need a record cleaner",
+                 "i need to clean my record", "where can i wipe my criminal record", "how do i clear my ship s notoriety",
+                 "i want to erase my criminal record", "any record cleaners nearby", "where can i get my record cleaned")
+
+    def test_natural_sentences_search_for_one(self):
+        for text in self.SENTENCES:
+            self.calls.clear()
+            self.brain.services = services.ServiceFinder(self.settings, post=lambda p, b: self.calls.append(b) or {"results": []},
+                                                         thread_factory=SyncThread)
+            self.ask(text)
+            self.assertTrue(self.calls, text)
+            self.assertEqual(self.calls[0]["filters"]["services"][0]["name"], "Record Cleaner", text)
+
+    def test_other_sentences_do_not_start_a_search(self):
+        for text in ("what is a record cleaner", "i broke the track record", "clean the ship"):
+            self.calls.clear()
+            self.ask(text)
+            self.assertEqual(self.calls, [], text)
+
+    def test_the_next_name_is_tried_when_spansh_refuses_one(self):
+        import urllib.error
+        names = []
+
+        def post(path, body):
+            name = body["filters"]["services"][0]["name"]
+            names.append(name)
+            if name == "Record Cleaner":
+                raise urllib.error.HTTPError("u", 400, "bad", {}, None)
+            return {"results": [{"name": "McArthur City", "system_name": "Kurughnaye", "type": "Orbis", "distance": 9.0,
+                                 "services": [{"name": name}]}]}
+        self.brain.services = services.ServiceFinder(self.settings, post=post, thread_factory=SyncThread)
+        self.ask("where is the nearest record cleaner")
+        self.assertEqual(names[:2], ["Record Cleaner", "Underworld Contact"])
+        self.assertIn("McArthur City", self.said())
+
+    def test_when_spansh_has_none_she_says_what_she_knows(self):
+        self.brain.services = services.ServiceFinder(self.settings, post=lambda p, b: {"results": []}, thread_factory=SyncThread)
+        self.ask("where is the nearest record cleaner")
+        self.assertIn("Kurughnaye", self.said())               # the one seen in the game
+        self.assertIn("Criminal", json.dumps(json.load(open("voicepacks/default/services.json", encoding="utf8"))["Cleaner_None"]))
+
+
+class RecordCleanerMemoryTests(unittest.TestCase):
+    DOCKED = {"event": "Docked", "StationName": "McArthur City", "StarSystem": "Kurughnaye", "StationType": "Orbis",
+              "StationServices": ["dock", "blackmarket", "contacts", "UnderworldContact"]}
+
+    def test_it_learns_a_station_from_the_real_journal_word(self):
+        import tempfile
+        from navigation.record_cleaners import RecordCleanerMemory
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "rc.json"
+            memory = RecordCleanerMemory(path)
+            self.assertTrue(memory.learn(self.DOCKED))
+            self.assertEqual(memory.latest()["station"], "McArthur City")
+            self.assertEqual(RecordCleanerMemory(path).token, "UnderworldContact")        # kept for next time
+            self.assertFalse(memory.learn(dict(self.DOCKED, StationServices=["dock", "blackmarket"])))
+            memory.learn(dict(self.DOCKED, StationName="Other", StarSystem="Elsewhere"))
+            memory.learn(self.DOCKED)
+            self.assertEqual([s["station"] for s in memory.stations], ["McArthur City", "Other"])     # no copies, newest first
+
+    def test_docking_teaches_it(self):
+        from events.docked import Docked
+        from navigation.record_cleaners import RecordCleanerMemory
+        from journal.game_state import GameState
+        state = GameState()
+        state.record_cleaners = RecordCleanerMemory(None)
+        Docked().update_state(dict(self.DOCKED, MarketID=1), state)
+        self.assertEqual(state.record_cleaners.stations[0]["system"], "Kurughnaye")

@@ -65,5 +65,13 @@
  ],
  "Service_OneOption_Close": [
   "{Station} in {System}, {Away}, has a {Service}. Fly safe, love.{Arrival}"
+ ],
+ "Cleaner_None": [
+  "I can't find a Record Cleaner on Spansh yet, Commander. They only turn up in Medium or High Criminal systems. Head for one of those and I'll remember any I see.",
+  "No luck finding a Record Cleaner from here. They hide in Criminal systems with medium or high security. Dock at a station there and I'll note it down."
+ ],
+ "Cleaner_SeenBefore": [
+  "Spansh doesn't list one yet, but I know a Record Cleaner at {Station} in {System}. Shall I plot a route there?",
+  "Nothing new on Spansh, but there's a Record Cleaner at {Station} in {System}. Want me to plot it?"
  ]
 }

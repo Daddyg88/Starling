@@ -156,6 +156,8 @@ EXTRA = [
          ('Redemption office, Pioneer Supplies, Frontline Solutions',
           ['Nearest redemption office', 'Where is Pioneer Supplies?', 'Find Frontline Solutions']),
          ('Bartender', ['Where is the nearest bartender?']),
+         ('Record Cleaner (clears your criminal record and a ship\'s notoriety)',
+          ['Where is the nearest record cleaner?', 'I need to clean my record', 'How do I clear my ship\'s notoriety?', 'Find me a record cleaner', 'Where can I wipe my criminal record?']),
          ('Answering her offer', ['The first one', 'The second one', 'Yes', 'No'])]),
     ('info', 'Questions about your game', 'She answers from what the game has told her.', [
         ('Where you are', ['Where are we?']),

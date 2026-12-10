@@ -36,7 +36,11 @@ SERVICES = [
     ("Pioneer Supplies", "Pioneer Supplies", ["pioneer supplies"]),
     ("Frontline Solutions", "Frontline Solutions", ["frontline solutions"]),
     ("Bartender", "bartender", ["bartenders?", "a bar"]),
+    ("Record Cleaner", "record cleaner", ["record ?cleaners?", "clean (?:my|the) record"]),
 ]
+
+# Record Cleaners are new (Law and Disorder). The journal calls the service "UnderworldContact"; the name Spansh uses is not known yet, so these are tried one after the other.
+RECORD_CLEANER = ("Record Cleaner", "Underworld Contact", "Record Cleaners")
 
 
 def request_body(service, reference, size=25):
@@ -91,19 +95,33 @@ class ServiceFinder:
 
     def lookup(self, system, service=BLACK_MARKET):
         """(stations, ok). ok is False when Spansh could not be reached. Blocking: call from a thread."""
-        key = (str(system).lower(), service.lower())
+        names = [service] if isinstance(service, str) else list(service)       # a few possible names: the first one Spansh knows and has stations for
+        key = (str(system).lower(), "|".join(names).lower())
         now = self.clock()
         with self._lock:
             cached = self._cache.get(key)
             if cached and now - cached[0] < CACHE_SECONDS:
                 return cached[1], True
-        try:
-            stations = parse_stations(self.post("/stations/search", request_body(service, system)), service)
-        except (urllib.error.URLError, OSError, ValueError, TimeoutError) as error:
-            log.warning("Service search failed (%s)", error)
-            return [], False
-        except Exception:
-            log.exception("Service search crashed")
+        stations, failed = [], None
+        for name in names:
+            try:
+                stations = parse_stations(self.post("/stations/search", request_body(name, system)), name)
+            except urllib.error.HTTPError as error:
+                log.warning("Service search for %s was refused (%s)", name, error)
+                failed = error
+                if error.code in (400, 404, 422):
+                    continue                                        # Spansh does not know that name: try the next one
+                return [], False
+            except (urllib.error.URLError, OSError, ValueError, TimeoutError) as error:
+                log.warning("Service search failed (%s)", error)
+                return [], False
+            except Exception:
+                log.exception("Service search crashed")
+                return [], False
+            failed = None
+            if stations:
+                break
+        if failed is not None and not stations and len(names) == 1:
             return [], False
         with self._lock:
             self._cache[key] = (now, stations)

@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.228 - Record Cleaner finder
+
+config/brain_intents.json: Brain_Service intent for "Record Cleaner" (nearest/find/need patterns, plus "clean/wipe/erase/clear my record/notoriety"). mining/services.py: RECORD_CLEANER = ("Record Cleaner", "Underworld Contact", "Record Cleaners"): ServiceFinder.lookup takes a name or a tuple of names and moves on when Spansh answers 400/404/422 or finds nothing. personality/brain.py _say_record_cleaner: when Spansh has none, Cleaner_SeenBefore (a learned station, or the seed McArthur City / Kurughnaye) or Cleaner_None (voicepacks/default/services.json). navigation/record_cleaners.py RecordCleanerMemory (data/record_cleaners.json, set up in core/app.py as state.record_cleaners) learns from Docked: any StationServices word with "clean", "record" or "underworld". Evidence: a real journal (10 Dec 3312) Docked at McArthur City, Kurughnaye (system security "High Criminal", government Criminal, StationGovernment Anarchy/Criminal) lists "UnderworldContact", and the in-game Contacts screen shows "Record Cleaner".
+
 ## 0.96.227 - Own carrier home lines
 
 journal/processor.py handle_entry: for DockingRequested, DockingGranted, Docked and Undocked it fills StationType "FleetCarrier" when the entry has none but the name is your carrier (looks_like_carrier), and sets data["OwnCarrier"] = True when events/carriers.py is_own_carrier matches (callsign, name or market id). personality/line_keys.py returns ["<Event>_OwnCarrier", "<Event>_Carrier"]. Lines may use {StationName}, which is already your carrier's name. Squadron carrier ownership is not known, so it stays on the general carrier lines.

@@ -241,6 +241,8 @@ class App:
         from journal.notoriety import NotoriousShips, ship_is_wanted
         if self.state is not None:
             self.state.notoriety = NotoriousShips(paths.DATA_DIR / "notorious_ships.json")
+            from navigation.record_cleaners import RecordCleanerMemory
+            self.state.record_cleaners = RecordCleanerMemory(paths.DATA_DIR / "record_cleaners.json")
         self.mood = MoodEngine(self.bus, self.settings, dialogue=self.dialogue, persist=self._record_events,
                                wanted_provider=lambda: ship_is_wanted(self.state),
                                speak=lambda text: self.speech.say(text=text, priority="normal", event_name="mood.react")

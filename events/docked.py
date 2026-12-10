@@ -19,3 +19,9 @@ class Docked(BaseEvent):
         state.system = entry.get("StarSystem") or state.system
         state.in_supercruise = False
         remember_carrier_visit(entry, state)
+        cleaners = getattr(state, "record_cleaners", None)
+        if cleaners is not None:
+            try:
+                cleaners.learn(entry)                    # a station with a Record Cleaner (Law and Disorder): she remembers where
+            except Exception:
+                pass
