@@ -98,14 +98,10 @@ def _keys_for(event):
         return (["DockingDenied_%s" % reason] if reason else []) + ["DockingDenied"]
 
     if name == "StartJump":
-        # "Four, three, two, one, engage" is for hyperspace jumps only.
+        # "Four, three, two, one, engage" is for hyperspace jumps only, and it takes the whole charge, so it is the only line.
         if data.get("JumpType") != "Hyperspace":
             return []
-        scoop = data.get("Scoopable")
-        if scoop is None:
-            return ["StartJump"]
-        boost = {"neutron": ["StartJump_Neutron"], "whitedwarf": ["StartJump_WhiteDwarf"]}.get(data.get("Boost"), [])
-        return boost + ["StartJump_Scoop" if scoop else "StartJump_NoScoop", "StartJump"]
+        return ["Jump_Countdown"]
 
     if name == "ShipyardSwap":
         return (["ShipyardSwap_Favourite"] if data.get("Favourite") else []) + ["ShipyardSwap"]

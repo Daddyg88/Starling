@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.217 - Jump countdown
+
+personality/line_keys.py: StartJump with JumpType Hyperspace returns ["Jump_Countdown"] only. voicepacks/default/jumps.json: Jump_Countdown, 12 lines, each "Four. Three. Two. One. <ending>." (each sentence is cached on its own by the voice, so the numbers play at once). The old StartJump_* keys stay in the voice pack, unused. tests/test_callouts.py.
+
 ## 0.96.216 - Void Compass 5.8.8 overlays
 
 control/vc_overlays.py: crew-orders, stream-chat, expedition, rhino-map, rig-tracker. Checked control/voidcompass.py against API.md in the 5.8.8 zip: all endpoints and bodies still match. tests/test_voidcompass.py.

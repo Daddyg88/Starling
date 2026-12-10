@@ -181,15 +181,14 @@ class SpeakerTests(unittest.TestCase):
         self.assertIn(self.speech.said[0]["text"], said_by("ShieldsUp"))
 
     # ---- the fixes ----
-    def test_hyperspace_start_jump_names_the_system_and_has_no_countdown(self):
+    def test_hyperspace_start_jump_is_the_countdown(self):
+        # an earlier version had no countdown; Ben asked for one (0.96.217), so now every hyperspace charge counts four, three, two, one
         for i in range(30):
             self.now[0] = i * 100
             self.speaker.on_event(self.event("StartJump", JumpType="Hyperspace", StarSystem="Colonia", summary="x"))
         self.assertTrue(self.speech.said)
         for said in self.speech.said:
-            self.assertIn("Colonia", said["text"])
-            for word in ("Three", "Two", "One.", "Four"):
-                self.assertNotIn(word, said["text"])
+            self.assertTrue(said["text"].startswith("Four. Three. Two. One."), said["text"])
 
     def test_no_line_anywhere_counts_down_to_engage(self):
         import json
