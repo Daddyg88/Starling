@@ -92,23 +92,23 @@ class JumpCallouts(unittest.TestCase):
             data = start.handle({"event": "StartJump", "JumpType": "Hyperspace", "StarClass": star})
             self.assertEqual(data["Scoopable"], expected, star)
 
-    def test_a_hyperspace_or_supercruise_charge_is_the_countdown_and_nothing_else(self):
+    def test_the_jump_start_says_the_ending_and_nothing_else(self):
         class E:
             name = "StartJump"
             def __init__(self, data): self.data = data
         for extra in ({"Scoopable": True}, {"Scoopable": False}, {"Boost": "neutron"}, {}):
-            self.assertEqual(line_keys.keys_for(E(dict(extra, JumpType="Hyperspace"))), ["Jump_Countdown"])
-        self.assertEqual(line_keys.keys_for(E({"JumpType": "Supercruise", "Scoopable": True})), ["Jump_Countdown"])      # supercruise charges count down too (0.96.218)
+            self.assertEqual(line_keys.keys_for(E(dict(extra, JumpType="Hyperspace"))), ["Jump_Engage"])
+        self.assertEqual(line_keys.keys_for(E({"JumpType": "Supercruise", "Scoopable": True})), ["Jump_Engage_Supercruise"])
         self.assertEqual(line_keys.keys_for(E({"JumpType": "Something else"})), [])
 
-    def test_the_countdown_lines_count_four_three_two_one(self):
+    def test_the_numbers_have_their_own_lines(self):
         import json
-        lines = json.load(open("voicepacks/default/jumps.json", encoding="utf8"))["Jump_Countdown"]
-        self.assertGreaterEqual(len(lines), 10)
-        for line in lines:
-            text = line["text"] if isinstance(line, dict) else line
-            self.assertTrue(text.startswith("Four. Three. Two. One."), text)
-            self.assertGreater(len(text), len("Four. Three. Two. One."), text)       # something after the "one"
+        pack = json.load(open("voicepacks/default/jumps.json", encoding="utf8"))
+        for number, word in ((1, "One."), (2, "Two."), (3, "Three."), (4, "Four."), (5, "Five.")):
+            self.assertEqual(pack["Jump_Tick_%d" % number], [word])
+        self.assertGreaterEqual(len(pack["Jump_Engage"]), 10)
+        for line in pack["Jump_Engage"] + pack["Jump_Engage_Supercruise"]:
+            self.assertNotIn("Four", line)
 
     def test_first_scan_in_an_undiscovered_system_is_announced_once(self):
         self.processor.handle_line(jump("Nowhere"))
@@ -280,14 +280,14 @@ class BoostStars(unittest.TestCase):
             self.assertFalse(data["Scoopable"], star)
         self.assertNotIn("Boost", h.handle({"JumpType": "Hyperspace", "StarClass": "G"}))
 
-    def test_a_boost_star_still_gets_only_the_countdown_while_charging(self):
-        # the countdown takes the whole charge; the neutron or white dwarf is still announced when she scans it on arrival
+    def test_a_boost_star_still_gets_only_the_ending_while_charging(self):
+        # the neutron or white dwarf is still announced when she scans it on arrival
         class E:
             name = "StartJump"
             data = {"JumpType": "Hyperspace", "Scoopable": False, "Boost": "neutron"}
-        self.assertEqual(line_keys.keys_for(E()), ["Jump_Countdown"])
+        self.assertEqual(line_keys.keys_for(E()), ["Jump_Engage"])
         E.data = {"JumpType": "Hyperspace", "Scoopable": False, "Boost": "whitedwarf"}
-        self.assertEqual(line_keys.keys_for(E()), ["Jump_Countdown"])
+        self.assertEqual(line_keys.keys_for(E()), ["Jump_Engage"])
 
 
 class FuelLevels(unittest.TestCase):

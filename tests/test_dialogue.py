@@ -181,22 +181,16 @@ class SpeakerTests(unittest.TestCase):
         self.assertIn(self.speech.said[0]["text"], said_by("ShieldsUp"))
 
     # ---- the fixes ----
-    def test_supercruise_charge_is_the_countdown_too(self):
-        for i in range(10):
-            self.now[0] = i * 100
-            self.speaker.on_event(self.event("StartJump", JumpType="Supercruise", summary="x"))
+    def test_the_jump_itself_says_the_ending_not_the_numbers(self):
+        # the numbers are counted while the drive charges (navigation/jump_countdown.py); StartJump is the "Engage."
+        for kind in ("Hyperspace", "Supercruise"):
+            for i in range(10):
+                self.now[0] += 100
+                self.speaker.on_event(self.event("StartJump", JumpType=kind, StarSystem="Colonia", summary="x"))
         self.assertTrue(self.speech.said)
         for said in self.speech.said:
-            self.assertTrue(said["text"].startswith("Four. Three. Two. One."), said["text"])
-
-    def test_hyperspace_start_jump_is_the_countdown(self):
-        # an earlier version had no countdown; Ben asked for one (0.96.217), so now every hyperspace charge counts four, three, two, one
-        for i in range(30):
-            self.now[0] = i * 100
-            self.speaker.on_event(self.event("StartJump", JumpType="Hyperspace", StarSystem="Colonia", summary="x"))
-        self.assertTrue(self.speech.said)
-        for said in self.speech.said:
-            self.assertTrue(said["text"].startswith("Four. Three. Two. One."), said["text"])
+            self.assertNotIn("Three", said["text"])
+            self.assertLess(len(said["text"]), 40, said["text"])
 
     def test_no_line_anywhere_counts_down_to_engage(self):
         import json
@@ -260,9 +254,10 @@ class SpeakerTests(unittest.TestCase):
         for name in ("GalaxyMapOpened", "SystemMapOpened", "ScreenClosed"):
             self.assertEqual(config[name]["priority"], "normal", name)
 
-    def test_charging_status_flag_is_silent_because_the_countdown_speaks(self):
+    def test_charging_says_frameshift_drive_charging(self):
+        self.settings.set("personality.mood", "")
         self.speaker.on_event(self.event("FsdCharging", summary="x"))
-        self.assertEqual(self.speech.said, [])
+        self.assertIn(self.speech.said[0]["text"], said_by("FsdCharging"))
 
     def test_arriving_in_a_system_never_plays_engine_engaged(self):
         for i in range(30):

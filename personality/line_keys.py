@@ -53,9 +53,6 @@ def _keys_for(event):
     name = event.name
     data = event.data
 
-    if name == "FsdCharging":
-        return []              # the jump countdown (StartJump) is the charge-start line now; a second line first would make it late
-
     if name == "ShipTargeted":
         said = data.get("Announce")
         if said is None:                                  # older style data: only a wanted ship is worth a word
@@ -101,10 +98,12 @@ def _keys_for(event):
         return (["DockingDenied_%s" % reason] if reason else []) + ["DockingDenied"]
 
     if name == "StartJump":
-        # "Four, three, two, one, engage" for a hyperspace jump and for a supercruise charge, and it takes the whole charge, so it is the only line.
-        if data.get("JumpType") not in ("Hyperspace", "Supercruise"):
-            return []
-        return ["Jump_Countdown"]
+        # The numbers are counted while the drive charges (navigation/jump_countdown.py); the jump itself gets the ending: "Engage."
+        if data.get("JumpType") == "Hyperspace":
+            return ["Jump_Engage"]
+        if data.get("JumpType") == "Supercruise":
+            return ["Jump_Engage_Supercruise"]
+        return []
 
     if name == "ShipyardSwap":
         return (["ShipyardSwap_Favourite"] if data.get("Favourite") else []) + ["ShipyardSwap"]

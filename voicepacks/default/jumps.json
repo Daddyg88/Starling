@@ -1,18 +1,43 @@
 {
  "_help": "More jump lines in every mood (0.28.0). Most are plain or dry on purpose; only a few are warm.",
- "Jump_Countdown": [
-  "Four. Three. Two. One. Engage.",
-  "Four. Three. Two. One. Engaging.",
-  "Four. Three. Two. One. Jumping.",
-  "Four. Three. Two. One. Hyperspace.",
-  "Four. Three. Two. One. And we're off.",
-  "Four. Three. Two. One. Punching it.",
-  "Four. Three. Two. One. Here we go.",
-  "Four. Three. Two. One. Hold on to something.",
-  "Four. Three. Two. One. Witch space.",
-  "Four. Three. Two. One. Away we go.",
-  "Four. Three. Two. One. Drive engaged.",
-  "Four. Three. Two. One. See you on the other side."
+ "Jump_Engage": [
+  "Engage.",
+  "Engaging.",
+  "Jumping.",
+  "Hyperspace.",
+  "And we're off.",
+  "Punching it.",
+  "Here we go.",
+  "Hold on to something.",
+  "Witch space.",
+  "Away we go.",
+  "Drive engaged.",
+  "See you on the other side."
+ ],
+ "Jump_Engage_Supercruise": [
+  "Engage.",
+  "Engaging.",
+  "Supercruise.",
+  "Here we go.",
+  "Punching it.",
+  "Away we go.",
+  "Drive engaged.",
+  "Going supercruise."
+ ],
+ "Jump_Tick_5": [
+  "Five."
+ ],
+ "Jump_Tick_4": [
+  "Four."
+ ],
+ "Jump_Tick_3": [
+  "Three."
+ ],
+ "Jump_Tick_2": [
+  "Two."
+ ],
+ "Jump_Tick_1": [
+  "One."
  ],
  "StartJump": [
   "Hyperspace jump to {StarSystem} under way.",
