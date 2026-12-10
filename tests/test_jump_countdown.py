@@ -81,3 +81,77 @@ class FastLookTests(unittest.TestCase):
         rig.count.on_charging()
         rig.count.on_start(start())
         self.assertEqual(len(rig.speech.said), 1)
+
+
+class FakeTimer:
+    made = []
+
+    def __init__(self, delay, function, args=()):
+        self.delay, self.function, self.args, self.cancelled, self.daemon = delay, function, args, False, False
+        FakeTimer.made.append(self)
+
+    def start(self):
+        pass
+
+    def cancel(self):
+        self.cancelled = True
+
+    def fire(self):
+        if not self.cancelled:
+            self.function(*self.args)
+
+
+class WitchSpaceLoreTests(unittest.TestCase):
+    def make(self):
+        FakeTimer.made = []
+        rig = Rig()
+        rig.count.timer_factory = FakeTimer
+        rig.count.settings = SimpleNamespace(get=lambda key, default=None: 1 if key == "speech.witch_space_lore_every" else default)
+        rig.count.dialogue = SimpleNamespace(pick=lambda key, *a: SimpleNamespace(text="Fact." if key == "Witch_Space_Lore" else "Engage."))
+        return rig
+
+    def test_a_hyperspace_jump_says_one_fact_in_the_tunnel(self):
+        rig = self.make()
+        rig.count.on_start(start())
+        self.assertEqual(FakeTimer.made[-1].delay, 8.0)
+        FakeTimer.made[-1].fire()
+        text, kwargs = rig.speech.said[-1]
+        self.assertEqual(text, "Fact.")
+        self.assertEqual(kwargs["event_name"], "witch_lore")
+        self.assertLessEqual(kwargs["max_age"], 3)
+
+    def test_supercruise_has_no_lore(self):
+        rig = self.make()
+        rig.count.on_start(start("Supercruise"))
+        self.assertEqual(FakeTimer.made, [])
+
+    def test_arriving_first_cancels_it(self):
+        rig = self.make()
+        rig.count.on_start(start())
+        rig.count.on_arrival()
+        FakeTimer.made[-1].fire()
+        self.assertEqual(len(rig.speech.said), 1)
+
+    def test_the_setting_turns_it_off(self):
+        rig = self.make()
+        rig.count.settings = SimpleNamespace(get=lambda key, default=None: False if key == "speech.witch_space_lore" else (1 if key == "speech.witch_space_lore_every" else default))
+        rig.count.on_start(start())
+        FakeTimer.made[-1].fire()
+        self.assertEqual(len(rig.speech.said), 1)
+
+    def test_only_every_third_jump_by_default(self):
+        FakeTimer.made = []
+        rig = Rig()
+        rig.count.timer_factory = FakeTimer
+        for _ in range(7):
+            rig.count.on_start(start())
+        self.assertEqual(len(FakeTimer.made), 2)                 # the 3rd and the 6th
+
+    def test_the_lore_lines_are_short_and_clean(self):
+        import json
+        lines = json.load(open("voicepacks/default/jumps.json", encoding="utf8"))["Witch_Space_Lore"]
+        self.assertGreaterEqual(len(lines), 60)
+        self.assertEqual(len(lines), len(set(lines)))
+        for line in lines:
+            self.assertLessEqual(len(line), 105, line)        # about seven seconds: it must be finished before the arrival
+            self.assertNotIn("{", line)
