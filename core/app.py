@@ -238,8 +238,11 @@ class App:
 
         # Her mood follows what you do in the game (not saved during --demo).
         from personality.mood_engine import MoodEngine
+        from journal.notoriety import NotoriousShips, ship_is_wanted
+        if self.state is not None:
+            self.state.notoriety = NotoriousShips(paths.DATA_DIR / "notorious_ships.json")
         self.mood = MoodEngine(self.bus, self.settings, dialogue=self.dialogue, persist=self._record_events,
-                               wanted_provider=lambda: bool(self.state and self.state.wanted),
+                               wanted_provider=lambda: ship_is_wanted(self.state),
                                speak=lambda text: self.speech.say(text=text, priority="normal", event_name="mood.react")
                                if self.speech is not None else None)
         self.mood.exo_provider = lambda: self.state.exobiology.carried_total() if self.state and self.state.exobiology else 0

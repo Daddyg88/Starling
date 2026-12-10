@@ -6,6 +6,7 @@ three names are worked out from that list when the game does not write them."""
 
 from events.base_event import BaseEvent
 from core.event_bus import NORMAL
+from journal.notoriety import mark_current_ship
 
 
 def _places(entry):
@@ -36,6 +37,7 @@ class CommitCrime(BaseEvent):
         return data
 
     def update_state(self, entry, state):
+        mark_current_ship(state)                 # notoriety belongs to the ship the crime was done in
         bounty = entry.get("Bounty", 0)
         if isinstance(bounty, (int, float)) and bounty > 0:
             state.wanted = True          # you now have a bounty (notoriety)

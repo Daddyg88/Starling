@@ -4,6 +4,7 @@ already speak), but she remembers that you are wanted."""
 
 from events.base_event import BaseEvent
 from core.event_bus import LOW
+from journal.notoriety import mark_current_ship
 
 
 def _whole(value):
@@ -22,5 +23,6 @@ class CrimeConfirm(BaseEvent):
         return {"total": total, "total_text": "{:,}".format(total), "count": len(places)}
 
     def update_state(self, entry, state):
+        mark_current_ship(state)
         if any(_whole(p.get("ConfirmedBounty")) for p in (entry.get("Jurisdictions") or []) if isinstance(p, dict)):
             state.wanted = True

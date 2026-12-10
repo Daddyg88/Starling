@@ -37,6 +37,8 @@ class Loadout(BaseEvent):
         if isinstance(health, (int, float)) and 0.0 <= health <= 1.0:
             state.hull_health = float(health)       # the real figure, written at start-up and on every ship swap
         state.ship = entry.get("Ship") or state.ship
+        if isinstance(entry.get("ShipID"), int):
+            state.ship_id = entry["ShipID"]
         state.ship_name = entry.get("ShipName") or state.ship_name
         state.ship_model = entry.get("Ship_Localised") or state.ship_model or (ship_name(entry.get("Ship")) or None)     # the Copperhead's Loadout has no Ship_Localised
         capacity = entry.get("FuelCapacity")

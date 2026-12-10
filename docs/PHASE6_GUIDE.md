@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.220 - Notoriety follows the ship; per-ship countdown timing
+
+journal/notoriety.py: NotoriousShips (set of ShipID, saved in data/notorious_ships.json), mark_current_ship (CommitCrime, CrimeConfirm), clear_current_ship (PayBounties, PayFines), ship_is_wanted(state) (the mood engine's wanted_provider in core/app.py; falls back to state.wanted when no ShipID has been seen). state.ship_id is set from Loadout ShipID. Patch notes: notoriety is ship-bound, bounties and fines commander-bound. navigation/jump_countdown.py: learned figures are keyed "Kind|ship" (for example "Hyperspace|mediumsmuggler01"), default hyperspace 12.0 s, MARGIN 0.4 s, learning is the average of old and new. tests/test_ship_notoriety.py, tests/test_jump_countdown.py.
+
 ## 0.96.219 - A real, timed countdown
 
 navigation/jump_countdown.py (JumpCountdown, attached in core/app.py): FsdCharging (Status flag 17, the button) starts a timer thread; numbers are spoken with speech.say(max_age=1.5, event_name="jump_countdown") at charge_time - n seconds; StartJump ends the run and teaches charge_time (0.6 old + 0.4 new, kept in data/jump_charge.json, only 2 to 40 s accepted). Charge kind: hyperspace when in supercruise or state.fsd_target is set, else supercruise. Measured from a log: FsdCharging said -> StartJump said was 14.26 s every time, StartJump -> FSDJump about 18.3 s. Voice lines: Jump_Tick_1..5, Jump_Engage, Jump_Engage_Supercruise in jumps.json; line_keys.py returns them for StartJump; the FsdCharging line is back. tests/test_jump_countdown.py.
