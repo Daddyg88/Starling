@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.221 - Countdown anchored on StartJump
+
+navigation/jump_countdown.py is rewritten: it subscribes to StartJump only (Hyperspace or Supercruise) and speaks Jump_Tick_4..1 at +0, +1, +2, +3 s and the ending (Jump_Engage / Jump_Engage_Supercruise) at +4 s, each with max_age 1.5 s, one thread per jump, a newer jump cancels the older count, a number more than 0.8 s late is skipped. Measured in a real journal: the first Music/ShipLocker event after StartJump is +5 s (21 of 23), FSDJump is +18/19 s, SupercruiseEntry is +5 s (6 of 6), so the game's countdown is the 5 s after StartJump. personality/line_keys.py: StartJump now returns no keys (the countdown speaks); FsdCharging keeps her charging line. No learning, so JumpCountdown no longer takes a state or a store.
+
 ## 0.96.220 - Notoriety follows the ship; per-ship countdown timing
 
 journal/notoriety.py: NotoriousShips (set of ShipID, saved in data/notorious_ships.json), mark_current_ship (CommitCrime, CrimeConfirm), clear_current_ship (PayBounties, PayFines), ship_is_wanted(state) (the mood engine's wanted_provider in core/app.py; falls back to state.wanted when no ShipID has been seen). state.ship_id is set from Loadout ShipID. Patch notes: notoriety is ship-bound, bounties and fines commander-bound. navigation/jump_countdown.py: learned figures are keyed "Kind|ship" (for example "Hyperspace|mediumsmuggler01"), default hyperspace 12.0 s, MARGIN 0.4 s, learning is the average of old and new. tests/test_ship_notoriety.py, tests/test_jump_countdown.py.

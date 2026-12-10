@@ -98,11 +98,8 @@ def _keys_for(event):
         return (["DockingDenied_%s" % reason] if reason else []) + ["DockingDenied"]
 
     if name == "StartJump":
-        # The numbers are counted while the drive charges (navigation/jump_countdown.py); the jump itself gets the ending: "Engage."
-        if data.get("JumpType") == "Hyperspace":
-            return ["Jump_Engage"]
-        if data.get("JumpType") == "Supercruise":
-            return ["Jump_Engage_Supercruise"]
+        # StartJump is the start of the game's 5 second countdown: navigation/jump_countdown.py counts it ("Four. Three. Two. One. Engage."),
+        # so this line stays quiet. Her "drive charging" line comes earlier, when you press the button (FsdCharging).
         return []
 
     if name == "ShipyardSwap":

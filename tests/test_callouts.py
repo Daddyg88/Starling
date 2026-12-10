@@ -92,13 +92,13 @@ class JumpCallouts(unittest.TestCase):
             data = start.handle({"event": "StartJump", "JumpType": "Hyperspace", "StarClass": star})
             self.assertEqual(data["Scoopable"], expected, star)
 
-    def test_the_jump_start_says_the_ending_and_nothing_else(self):
+    def test_the_jump_start_line_stays_quiet_the_countdown_speaks(self):
         class E:
             name = "StartJump"
             def __init__(self, data): self.data = data
         for extra in ({"Scoopable": True}, {"Scoopable": False}, {"Boost": "neutron"}, {}):
-            self.assertEqual(line_keys.keys_for(E(dict(extra, JumpType="Hyperspace"))), ["Jump_Engage"])
-        self.assertEqual(line_keys.keys_for(E({"JumpType": "Supercruise", "Scoopable": True})), ["Jump_Engage_Supercruise"])
+            self.assertEqual(line_keys.keys_for(E(dict(extra, JumpType="Hyperspace"))), [])
+        self.assertEqual(line_keys.keys_for(E({"JumpType": "Supercruise", "Scoopable": True})), [])
         self.assertEqual(line_keys.keys_for(E({"JumpType": "Something else"})), [])
 
     def test_the_numbers_have_their_own_lines(self):
@@ -280,14 +280,14 @@ class BoostStars(unittest.TestCase):
             self.assertFalse(data["Scoopable"], star)
         self.assertNotIn("Boost", h.handle({"JumpType": "Hyperspace", "StarClass": "G"}))
 
-    def test_a_boost_star_still_gets_only_the_ending_while_charging(self):
+    def test_a_boost_star_gets_no_start_jump_line(self):
         # the neutron or white dwarf is still announced when she scans it on arrival
         class E:
             name = "StartJump"
             data = {"JumpType": "Hyperspace", "Scoopable": False, "Boost": "neutron"}
-        self.assertEqual(line_keys.keys_for(E()), ["Jump_Engage"])
+        self.assertEqual(line_keys.keys_for(E()), [])
         E.data = {"JumpType": "Hyperspace", "Scoopable": False, "Boost": "whitedwarf"}
-        self.assertEqual(line_keys.keys_for(E()), ["Jump_Engage"])
+        self.assertEqual(line_keys.keys_for(E()), [])
 
 
 class FuelLevels(unittest.TestCase):
