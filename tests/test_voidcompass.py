@@ -209,5 +209,12 @@ class ClientTests(unittest.TestCase):
             self.assertEqual(caught.exception.message, "why")
 
 
+class NewerOverlaysTests(unittest.TestCase):
+    def test_overlays_added_up_to_void_compass_5_8_8_are_known(self):
+        ids = {o[0] for o in OVERLAYS}
+        for wanted in ("crew-orders", "stream-chat", "expedition", "rhino-map", "rig-tracker"):
+            self.assertIn(wanted, ids)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -31,6 +31,11 @@ OVERLAYS = [
     ("trade-route", "the trade route overlay", ["trade route", "trade routes", "trading"], True),
     ("galaxy-minimap", "the galaxy minimap", ["galaxy minimap", "mini map", "minimap", "galaxy mini map"], False),
     ("postcards", "the postcards overlay", ["postcards", "postcard", "screenshots polaroid"], True),
+    ("crew-orders", "the crew orders overlay", ["crew orders", "orders"], True),
+    ("stream-chat", "the stream chat overlay", ["stream chat", "twitch chat", "chat"], True),
+    ("expedition", "the expedition overlay", ["expedition"], True),
+    ("rhino-map", "the rhino map", ["rhino map", "mining map"], True),
+    ("rig-tracker", "the rig tracker", ["rig tracker", "rigs", "rig"], True),
     ("ground-target", "the planet waypoint overlay", ["planet waypoint", "planet waypoint navigation", "waypoint navigation", "surface navigation", "ground navigation", "surface nav"], False),
 ]
 

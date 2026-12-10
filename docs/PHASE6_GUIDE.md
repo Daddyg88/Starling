@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.216 - Void Compass 5.8.8 overlays
+
+control/vc_overlays.py: crew-orders, stream-chat, expedition, rhino-map, rig-tracker. Checked control/voidcompass.py against API.md in the 5.8.8 zip: all endpoints and bodies still match. tests/test_voidcompass.py.
+
 ## 0.96.215 - Kestrel Mk 2, Lynx Highliner, Anaconda Mk 2 names
 
 config/ships.json: smallcombat01_nx, mediumtransport01, anacondamkii. Found by comparing SrvSurvey's ship list (net/CanonnStation.cs) with ours. Its Copperhead pad data (medium pad, landing offset about -0.8 m, -50.3 m) is noted but unused: Starling has no ship-to-pad offset table. tests/test_ship_pictures_moods.py.
