@@ -65,3 +65,19 @@ class JumpCountdownTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FastLookTests(unittest.TestCase):
+    def test_charging_reads_the_journal_fast_and_the_jump_start_stops_it(self):
+        calls = []
+        rig = Rig()
+        rig.count.monitor_provider = lambda: SimpleNamespace(look_fast=calls.append)
+        rig.count.on_charging()
+        rig.count.on_start(start())
+        self.assertEqual(calls, [25.0, 0])
+
+    def test_no_monitor_is_fine(self):
+        rig = Rig()
+        rig.count.on_charging()
+        rig.count.on_start(start())
+        self.assertEqual(len(rig.speech.said), 1)

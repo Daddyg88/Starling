@@ -871,7 +871,8 @@ class App:
             self.route_follower.attach()
             self.state.route_active = lambda: self.route_follower is not None and self.route_follower.active
             from navigation.jump_countdown import JumpCountdown
-            self.jump_countdown = JumpCountdown(self.bus, lambda: self.speech, lambda: self.dialogue, self.settings)
+            self.jump_countdown = JumpCountdown(self.bus, lambda: self.speech, lambda: self.dialogue, self.settings,
+                                                lambda: getattr(self, "monitor", None))
             self.jump_countdown.attach()
             self.route_voice = RouteVoice(self.route_follower, Spansh(), narrator, self.settings, lambda: self.state)
             from navigation.game_target import choose_target

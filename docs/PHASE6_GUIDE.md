@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.223 - Countdown reads the journal fast while charging
+
+JournalMonitor polls once a second (journal.poll_seconds), so StartJump could be seen up to 1 s late. navigation/jump_countdown.py now subscribes to FsdCharging and calls monitor.look_fast(25) (0.1 s polling), and StartJump calls look_fast(0). JumpCountdown takes an optional monitor_provider (core/app.py passes lambda: self.monitor). It logs "Countdown starts X s after StartJump reached her" (event.timestamp to say), to separate her own delay from the game's write delay.
+
 ## 0.96.222 - Countdown as one beat line
 
 navigation/jump_countdown.py now makes one speech.say per StartJump: "Four.||Three.||Two.||One.||<ending>" (max_age 2 s). tts/kokoro_tts.py PAUSE_MARK starts each part BEAT_SECONDS (0.95) after the previous one, from cached parts. Cause found in a tester log: separate lines each took about 1.55 s to play (Said timestamps 1.55 s apart), so they drifted and One was dropped as stale. Per-number timers, threads and the clock are gone.
