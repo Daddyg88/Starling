@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.230 - Record Cleaner name discovery
+
+The 0.96.229 zip: three names asked, no 400 refusals logged, no stations returned (the search takes about 5 s). mining/services.py: RECORD_CLEANER now also has "UnderworldContact"; ServiceFinder.discover_name asks GET /stations/field_values/services (the list Spansh's own page uses; the path is a best guess, failure is harmless and remembered), logs every name, picks the first containing record, underworld or clean, and searches with it. ServiceFinder(get="auto") only uses the real site when post is the real one, so tests with a fake post never touch the network.
+
 ## 0.96.229 - "I cleaned my ship"
 
 Evidence: a real journal (10 Dec 3312) has no event at all between ShipyardSwap and the next purchase while the Copperhead was cleaned at a Record Cleaner, so nothing in the journal says a ship was cleaned. config/brain_intents.json Brain_Cleaned (kind "cleaned") -> personality/brain.py _do_cleaned calls journal/notoriety.py clear_current_ship; lines in voicepacks/default/services.json (Brain_Cleaned).

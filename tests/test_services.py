@@ -249,3 +249,39 @@ class CleanedShipTests(BrainFlow):
             self.ask(text)
             self.assertFalse(state.notoriety.has(75), text)
         self.assertEqual(self.calls, [])                       # not a search
+
+
+class DiscoverNameTests(unittest.TestCase):
+    def finder(self, names, searches):
+        def post(path, body):
+            name = body["filters"]["services"][0]["name"]
+            searches.append(name)
+            hit = name == "Underworld Cleaning Crew"
+            return {"results": [{"name": "McArthur City", "system_name": "Kurughnaye", "type": "Orbis", "services": [{"name": name}]}] if hit else []}
+        return services.ServiceFinder(None, post=post, get=lambda path: names, thread_factory=SyncThread)
+
+    def test_it_asks_spansh_what_the_service_is_called(self):
+        searches = []
+        found, ok = self.finder({"values": ["Black Market", "Shipyard", "Underworld Cleaning Crew"]}, searches).lookup("Sol", services.RECORD_CLEANER)
+        self.assertTrue(ok)
+        self.assertEqual([s["station"] for s in found], ["McArthur City"])
+        self.assertEqual(searches[-1], "Underworld Cleaning Crew")
+
+    def test_nothing_that_looks_like_it_means_none(self):
+        searches = []
+        found, ok = self.finder(["Black Market", "Shipyard"], searches).lookup("Sol", services.RECORD_CLEANER)
+        self.assertEqual((found, ok), ([], True))
+        self.assertEqual(len(searches), len(services.RECORD_CLEANER))
+
+    def test_a_failing_list_request_is_harmless(self):
+        def broken(path):
+            raise OSError("down")
+        finder = services.ServiceFinder(None, post=lambda p, b: {"results": []}, get=broken, thread_factory=SyncThread)
+        self.assertEqual(finder.lookup("Sol", services.RECORD_CLEANER), ([], True))
+
+    def test_the_list_is_asked_for_only_once(self):
+        calls = []
+        finder = services.ServiceFinder(None, post=lambda p, b: {"results": []}, get=lambda path: calls.append(path) or [], thread_factory=SyncThread)
+        finder.lookup("Sol", services.RECORD_CLEANER)
+        finder.lookup("Achenar", services.RECORD_CLEANER)
+        self.assertEqual(len(calls), 1)

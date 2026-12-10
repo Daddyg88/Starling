@@ -6,6 +6,7 @@ Runs on its own thread (never freezes the game or her voice), cached for 15 minu
 Fleet carriers are skipped: they move, so the answer could be wrong by the time you get there.
 """
 import json
+import re
 import threading
 import time
 import urllib.error
@@ -40,7 +41,9 @@ SERVICES = [
 ]
 
 # Record Cleaners are new (Law and Disorder). The journal calls the service "UnderworldContact"; the name Spansh uses is not known yet, so these are tried one after the other.
-RECORD_CLEANER = ("Record Cleaner", "Underworld Contact", "Record Cleaners")
+RECORD_CLEANER = ("Record Cleaner", "Underworld Contact", "UnderworldContact", "Record Cleaners")
+SERVICE_LIST_PATH = "/stations/field_values/services"      # the list of service names Spansh knows (what its own search page offers)
+CLEANER_WORDS = re.compile(r"record|underworld|clean", re.IGNORECASE)
 
 
 def request_body(service, reference, size=25):
@@ -73,6 +76,27 @@ def parse_stations(raw, service, limit=2):
     return found
 
 
+def get_json(path, timeout=TIMEOUT_SECONDS):
+    request = urllib.request.Request(BASE_URL + path, method="GET", headers={"User-Agent": "Starling/1.0 (Elite Dangerous companion)",
+                                                                           "Accept": "application/json"})
+    with open_url(request, timeout=timeout) as reply:
+        return json.loads(reply.read().decode("utf-8"))
+
+
+def strings_in(raw, found=None):
+    """Every text value inside a reply of any shape (a list, or a dict holding lists). Never raises."""
+    found = [] if found is None else found
+    if isinstance(raw, str):
+        found.append(raw)
+    elif isinstance(raw, dict):
+        for value in raw.values():
+            strings_in(value, found)
+    elif isinstance(raw, (list, tuple)):
+        for value in raw:
+            strings_in(value, found)
+    return found
+
+
 def post_json(path, body, timeout=TIMEOUT_SECONDS):
     request = urllib.request.Request(BASE_URL + path, data=json.dumps(body).encode("utf-8"), method="POST",
                                      headers={"User-Agent": "Starling/1.0 (Elite Dangerous companion)",
@@ -82,7 +106,9 @@ def post_json(path, body, timeout=TIMEOUT_SECONDS):
 
 
 class ServiceFinder:
-    def __init__(self, settings=None, post=post_json, clock=time.monotonic, thread_factory=None):
+    def __init__(self, settings=None, post=post_json, clock=time.monotonic, thread_factory=None, get="auto"):
+        self.get = (get_json if post is post_json else None) if get == "auto" else get      # a test that swaps the search never reaches the real site
+        self._learned = None
         self.settings = settings
         self.post = post
         self.clock = clock
@@ -123,9 +149,34 @@ class ServiceFinder:
                 break
         if failed is not None and not stations and len(names) == 1:
             return [], False
+        if not stations and len(names) > 1:
+            learned = self.discover_name(names)
+            if learned:
+                try:
+                    stations = parse_stations(self.post("/stations/search", request_body(learned, system)), learned)
+                except Exception:
+                    log.warning("Service search for %s failed", learned, exc_info=True)
         with self._lock:
             self._cache[key] = (now, stations)
         return stations, True
+
+    def discover_name(self, tried):
+        """None of the guessed names found anything, so ask Spansh which services it knows and pick the one that looks like the cleaner
+        (a word with record, underworld or clean in it). Written to the log either way, so a diagnostics zip shows what Spansh calls it."""
+        if self.get is None:
+            return None
+        if self._learned is None:
+            try:
+                names = sorted({s for s in strings_in(self.get(SERVICE_LIST_PATH)) if 0 < len(s) < 60})
+            except Exception as error:
+                log.info("Could not ask Spansh for its service names (%s)", error)
+                self._learned = ""
+                return None
+            log.info("Spansh knows these services: %s", ", ".join(names)[:1500])
+            matches = [n for n in names if CLEANER_WORDS.search(n)]
+            self._learned = matches[0] if matches else ""
+            log.info("Record cleaner name on Spansh: %s", self._learned or "(none found)")
+        return self._learned if self._learned and self._learned not in tried else None
 
     def lookup_async(self, system, done, service=BLACK_MARKET):
         def work():
