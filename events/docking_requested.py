@@ -7,5 +7,5 @@ from core.event_bus import LOW
 class DockingRequested(BaseEvent):
     name = "DockingRequested"
     priority = LOW
-    keep = ("StationName",)
+    keep = ("StationName", "StationType",)
     summary = "Docking requested at {StationName}"

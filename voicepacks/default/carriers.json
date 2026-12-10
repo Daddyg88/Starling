@@ -130,5 +130,68 @@
  "CarrierJumpDone_Frustrated": [
   "Finally. We're in {system}.",
   "We're in {system}. Took long enough."
+ ],
+ "DockingRequested_Carrier": [
+  "Asking the carrier for a pad. Fingers crossed it isn't full.",
+  "Hailing the carrier. Let's hope the owner is in a good mood.",
+  "Requesting a pad on the carrier.",
+  "Pad request sent to the carrier. Small garage, so be patient.",
+  "Carrier pads are limited. Asking nicely.",
+  "Calling the carrier. Fingers crossed it isn't about to jump.",
+  "Asking permission to park on a very expensive floating garage.",
+  "Request is in. Carriers can be fussy about who they let aboard.",
+  "Pad request sent. Please don't be full.",
+  "Hailing the carrier for a landing pad."
+ ],
+ "DockingRequested_Carrier_Sarcastic": [
+  "Asking a flying brick for a parking space. Wonderful.",
+  "Requesting a pad on the carrier. I'm sure it's lovely and spacious."
+ ],
+ "DockingGranted_Carrier": [
+  "Carrier says yes. Heading in.",
+  "Pad granted on the carrier. Mind the edges.",
+  "We're cleared to land on the carrier.",
+  "Pad assigned. Carrier pads are tight, so steady hands.",
+  "Docking granted. Don't hit the carrier. It costs a lot more than we do.",
+  "Cleared in. Carriers keep a tidy hangar, so let's keep it that way.",
+  "Permission granted. Take your time, nobody's honking.",
+  "Landing granted. Brake early, the carrier won't get out of the way.",
+  "Pad granted. Please, no scratching the carrier's paint.",
+  "We're cleared to dock. Steady as she goes."
+ ],
+ "Docked_Carrier": [
+  "Docked on the carrier. Nice and quiet.",
+  "Safely aboard the carrier.",
+  "Docked. Remember, if this carrier jumps, we jump with it.",
+  "Docked. A whole station that can fly itself away. Impressive.",
+  "Landed on the carrier. I hope the tritium tank is looking full.",
+  "Docked. A floating city block, and almost nobody home.",
+  "Aboard the carrier. Check the jump timer before you wander off.",
+  "Docked up. Carriers love a surprise departure, so keep an eye on the clock.",
+  "Carrier docking complete. Time to stretch the wings.",
+  "Docked on the carrier. Everything you need, and no queue."
+ ],
+ "Docked_Carrier_Sarcastic": [
+  "Docked on a carrier. Because ordinary stations aren't expensive enough.",
+  "Landed on a very big, very expensive parking space.",
+  "Aboard. Try not to touch anything the owner paid billions for."
+ ],
+ "Docked_Carrier_Close": [
+  "Docked on the carrier. Nice and cosy.",
+  "Aboard the carrier. A little piece of space that's ours."
+ ],
+ "Undocked_Carrier": [
+  "Launching from the carrier.",
+  "Leaving the carrier. Thanks for the lift.",
+  "Off the carrier and away.",
+  "Clear of the carrier. Mind the other ships.",
+  "Undocked from the carrier. Don't forget where we parked.",
+  "Away from the carrier. We know the way back, I hope.",
+  "Out we go. The carrier stays put. Hopefully.",
+  "Launched. Watch the carrier's jump timer, or it'll leave without us."
+ ],
+ "Undocked_Carrier_Friendly": [
+  "Off we go! Thanks, carrier.",
+  "And we're away. Lovely stay."
  ]
 }

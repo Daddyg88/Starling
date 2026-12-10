@@ -7,5 +7,5 @@ from core.event_bus import NORMAL
 class DockingGranted(BaseEvent):
     name = "DockingGranted"
     priority = NORMAL
-    keep = ("StationName", "LandingPad",)
+    keep = ("StationName", "StationType", "LandingPad",)
     summary = "Docking granted at {StationName}, pad {LandingPad}"

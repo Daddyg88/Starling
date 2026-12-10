@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.226 - Carrier docking lines
+
+personality/line_keys.py: DockingRequested, DockingGranted, Docked and Undocked with StationType FleetCarrier or SquadronCarrier return only "<Event>_Carrier" (moods add _Sarcastic, _Close, _Friendly as usual); other stations are unchanged. events/docking_requested.py, docking_granted.py and undocked.py now keep StationType. Lines are in voicepacks/default/carriers.json. Not done: separate lines for your own carrier (events/carriers.py is_own_carrier needs the state, which handle() does not get).
+
 ## 0.96.225 - Witch space lore
 
 Measured from 15 real journals (351 hyperspace jumps): StartJump to FSDJump is 18 s (262), 19 s (77), a few slow outliers up to 38 s. After the 5 s countdown that leaves about 13 s of tunnel. navigation/jump_countdown.py: on every LORE_EVERY-th (3rd, setting speech.witch_space_lore_every) Hyperspace StartJump it starts a timer (LORE_DELAY 8 s, injectable timer_factory for tests) that says one line from Witch_Space_Lore (max_age 2.5 s, event_name witch_lore); FSDJump, a new jump or stop() cancels it; setting speech.witch_space_lore (default true). Lines are at most 105 characters (about 7 s) so they end before arrival.
