@@ -25,7 +25,7 @@ def request_body(system, size=60, anarchy=True):
     stolen files went). The filter name 'government' is a GUESS: if Spansh refuses it, find() asks again without it and sorts the pirates first itself."""
     filters = {"type": {"value": ["Settlement", "Odyssey Settlement", "Planetary Settlement"]}}
     if anarchy:
-        filters["government"] = {"value": ["Anarchy"]}
+        filters["government"] = {"value": ["Anarchy", "Criminal"]}      # Law and Disorder renamed Anarchy to Criminal
     return {"filters": filters, "sort": [{"distance": {"direction": "asc"}}], "size": size, "page": 0, "reference_system": system}
 
 
@@ -33,7 +33,7 @@ def is_anarchy(item):
     """True when the reply says the system's controlling faction is an Anarchy (pirates). The field names are guesses; anything else is False."""
     for key in ("controlling_minor_faction_government", "government", "system_government", "controlling_faction_government"):
         value = item.get(key)
-        if isinstance(value, str) and value.strip().lower() == "anarchy":
+        if isinstance(value, str) and value.strip().lower() in ("anarchy", "criminal"):
             return True
     return False
 

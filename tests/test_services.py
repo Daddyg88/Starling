@@ -91,7 +91,6 @@ class BrainFlow(Base):
 
     def test_other_services_ask_for_the_right_thing(self):
         for text, wanted in (("where is the nearest material trader", "Material Trader"), ("find me a tech broker", "Technology Broker"),
-                             ("nearest interstellar factors", "Interstellar Factors Contact"),
                              ("where can i find vista genomics", "Vista Genomics"), ("closest shipyard", "Shipyard"),
                              ("nearest outfitting", "Outfitting"), ("find the nearest universal cartographics", "Universal Cartographics")):
             self.calls.clear()
@@ -100,6 +99,11 @@ class BrainFlow(Base):
             self.ask(text)
             self.assertTrue(self.calls, text)
             self.assertEqual(self.calls[0]["filters"]["services"][0]["name"], wanted, text)
+
+    def test_interstellar_factors_was_removed_from_the_game(self):
+        self.ask("nearest interstellar factors")
+        self.assertEqual(self.calls, [])                      # no search: it no longer exists (Law and Disorder)
+        self.assertIn("Administrative Contact", self.said())
 
     def test_not_a_search(self):
         self.ask("what is a black market")

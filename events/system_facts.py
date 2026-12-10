@@ -4,7 +4,7 @@
 def remember_system_facts(entry, state):
     security = entry.get("SystemSecurity_Localised") or entry.get("SystemSecurity")
     if isinstance(security, str) and security:
-        state.system_security = security.replace("$SYSTEM_SECURITY_", "").replace(";", "").strip().capitalize() + " Security" \
+        state.system_security = security.replace("$SYSTEM_SECURITY_", "").replace(";", "").replace("_", " ").strip().title() + " Security" \
             if security.startswith("$") else security
     allegiance = entry.get("SystemAllegiance")
     state.system_allegiance = allegiance if isinstance(allegiance, str) and allegiance else (

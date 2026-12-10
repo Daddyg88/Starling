@@ -101,7 +101,7 @@ def game_is_active(win=None, sleep=time.sleep):
       * Elite is the window in front: yes.
       * An overlay such as Void Compass is in front (it can take the focus when its overlays are shown) and Elite is
         running: bring Elite to the front first, then yes once it is there.
-      * Anything else (browser, Discord...): no. The reason goes in logs\starling.log.
+      * Anything else (browser, Discord...): no. The reason goes in logs\\starling.log.
     """
     if win is None:
         if sys.platform != "win32":

@@ -268,7 +268,8 @@ class HackMode:
         if state == "mine":
             self._announced.add(key)
             return
-        pirate = "anarchy" in str(entry.get("StationGovernment") or "").lower()          # an anarchy base is a pirate base: the best place to hack
+        government = str(entry.get("StationGovernment") or "").lower()
+        pirate = "anarchy" in government or "criminal" in government          # an anarchy base is a pirate base: the best place to hack
         line = "Hack_Known" if state == "known" else ("Hack_Pirate" if pirate else "Hack_Offer")
         name = entry.get("Name") or "this base"
         if self._gliding():

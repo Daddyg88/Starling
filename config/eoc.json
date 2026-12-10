@@ -288,11 +288,11 @@
         "arcadia",
         "arcadia gateway"
       ],
-      "blurb": "Arcadia Gateway has Interstellar Factors and a Human Technology Broker. || Very handy when you've been naughty.",
+      "blurb": "Arcadia Gateway has a Human Technology Broker. || It used to have Interstellar Factors too, but the Law and Disorder update took those out.",
       "stations": [
         {
           "name": "Arcadia Gateway",
-          "services": "Interstellar Factors and Human Technology Broker"
+          "services": "Human Technology Broker"
         }
       ]
     },

@@ -1003,6 +1003,8 @@ class Brain:
 
     def _do_service(self, item, found, tidy):
         """'Where is the nearest material trader / black market / tech broker?' Looks it up on Spansh in the background."""
+        if item.get("service") == "Interstellar Factors Contact":
+            return self._say_pool("Service_Removed", {}, remember=False)       # taken out of the game in Law and Disorder
         if self.services is None or not self.services.enabled():
             return self._say_pool("Service_Disabled", {}, remember=False)
         system = getattr(self._state(), "system", None)

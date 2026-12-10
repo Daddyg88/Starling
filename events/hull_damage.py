@@ -23,8 +23,9 @@ class HullDamage(BaseEvent):
             import time
             state.attacked_at = time.monotonic()
         health = entry.get("Health")
+        in_srv = bool(int(getattr(state, "status_flags", 0) or 0) & (1 << 26))      # the SRV has its own hull: it is not the ship's
         if isinstance(health, (int, float)) and entry.get("PlayerPilot", True) \
-                and not entry.get("Fighter", False):
+                and not entry.get("Fighter", False) and not in_srv:
             state.hull_health = health
 
     def describe(self, data):

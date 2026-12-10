@@ -3,6 +3,10 @@
  "Brain_Service": [
   "Let me look for that for you."
  ],
+ "Service_Removed": [
+  "Interstellar Factors was taken out in the Law and Disorder update, Commander. Bounties are paid and cleared at an Administrative Contact now.",
+  "There is no Interstellar Factors any more. The Law and Disorder update removed it. Use an Administrative Contact for bounties and fines."
+ ],
  "Service_Looking": [
   "Looking for the nearest {Service}. One moment.",
   "Let me find the closest {Service}. Checking now.",

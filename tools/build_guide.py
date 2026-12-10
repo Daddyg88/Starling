@@ -149,7 +149,7 @@ EXTRA = [
          ('Black market', ['Where is the nearest black market?']),
          ('Material trader', ['Find me a material trader']),
          ('Technology broker', ['Where is the nearest tech broker?']),
-         ('Interstellar Factors', ['I need an interstellar factors contact']),
+         ('Interstellar Factors (removed from the game)', ['I need an interstellar factors contact']),
          ('Universal Cartographics', ['Nearest Universal Cartographics']),
          ('Vista Genomics', ['Where is the nearest Vista Genomics?']),
          ('Shipyard and outfitting', ['Where is the nearest shipyard?', 'Find me an outfitting station']),

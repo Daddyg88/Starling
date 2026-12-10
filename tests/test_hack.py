@@ -304,6 +304,13 @@ class MappedTests(unittest.TestCase):
         rig.hack.on_entry({"event": "ApproachSettlement", "Name": "Calm", "MarketID": 12, "StationGovernment": "$government_Democracy;"})
         self.assertEqual(rig.narrator.said, ["Hack_Pirate", "Hack_Offer"])
 
+    def test_a_criminal_base_is_called_out_too(self):
+        rig = Rig()
+        self.addCleanup(rig.cleanup)
+        rig.state.status_flags2 |= 1 << 12                      # gliding in
+        rig.hack.on_entry({"event": "ApproachSettlement", "Name": "Den", "MarketID": 11, "StationGovernment": "$government_Criminal;"})
+        self.assertEqual(rig.narrator.said, ["Hack_Pirate"])    # Law and Disorder renamed Anarchy to Criminal
+
     def test_a_mapped_anarchy_base_is_not_called_out(self):
         rig = Rig()
         self.addCleanup(rig.cleanup)
