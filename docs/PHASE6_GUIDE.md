@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.222 - Countdown as one beat line
+
+navigation/jump_countdown.py now makes one speech.say per StartJump: "Four.||Three.||Two.||One.||<ending>" (max_age 2 s). tts/kokoro_tts.py PAUSE_MARK starts each part BEAT_SECONDS (0.95) after the previous one, from cached parts. Cause found in a tester log: separate lines each took about 1.55 s to play (Said timestamps 1.55 s apart), so they drifted and One was dropped as stale. Per-number timers, threads and the clock are gone.
+
 ## 0.96.221 - Countdown anchored on StartJump
 
 navigation/jump_countdown.py is rewritten: it subscribes to StartJump only (Hyperspace or Supercruise) and speaks Jump_Tick_4..1 at +0, +1, +2, +3 s and the ending (Jump_Engage / Jump_Engage_Supercruise) at +4 s, each with max_age 1.5 s, one thread per jump, a newer jump cancels the older count, a number more than 0.8 s late is skipped. Measured in a real journal: the first Music/ShipLocker event after StartJump is +5 s (21 of 23), FSDJump is +18/19 s, SupercruiseEntry is +5 s (6 of 6), so the game's countdown is the 5 s after StartJump. personality/line_keys.py: StartJump now returns no keys (the countdown speaks); FsdCharging keeps her charging line. No learning, so JumpCountdown no longer takes a state or a store.

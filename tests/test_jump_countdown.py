@@ -4,23 +4,12 @@ from types import SimpleNamespace
 from navigation.jump_countdown import JumpCountdown
 
 
-class FakeClock:
-    def __init__(self):
-        self.now = 100.0
-
-    def __call__(self):
-        return self.now
-
-    def sleep(self, seconds):
-        self.now += seconds
-
-
 class FakeSpeech:
-    def __init__(self, clock):
-        self.said, self.clock = [], clock
+    def __init__(self):
+        self.said = []
 
     def say(self, text=None, **kwargs):
-        self.said.append((round(self.clock.now - 100.0, 1), text, kwargs))
+        self.said.append((text, kwargs))
         return True
 
 
@@ -29,61 +18,49 @@ def start(kind="Hyperspace"):
 
 
 class Rig:
-    def __init__(self):
-        self.clock = FakeClock()
-        self.speech = FakeSpeech(self.clock)
-        self.settings = SimpleNamespace(get=lambda key, default=None: default)
-        self.count = JumpCountdown(None, lambda: self.speech, None, self.settings,
-                                   clock=self.clock, sleep=self.clock.sleep, spawn=lambda work: work())
+    def __init__(self, enabled=True):
+        self.speech = FakeSpeech()
+        self.settings = SimpleNamespace(get=lambda key, default=None: enabled if key == "speech.enabled" else default)
+        self.count = JumpCountdown(None, lambda: self.speech, None, self.settings)
 
 
 class JumpCountdownTests(unittest.TestCase):
-    def test_counts_four_to_one_from_start_jump_then_engage_before_the_jump(self):
+    def test_one_line_with_a_beat_between_each_number_and_the_ending(self):
         rig = Rig()
         rig.count.on_start(start())
-        self.assertEqual([(t, w) for t, w, _ in rig.speech.said],
-                         [(0.0, "Four."), (1.0, "Three."), (2.0, "Two."), (3.0, "One."), (4.0, "Engage.")])
+        text, kwargs = rig.speech.said[0]
+        self.assertEqual(text, "Four.||Three.||Two.||One.||Engage.")
+        self.assertEqual(kwargs["event_name"], "jump_countdown")
 
     def test_supercruise_counts_too(self):
         rig = Rig()
         rig.count.on_start(start("Supercruise"))
-        self.assertEqual([w for _, w, _ in rig.speech.said][:4], ["Four.", "Three.", "Two.", "One."])
-        self.assertEqual(len(rig.speech.said), 5)
+        self.assertTrue(rig.speech.said[0][0].startswith("Four.||Three.||Two.||One.||"))
 
-    def test_other_jump_types_are_ignored(self):
+    def test_the_ending_comes_from_her_varied_lines(self):
+        rig = Rig()
+        rig.count.dialogue = SimpleNamespace(pick=lambda key, *a: SimpleNamespace(text="Drive engaged."))
+        rig.count.on_start(start())
+        self.assertEqual(rig.speech.said[0][0], "Four.||Three.||Two.||One.||Drive engaged.")
+
+    def test_it_is_not_left_waiting(self):
+        rig = Rig()
+        rig.count.on_start(start())
+        self.assertLessEqual(rig.speech.said[0][1]["max_age"], 2)
+
+    def test_other_jump_types_stay_silent(self):
         rig = Rig()
         rig.count.on_start(start("Something"))
         self.assertEqual(rig.speech.said, [])
 
-    def test_lines_never_wait_long(self):
-        rig = Rig()
-        rig.count.on_start(start())
-        for _t, _w, kwargs in rig.speech.said:
-            self.assertEqual(kwargs["event_name"], "jump_countdown")
-            self.assertLessEqual(kwargs["max_age"], 2)
-
-    def test_a_new_jump_cancels_the_old_count(self):
-        rig = Rig()
-        rig.count.spawn = lambda work: None
-        rig.count.on_start(start())
-        first = rig.count._run
-        rig.count.on_start(start())
-        self.assertNotEqual(first, rig.count._run)
-
-    def test_stop_silences_it(self):
+    def test_stop_and_speech_off_silence_it(self):
         rig = Rig()
         rig.count.stop()
         rig.count.on_start(start())
         self.assertEqual(rig.speech.said, [])
-
-    def test_late_numbers_are_skipped(self):
-        rig = Rig()
-        started = rig.clock()
-        rig.clock.now += 2.5                                   # we noticed 2.5 s late
-        rig.count._count(rig.count._run, started, "Hyperspace")
-        self.assertIn("One.", [w for _, w, _ in rig.speech.said])
-        self.assertNotIn("Four.", [w for _, w, _ in rig.speech.said])
-        self.assertNotIn("Three.", [w for _, w, _ in rig.speech.said])
+        off = Rig(enabled=False)
+        off.count.on_start(start())
+        self.assertEqual(off.speech.said, [])
 
 
 if __name__ == "__main__":
