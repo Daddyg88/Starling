@@ -143,6 +143,17 @@ def speed_from_rate(rate):
     return max(0.6, min(1.6, 1.0 + rate * 0.05))
 
 
+def trim_silence(audio, threshold=0.02, keep_seconds=0.03):
+    """The same sound without the quiet bit at the start and at the end (a spoken word like "Four." comes with up to a second of silence around it,
+    which made a countdown run slow and start late). Keeps a few milliseconds so nothing is cut off. Never returns an empty sound."""
+    import numpy as np
+    loud = np.flatnonzero(np.abs(audio) > threshold)
+    if loud.size == 0:
+        return audio
+    keep = int(keep_seconds * SAMPLE_RATE)
+    return audio[max(0, int(loud[0]) - keep):min(audio.size, int(loud[-1]) + 1 + keep)]
+
+
 def piece_phonemes(piece, seconds):
     """What Kokoro says about the sounds of one piece it made: [(phoneme letter, seconds), ...] adding up to `seconds`, or None when it
     did not hand the timing over (or the numbers do not fit the letters)."""
@@ -717,13 +728,17 @@ class KokoroTTS(BaseTTS):
                 out.extend(item)
             return out
 
+        beats = len(parts) > 1                                     # a line with beats ("Four.||Three.") is timed: its parts are trimmed of silence
+
         def make_part(part):
             """Make (or load from the cache) one part. Returns how many samples were queued."""
             cached = self._cache_load(part, speed)
             if cached is not None:
+                if beats:
+                    cached = trim_silence(cached)
                 mark("cache")
                 self._put(pieces, cached * gain)
-                timeline.append((cached.size / float(SAMPLE_RATE), part, self._cache_load_phonemes(part, speed)))
+                timeline.append((cached.size / float(SAMPLE_RATE), part, None if beats else self._cache_load_phonemes(part, speed)))
                 return cached.size
             made, made_ph = [], []
             for sentence in sentences_of(part):                    # one sentence at a time: fixed ones come from the cache, the rest start sooner
@@ -768,14 +783,21 @@ class KokoroTTS(BaseTTS):
                                 fresh.append(audio)
                                 phonemes = piece_phonemes(piece, audio.size / float(SAMPLE_RATE))
                                 fresh_ph.append(phonemes)
-                                timeline.append((audio.size / float(SAMPLE_RATE), chunk if len(fresh) == 1 else "", phonemes))
-                                self._put(pieces, audio * gain)
+                                if not beats:
+                                    timeline.append((audio.size / float(SAMPLE_RATE), chunk if len(fresh) == 1 else "", phonemes))
+                                    self._put(pieces, audio * gain)
+                    if beats and fresh and not self._stop_flag.is_set():
+                        trimmed = trim_silence(np.concatenate(fresh))          # a timed line: play it without the silence round the word
+                        timeline.append((trimmed.size / float(SAMPLE_RATE), chunk, None))
+                        self._put(pieces, trimmed * gain)
                     if fresh and chunk != part and not self._stop_flag.is_set():
                         self._cache_save(chunk, speed, np.concatenate(fresh), joined(fresh_ph))
                     made.extend(fresh)
                     made_ph.append(joined(fresh_ph))
             if made and not self._stop_flag.is_set():
                 self._cache_save(part, speed, np.concatenate(made), joined(made_ph))
+            if beats and made:
+                return trim_silence(np.concatenate(made)).size        # what was really played, so the beat after it is the right length
             return sum(a.size for a in made)
 
         def make_sound():

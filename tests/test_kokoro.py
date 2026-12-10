@@ -733,3 +733,41 @@ class BlockedFileRetries(unittest.TestCase):
                 break
             time.sleep(0.05)
         self.assertEqual(pauses, [])
+
+
+class TrimSilenceTests(unittest.TestCase):
+    def test_silence_around_a_word_is_cut_but_the_word_stays(self):
+        import numpy as np
+        from tts.kokoro_tts import trim_silence, SAMPLE_RATE
+        word = np.full(SAMPLE_RATE // 4, 0.5, dtype=np.float32)
+        audio = np.concatenate([np.zeros(SAMPLE_RATE, dtype=np.float32), word, np.zeros(SAMPLE_RATE, dtype=np.float32)])
+        out = trim_silence(audio)
+        self.assertLess(out.size, word.size + SAMPLE_RATE // 10)
+        self.assertGreaterEqual(out.size, word.size)
+
+    def test_pure_silence_is_left_alone(self):
+        import numpy as np
+        from tts.kokoro_tts import trim_silence
+        self.assertEqual(trim_silence(np.zeros(100, dtype=np.float32)).size, 100)
+
+
+class CountdownSilenceTests(unittest.TestCase):
+    def test_words_with_silence_round_them_still_count_a_beat_apart(self):
+        class Padded(FakePipeline):
+            def __call__(self, text, voice=None, speed=1.0):
+                pad = np.zeros(RATE, dtype=np.float32)                       # a second of quiet before and after each word
+                yield (None, None, np.concatenate([pad, np.full(RATE // 3, 0.5, dtype=np.float32), pad]))
+        sound = FakeSound()
+        tts, _ = make(sound=sound, pipeline=Padded())
+        tts.start_loading()
+        tts.wait_until_loaded(5)
+        self.assertTrue(tts.speak("Four.||Three.||Two.||One.", VoiceSettings()))
+        data = np.concatenate(sound.written)
+        loud = np.abs(data) > 0.01
+        starts = [i for i in range(1, data.size) if loud[i] and not loud[i - 1]]
+        starts = [0] + starts if loud[0] else starts
+        self.assertEqual(len(starts), 4)
+        self.assertLess(starts[0] / float(RATE), 0.1)                        # the first number starts at once, not after the silence
+        for gap in np.diff(starts) / float(RATE):
+            self.assertGreater(gap, 0.85)
+            self.assertLess(gap, 1.0)

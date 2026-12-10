@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.224 - Beat lines are trimmed of silence
+
+tts/kokoro_tts.py: trim_silence(audio) (threshold 0.02, 30 ms kept) is applied to every part of a PAUSE_MARK line (cached or freshly made), and the beat gap is worked out from the trimmed length (start to start = BEAT_SECONDS 0.95). Cause: the 0.96.223 zip showed "Countdown starts 0.00 s after StartJump reached her" (her side instant), but Kokoro's words carry about a second of padding, so parts were about 1.6 s apart and the first started late. The cache still holds the raw sound; trimming happens at play time. Lip-sync phonemes are skipped for beat lines.
+
 ## 0.96.223 - Countdown reads the journal fast while charging
 
 JournalMonitor polls once a second (journal.poll_seconds), so StartJump could be seen up to 1 s late. navigation/jump_countdown.py now subscribes to FsdCharging and calls monitor.look_fast(25) (0.1 s polling), and StartJump calls look_fast(0). JumpCountdown takes an optional monitor_provider (core/app.py passes lambda: self.monitor). It logs "Countdown starts X s after StartJump reached her" (event.timestamp to say), to separate her own delay from the game's write delay.
