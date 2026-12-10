@@ -73,5 +73,11 @@
  "Cleaner_SeenBefore": [
   "Spansh doesn't list one yet, but I know a Record Cleaner at {Station} in {System}. Shall I plot a route there?",
   "Nothing new on Spansh, but there's a Record Cleaner at {Station} in {System}. Want me to plot it?"
+ ],
+ "Brain_Cleaned": [
+  "Good. I've marked this ship as clean, so no more worrying about being wanted.",
+  "Noted. This ship is clean now. The Record Cleaner doesn't tell me anything, so thank you for letting me know.",
+  "Clean slate, then. I'll stop counting this ship as notorious.",
+  "Lovely. I've cleared the mark on this ship. Try to keep it that way."
  ]
 }

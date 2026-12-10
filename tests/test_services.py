@@ -235,3 +235,17 @@ class RecordCleanerMemoryTests(unittest.TestCase):
         state.record_cleaners = RecordCleanerMemory(None)
         Docked().update_state(dict(self.DOCKED, MarketID=1), state)
         self.assertEqual(state.record_cleaners.stations[0]["system"], "Kurughnaye")
+
+
+class CleanedShipTests(BrainFlow):
+    def test_telling_her_you_cleaned_the_ship_ends_the_mark(self):
+        from journal.notoriety import NotoriousShips
+        state = self.brain._state()
+        state.notoriety = NotoriousShips(None)
+        state.ship_id = 75
+        state.notoriety.mark(75)
+        for text in ("i cleaned my ship", "i just cleaned my record", "my ship is clean now", "my notoriety is gone"):
+            state.notoriety.mark(75)
+            self.ask(text)
+            self.assertFalse(state.notoriety.has(75), text)
+        self.assertEqual(self.calls, [])                       # not a search

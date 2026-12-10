@@ -1001,6 +1001,13 @@ class Brain:
         text = "Worth remembering here: " + "; ".join(spoken) + ("; and %d more." % more if more > 0 else ".")
         return self._say(text)
 
+    def _do_cleaned(self, item, found, tidy):
+        """'I cleaned my ship': the game writes nothing to the journal when a Record Cleaner works, so this is how she finds out. It ends the
+        'being wanted' mood drain for the ship you are flying (journal/notoriety.py)."""
+        from journal.notoriety import clear_current_ship
+        clear_current_ship(self._state())
+        return self._say_pool("Brain_Cleaned", {}, remember=False)
+
     def _do_service(self, item, found, tidy):
         """'Where is the nearest material trader / black market / tech broker?' Looks it up on Spansh in the background."""
         if item.get("service") == "Interstellar Factors Contact":

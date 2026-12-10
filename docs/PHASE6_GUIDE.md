@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.229 - "I cleaned my ship"
+
+Evidence: a real journal (10 Dec 3312) has no event at all between ShipyardSwap and the next purchase while the Copperhead was cleaned at a Record Cleaner, so nothing in the journal says a ship was cleaned. config/brain_intents.json Brain_Cleaned (kind "cleaned") -> personality/brain.py _do_cleaned calls journal/notoriety.py clear_current_ship; lines in voicepacks/default/services.json (Brain_Cleaned).
+
 ## 0.96.228 - Record Cleaner finder
 
 config/brain_intents.json: Brain_Service intent for "Record Cleaner" (nearest/find/need patterns, plus "clean/wipe/erase/clear my record/notoriety"). mining/services.py: RECORD_CLEANER = ("Record Cleaner", "Underworld Contact", "Record Cleaners"): ServiceFinder.lookup takes a name or a tuple of names and moves on when Spansh answers 400/404/422 or finds nothing. personality/brain.py _say_record_cleaner: when Spansh has none, Cleaner_SeenBefore (a learned station, or the seed McArthur City / Kurughnaye) or Cleaner_None (voicepacks/default/services.json). navigation/record_cleaners.py RecordCleanerMemory (data/record_cleaners.json, set up in core/app.py as state.record_cleaners) learns from Docked: any StationServices word with "clean", "record" or "underworld". Evidence: a real journal (10 Dec 3312) Docked at McArthur City, Kurughnaye (system security "High Criminal", government Criminal, StationGovernment Anarchy/Criminal) lists "UnderworldContact", and the in-game Contacts screen shows "Record Cleaner".
