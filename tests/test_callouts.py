@@ -92,13 +92,14 @@ class JumpCallouts(unittest.TestCase):
             data = start.handle({"event": "StartJump", "JumpType": "Hyperspace", "StarClass": star})
             self.assertEqual(data["Scoopable"], expected, star)
 
-    def test_a_hyperspace_charge_is_the_countdown_and_nothing_else(self):
+    def test_a_hyperspace_or_supercruise_charge_is_the_countdown_and_nothing_else(self):
         class E:
             name = "StartJump"
             def __init__(self, data): self.data = data
         for extra in ({"Scoopable": True}, {"Scoopable": False}, {"Boost": "neutron"}, {}):
             self.assertEqual(line_keys.keys_for(E(dict(extra, JumpType="Hyperspace"))), ["Jump_Countdown"])
-        self.assertEqual(line_keys.keys_for(E({"JumpType": "Supercruise", "Scoopable": True})), [])
+        self.assertEqual(line_keys.keys_for(E({"JumpType": "Supercruise", "Scoopable": True})), ["Jump_Countdown"])      # supercruise charges count down too (0.96.218)
+        self.assertEqual(line_keys.keys_for(E({"JumpType": "Something else"})), [])
 
     def test_the_countdown_lines_count_four_three_two_one(self):
         import json

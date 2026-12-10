@@ -256,6 +256,7 @@ Measured = a real size (metres per map unit) from tester marks. Provisional = on
 - [ ] 0.96.148: open any long settings page and check every grey explanation wraps (resize the window too). A tester confirmed AI chat on the graphics card works (7B answered in 0.2 s).
 - [ ] 0.96.149: land at Lorenz Leisure Site, Bray Leisure Complex, Kwon's Reception, Anyadike Fortress, Worster's Command, Kabbah Barracks or Ganguly Forge and check the map is already lined up; if wrong, say 'reset settlement map' and tell me.
 
+- Supercruise countdown (0.96.218): NOT TESTED in the real game: charge the drive for supercruise and listen. A supercruise charge is shorter than a hyperspace one, so if the countdown runs past the jump say so and I will make a faster version for supercruise.
 - Jump countdown (0.96.217): NOT TESTED in the real game: start a hyperspace jump and listen: "Four. Three. Two. One." should end about when the jump happens. If the numbers are too slow or fast, tell me how it felt (the gap between numbers comes from the voice).
 - Void Compass overlays (0.96.216): NOT TESTED in the real game: with Void Compass 5.8.8 running, say "show the rhino map" and "hide the rig tracker".
 - New ship names (0.96.215): NOT TESTED in the real game: if you fly a Kestrel Mk 2, Lynx Highliner or Anaconda Mk 2, check she says the right name and shows the picture.
