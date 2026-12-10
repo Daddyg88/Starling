@@ -89,6 +89,15 @@ class EventProcessor:
                 data["StationName"] = spoken_station(dict(entry, StationType=entry.get("StationType") or ("FleetCarrier" if looks_like_carrier(entry, self.state) else "")), self.state) or data["StationName"]
             except Exception:
                 log.exception("The station name could not be tidied")
+        if data.get("StationName") and handler.name in ("DockingRequested", "DockingGranted", "Docked", "Undocked"):
+            try:
+                from events.carriers import is_own_carrier
+                if not data.get("StationType") and looks_like_carrier(entry, self.state):
+                    data["StationType"] = "FleetCarrier"             # an older journal line without the type
+                if is_own_carrier(dict(entry, StationType=data.get("StationType") or entry.get("StationType") or ""), self.state):
+                    data["OwnCarrier"] = True                        # YOUR carrier: she says "home" (line_keys.py)
+            except Exception:
+                log.exception("Could not tell whether this is your own carrier")
         if getattr(handler, "tag_on_foot", False):
             data["OnFoot"] = bool(getattr(self.state, "status_flags2", 0) & 1)      # Status.json Flags2 bit 0
         if not data.pop("_silent", False):

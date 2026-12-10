@@ -256,6 +256,7 @@ Measured = a real size (metres per map unit) from tester marks. Provisional = on
 - [ ] 0.96.148: open any long settings page and check every grey explanation wraps (resize the window too). A tester confirmed AI chat on the graphics card works (7B answered in 0.2 s).
 - [ ] 0.96.149: land at Lorenz Leisure Site, Bray Leisure Complex, Kwon's Reception, Anyadike Fortress, Worster's Command, Kabbah Barracks or Ganguly Forge and check the map is already lined up; if wrong, say 'reset settlement map' and tell me.
 
+- Own carrier home lines (0.96.227): NOT TESTED in the real game: dock at your own carrier (home lines, her name for it) and at someone else's (carrier lines). If your carrier is not recognised, send a zip: it needs CarrierStats from login.
 - Carrier docking lines (0.96.226): NOT TESTED in the real game: request, get a pad, dock at, and leave a fleet carrier and a squadron carrier. Expected: carrier lines, not station lines. Idea: lines only for your own carrier.
 - Witch space lore (0.96.225): NOT TESTED in the real game: a line should start about 8 s after every 3rd jump starts and finish before arrival. Check the facts in voicepacks/default/jumps.json (Witch_Space_Lore) and add more.
 - Trimmed countdown (0.96.224): NOT TESTED in the real game: one jump, "Four" should start with the game's countdown and "Engage" a second before the ship goes. Adjust BEAT_SECONDS (tts/kokoro_tts.py) if the pace is off.

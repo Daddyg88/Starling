@@ -94,7 +94,7 @@ def _keys_for(event):
         return ["ShieldsUp"] if data.get("ShieldsUp") else ["ShieldsDown"]
 
     if name in ("DockingRequested", "DockingGranted", "Docked", "Undocked") and str(data.get("StationType") or "").lower() in ("fleetcarrier", "squadroncarrier"):
-        return [name + "_Carrier"]          # a fleet carrier (yours, your squadron's or anyone's) is not a station: its own lines (voicepacks/default/carriers.json)
+        return ([name + "_OwnCarrier"] if data.get("OwnCarrier") else []) + [name + "_Carrier"]          # YOUR carrier first. A fleet carrier (yours, your squadron's or anyone's) is not a station: its own lines (voicepacks/default/carriers.json)
 
     if name == "DockingDenied":
         reason = data.get("Reason")

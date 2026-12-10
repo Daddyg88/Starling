@@ -193,5 +193,54 @@
  "Undocked_Carrier_Friendly": [
   "Off we go! Thanks, carrier.",
   "And we're away. Lovely stay."
+ ],
+ "DockingRequested_OwnCarrier": [
+  "Calling home. Requesting a pad on {StationName}.",
+  "Asking our own carrier for a pad. I'd hope it says yes.",
+  "Pad request sent to {StationName}. Surely the owner will approve.",
+  "Requesting a pad at home.",
+  "Hailing the carrier. The owner should be in a good mood.",
+  "Asking ourselves for permission. Bureaucracy at its finest.",
+  "Pad request in. Our own carrier, so it would be rude to refuse.",
+  "Requesting a pad. Home at last."
+ ],
+ "DockingGranted_OwnCarrier": [
+  "Welcome home. Pad granted.",
+  "{StationName} has cleared us to land. Of course it has.",
+  "Pad granted on our own carrier. Try not to scratch it, it's yours.",
+  "Cleared to dock. You'd hope so, it's your carrier.",
+  "Landing granted. Home sweet carrier.",
+  "Pad assigned. Mind the paintwork, Commander. You're paying for it.",
+  "Cleared in. The upkeep is your problem, the landing is mine.",
+  "Granted. Gently now, that's your home."
+ ],
+ "Docked_OwnCarrier": [
+  "Home sweet carrier.",
+  "Docked on {StationName}. Welcome home, Commander.",
+  "Safe at home aboard the carrier.",
+  "Docked. Don't forget to check the tritium.",
+  "Home again. The carrier looks well.",
+  "Docked at home. Time to put your feet up.",
+  "Back aboard {StationName}. Check the tritium and the jump timer before you go anywhere.",
+  "Docked. I hope the upkeep is paid."
+ ],
+ "Docked_OwnCarrier_Sarcastic": [
+  "Docked at home. The most expensive bed in the galaxy.",
+  "Back aboard the carrier. Admire the upkeep bill."
+ ],
+ "Docked_OwnCarrier_Close": [
+  "Welcome home, love. This is my favourite place.",
+  "Back home, just the two of us and a very large carrier."
+ ],
+ "Undocked_OwnCarrier": [
+  "Leaving home. Back soon.",
+  "Launching from {StationName}. Keep the lights on.",
+  "Off we go. The carrier will wait, I hope.",
+  "Out we go. Watch the carrier's jump timer, or it'll leave without us.",
+  "Leaving the carrier. Don't forget where you parked it. It is your carrier, after all.",
+  "Launched. {StationName} stays here, and so do your tritium worries."
+ ],
+ "Undocked_OwnCarrier_Friendly": [
+  "Off we go. See you soon, home."
  ]
 }
