@@ -1,0 +1,333 @@
+{
+ "_help": "Record Cleaners (Law and Disorder) seen on Inara on 10 Dec 3312 (service 'Record cleaner', large pad, within 5000 Ls), as light years from Kurughnaye. Only Criminal-government stations are kept. Spansh does not list this service yet, so personality/brain.py falls back to this list. Add rows as you find more.",
+ "reference": {
+  "system": "Kurughnaye",
+  "pos": [
+   44.71875,
+   -56.46875,
+   -58.4375
+  ]
+ },
+ "stations": [
+  {
+   "station": "Thompson City",
+   "system": "Kurughnaye",
+   "ly": 0.0
+  },
+  {
+   "station": "McArthur City",
+   "system": "Kurughnaye",
+   "ly": 0.0
+  },
+  {
+   "station": "Romanenko Port",
+   "system": "CD-36 1916",
+   "ly": 28.71
+  },
+  {
+   "station": "Awyra Flirble",
+   "system": "Eurybia",
+   "ly": 28.8
+  },
+  {
+   "station": "Chris & Silvia's Paradise Hideout",
+   "system": "Eurybia",
+   "ly": 28.8
+  },
+  {
+   "station": "McDaniel Point",
+   "system": "Trianguli Sector MX-U b2-6",
+   "ly": 30.13
+  },
+  {
+   "station": "Friend Gateway",
+   "system": "Trianguli Sector XU-O a6-0",
+   "ly": 34.61
+  },
+  {
+   "station": "Gold Council Arsenal",
+   "system": "Trianguli Sector XU-O a6-0",
+   "ly": 34.61
+  },
+  {
+   "station": "Hire Port",
+   "system": "Zibal",
+   "ly": 42.79
+  },
+  {
+   "station": "Suomi Town",
+   "system": "Puppis Sector BQ-P a5-0",
+   "ly": 44.08
+  },
+  {
+   "station": "Howard Station",
+   "system": "Ye'kuana",
+   "ly": 52.07
+  },
+  {
+   "station": "Vaucanson Station",
+   "system": "Nauani",
+   "ly": 57.85
+  },
+  {
+   "station": "Legendre Port",
+   "system": "Yamatji",
+   "ly": 70.42
+  },
+  {
+   "station": "Warner Gateway",
+   "system": "Yamatji",
+   "ly": 70.42
+  },
+  {
+   "station": "Mohr Vista",
+   "system": "Col 285 Sector OE-R a34-1",
+   "ly": 79.42
+  },
+  {
+   "station": "Torval's Epitaphios",
+   "system": "Crucis Sector RD-T a3-4",
+   "ly": 83.36
+  },
+  {
+   "station": "Eliot's Pride",
+   "system": "Crucis Sector RD-T a3-4",
+   "ly": 83.36
+  },
+  {
+   "station": "Byrd Prospect",
+   "system": "Crucis Sector RD-T a3-4",
+   "ly": 83.36
+  },
+  {
+   "station": "Marius Mine",
+   "system": "HIP 18317",
+   "ly": 90.45
+  },
+  {
+   "station": "Wilder Legacy",
+   "system": "Jastreb Sector SO-R a4-1",
+   "ly": 92.29
+  },
+  {
+   "station": "Aquitaine Hub",
+   "system": "Hyades Sector HR-M b7-2",
+   "ly": 92.35
+  },
+  {
+   "station": "Gold's Folly",
+   "system": "Ceti Sector NC-V b2-1",
+   "ly": 94.99
+  },
+  {
+   "station": "Smirnova Relay",
+   "system": "Ququve",
+   "ly": 97.24
+  },
+  {
+   "station": "Peters Holm",
+   "system": "Ququve",
+   "ly": 97.24
+  },
+  {
+   "station": "Abel Hub",
+   "system": "Lu Dis",
+   "ly": 97.53
+  },
+  {
+   "station": "Roentgen Landing",
+   "system": "Amahinohara",
+   "ly": 102.26
+  },
+  {
+   "station": "Whitney Station",
+   "system": "Inggale",
+   "ly": 102.6
+  },
+  {
+   "station": "Fung Orbital",
+   "system": "Lan Wang",
+   "ly": 103.1
+  },
+  {
+   "station": "al-Khowarizmi Station",
+   "system": "Hodur",
+   "ly": 103.74
+  },
+  {
+   "station": "Porco City",
+   "system": "HIP 14031",
+   "ly": 105.02
+  },
+  {
+   "station": "Thuot Gateway",
+   "system": "Eravians",
+   "ly": 111.33
+  },
+  {
+   "station": "Armstrong Station",
+   "system": "Caill Reddi",
+   "ly": 113.33
+  },
+  {
+   "station": "Zhen Dock",
+   "system": "Xihe",
+   "ly": 114.69
+  },
+  {
+   "station": "Nowak Hub",
+   "system": "Wonorne Nu",
+   "ly": 114.89
+  },
+  {
+   "station": "Velazquez Horizons",
+   "system": "Hyades Sector HB-N b7-5",
+   "ly": 115.49
+  },
+  {
+   "station": "Piserchia Port",
+   "system": "Ailuremowo",
+   "ly": 117.85
+  },
+  {
+   "station": "Fan Prospect",
+   "system": "Col 285 Sector OG-H a26-3",
+   "ly": 119.12
+  },
+  {
+   "station": "Suomi Vision",
+   "system": "Hodnabo",
+   "ly": 119.17
+  },
+  {
+   "station": "Onufrienko Terminal",
+   "system": "Urvantju",
+   "ly": 122.13
+  },
+  {
+   "station": "Fuller Vision",
+   "system": "Nahua",
+   "ly": 122.91
+  },
+  {
+   "station": "Humboldt Hub",
+   "system": "Chelgit",
+   "ly": 123.11
+  },
+  {
+   "station": "Tenn Mine",
+   "system": "LHS 3439",
+   "ly": 127.7
+  },
+  {
+   "station": "Snodgrass Orbital",
+   "system": "Xbaquitae",
+   "ly": 128.24
+  },
+  {
+   "station": "Liwei Gateway",
+   "system": "63 G. Capricorni",
+   "ly": 128.58
+  },
+  {
+   "station": "Skvortsov Orbital",
+   "system": "63 G. Capricorni",
+   "ly": 128.58
+  },
+  {
+   "station": "Heck Dock",
+   "system": "BD-17 6172",
+   "ly": 129.59
+  },
+  {
+   "station": "Roddenberry City",
+   "system": "BD-17 6172",
+   "ly": 129.59
+  },
+  {
+   "station": "Nyberg Orbital",
+   "system": "LTT 7903",
+   "ly": 131.88
+  },
+  {
+   "station": "Akers Station",
+   "system": "Senones",
+   "ly": 134.31
+  },
+  {
+   "station": "Outlaw Hideout",
+   "system": "Col 285 Sector YQ-S b18-6",
+   "ly": 138.33
+  },
+  {
+   "station": "Soul Of Moxx",
+   "system": "Col 285 Sector YQ-S b18-6",
+   "ly": 138.33
+  },
+  {
+   "station": "Smith Enterprise",
+   "system": "Ngaledi",
+   "ly": 138.34
+  },
+  {
+   "station": "Wankel Port",
+   "system": "Ngaledi",
+   "ly": 138.34
+  },
+  {
+   "station": "Coke Port",
+   "system": "Ngaledi",
+   "ly": 138.34
+  },
+  {
+   "station": "Maanen Platform",
+   "system": "Hyades Sector KM-V c2-1",
+   "ly": 138.43
+  },
+  {
+   "station": "Don Diddily",
+   "system": "Arietis Sector PJ-O a7-4",
+   "ly": 140.5
+  },
+  {
+   "station": "Goodman Gateway",
+   "system": "Col 285 Sector VN-H b11-0",
+   "ly": 141.25
+  },
+  {
+   "station": "Parise Gateway",
+   "system": "LTT 7786",
+   "ly": 141.93
+  },
+  {
+   "station": "Kempston Hardwick",
+   "system": "Frog",
+   "ly": 145.59
+  },
+  {
+   "station": "Rochester",
+   "system": "Frog",
+   "ly": 145.59
+  },
+  {
+   "station": "Bykovsky Station",
+   "system": "Acants",
+   "ly": 147.39
+  },
+  {
+   "station": "Wigura Orbital",
+   "system": "Shosha",
+   "ly": 149.24
+  },
+  {
+   "station": "Vigalondo Depot",
+   "system": "Arietis Sector PE-O a7-1",
+   "ly": 149.62
+  },
+  {
+   "station": "Yasuhiko Horizons",
+   "system": "Hyades Sector WD-P a7-0",
+   "ly": 150.14
+  }
+ ]
+}

@@ -4,6 +4,7 @@ The game's exact name for the service in the journal (StationServices) is not pu
 service list has a word with "clean" or "record" in it, she remembers that station here (data/record_cleaners.json). Then even when Spansh
 cannot be searched for it she can tell you about one you have seen."""
 import json
+import math
 import re
 import time
 
@@ -60,3 +61,46 @@ class RecordCleanerMemory:
 
     def latest(self):
         return self.stations[0] if self.stations else dict(SEEN[0])
+
+
+def load_known(path=None):
+    """config/record_cleaners.json: the Record Cleaners found on Inara (Spansh does not list the service yet)."""
+    try:
+        from core import paths
+        path = path or (paths.CONFIG_DIR / "record_cleaners.json")
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, ImportError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def nearest_known(star_pos, current_system="", known=None, limit=2):
+    """The nearest known Record Cleaners, as options the 'which one?' question understands: [{station, system, distance}].
+    The list only knows each station's distance from Kurughnaye, so how far it is from YOU is an estimate: your distance to Kurughnaye, or the
+    station's own distance from it if that is bigger (the error is never more than the station's distance from Kurughnaye)."""
+    known = known if known is not None else load_known()
+    reference = known.get("reference") or {}
+    away = None
+    try:
+        ref = reference.get("pos")
+        if star_pos and ref and len(star_pos) == 3:
+            away = math.dist([float(v) for v in star_pos], [float(v) for v in ref])
+    except (TypeError, ValueError):
+        away = None
+    here = str(current_system or "").casefold()
+    options = []
+    for item in known.get("stations") or []:
+        if not isinstance(item, dict) or not item.get("station") or not item.get("system"):
+            continue
+        ly = float(item.get("ly") or 0)
+        if here and str(item["system"]).casefold() == here:
+            guess = 0.0
+        elif away is None:
+            guess = max(ly, 1.0)               # does not know where you are: the distance from Kurughnaye is the best she has
+        else:
+            guess = round(max(away, ly), 1)
+        options.append({"station": str(item["station"]), "system": str(item["system"]), "distance": guess, "_ly": ly})
+    options.sort(key=lambda o: (o["distance"], o["_ly"]))
+    for option in options:
+        option.pop("_ly", None)
+    return options[:limit]

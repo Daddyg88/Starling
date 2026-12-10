@@ -202,11 +202,13 @@ class RecordCleanerTests(BrainFlow):
         self.assertEqual(names[:2], ["Record Cleaner", "Underworld Contact"])
         self.assertIn("McArthur City", self.said())
 
-    def test_when_spansh_has_none_she_says_what_she_knows(self):
+    def test_when_spansh_has_none_she_uses_her_own_list(self):
         self.brain.services = services.ServiceFinder(self.settings, post=lambda p, b: {"results": []}, thread_factory=SyncThread)
         self.ask("where is the nearest record cleaner")
-        self.assertIn("Kurughnaye", self.said())               # the one seen in the game
-        self.assertIn("Criminal", json.dumps(json.load(open("voicepacks/default/services.json", encoding="utf8"))["Cleaner_None"]))
+        said = self.said()
+        self.assertIn("Spansh", said)
+        self.assertIn("Kurughnaye", said)
+        self.assertIn("Thompson City", said)
 
 
 class RecordCleanerMemoryTests(unittest.TestCase):
@@ -285,3 +287,37 @@ class DiscoverNameTests(unittest.TestCase):
         finder.lookup("Sol", services.RECORD_CLEANER)
         finder.lookup("Achenar", services.RECORD_CLEANER)
         self.assertEqual(len(calls), 1)
+
+
+class KnownCleanerListTests(unittest.TestCase):
+    def test_the_list_is_sane(self):
+        from navigation.record_cleaners import load_known
+        known = load_known()
+        self.assertEqual(known["reference"]["system"], "Kurughnaye")
+        stations = known["stations"]
+        self.assertGreaterEqual(len(stations), 50)
+        self.assertEqual(len({(s["station"], s["system"]) for s in stations}), len(stations))
+        self.assertEqual(stations[0]["ly"], 0)
+        for s in stations:
+            self.assertTrue(s["station"] and s["system"] and s["ly"] >= 0)
+
+    def test_nearest_from_kurughnaye_and_from_far_away(self):
+        from navigation.record_cleaners import nearest_known
+        here = nearest_known((44.71875, -56.46875, -58.4375), "Kurughnaye")
+        self.assertEqual([o["station"] for o in here], ["Thompson City", "McArthur City"])
+        self.assertEqual(here[0]["distance"], 0.0)
+        far = nearest_known((0.0, 0.0, 0.0), "Sol")               # about 93 ly from Kurughnaye
+        self.assertAlmostEqual(far[0]["distance"], 92.8, delta=0.5)
+        self.assertEqual(len(far), 2)
+
+    def test_standing_in_the_system_of_a_known_one_counts_as_zero(self):
+        from navigation.record_cleaners import nearest_known
+        options = nearest_known((0.0, 0.0, 0.0), "Eurybia")
+        self.assertEqual(options[0]["system"], "Eurybia")
+        self.assertEqual(options[0]["distance"], 0.0)
+
+    def test_no_position_still_gives_an_answer(self):
+        from navigation.record_cleaners import nearest_known
+        options = nearest_known(None, "")
+        self.assertEqual(len(options), 2)
+        self.assertGreaterEqual(options[0]["distance"], 1.0)

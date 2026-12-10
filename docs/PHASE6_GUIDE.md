@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.231 - Known Record Cleaners list
+
+config/record_cleaners.json: reference (Kurughnaye and its StarPos from a real FSDJump) plus 64 stations with their light years from Kurughnaye, taken from Inara's "Record cleaner" search (large pad, 5000 Ls) with only Criminal-government rows kept (Inara also listed some Democracy, Patronage, Dictatorship, Feudal, Corporate and Confederacy stations, left out because the patch notes say cleaners are in criminal systems). navigation/record_cleaners.py nearest_known(star_pos, current_system): distance estimate = max(your distance to Kurughnaye, the station's distance from it), 0 when you are in its system. personality/brain.py _say_record_cleaner: Spansh first; if empty, Cleaner_FromList then ask.offer_sale with the nearest two.
+
 ## 0.96.230 - Record Cleaner name discovery
 
 The 0.96.229 zip: three names asked, no 400 refusals logged, no stations returned (the search takes about 5 s). mining/services.py: RECORD_CLEANER now also has "UnderworldContact"; ServiceFinder.discover_name asks GET /stations/field_values/services (the list Spansh's own page uses; the path is a best guess, failure is harmless and remembered), logs every name, picks the first containing record, underworld or clean, and searches with it. ServiceFinder(get="auto") only uses the real site when post is the real one, so tests with a fake post never touch the network.

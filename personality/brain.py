@@ -1032,11 +1032,17 @@ class Brain:
         """Record Cleaners are new and the service name is not certain, so when Spansh has none she says what she knows instead of 'nothing'."""
         if not ok or stations:
             return self._say_service(spoken, stations, ok)
-        seen = getattr(self._state(), "record_cleaners", None)
-        from navigation.record_cleaners import SEEN
-        latest = seen.latest() if seen is not None else dict(SEEN[0])      # a Record Cleaner seen in the real game, when she has not learned one yet
-        if latest:
-            return self._say_pool("Cleaner_SeenBefore", {"Station": latest["station"], "System": latest["system"]})
+        from navigation.record_cleaners import nearest_known
+        state = self._state()
+        options = nearest_known(getattr(state, "star_pos", None), getattr(state, "system", "") or "")
+        if options:
+            self._say_pool("Cleaner_FromList", {}, remember=False)                # "Spansh has none yet, so this is from my own list"
+            if self.ask is not None and hasattr(self.ask, "offer_sale"):
+                said = self.ask.offer_sale(spoken, options, "best", "service")      # "the first one or the second one?" then the route
+                if said:
+                    return said
+            best = options[0]
+            return self._say_pool("Cleaner_SeenBefore", {"Station": best["station"], "System": best["system"]})
         return self._say_pool("Cleaner_None", {})
 
     def _say_service(self, spoken, stations, ok):

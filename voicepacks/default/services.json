@@ -71,13 +71,17 @@
   "No luck finding a Record Cleaner from here. They hide in Criminal systems with medium or high security. Dock at a station there and I'll note it down."
  ],
  "Cleaner_SeenBefore": [
-  "Spansh doesn't list one yet, but I know a Record Cleaner at {Station} in {System}. Shall I plot a route there?",
-  "Nothing new on Spansh, but there's a Record Cleaner at {Station} in {System}. Want me to plot it?"
+  "The nearest one I know of is {Station} in {System}. Shall I plot a route there?",
+  "Closest I know is a Record Cleaner at {Station} in {System}. Want me to plot it?"
  ],
  "Brain_Cleaned": [
   "Good. I've marked this ship as clean, so no more worrying about being wanted.",
   "Noted. This ship is clean now. The Record Cleaner doesn't tell me anything, so thank you for letting me know.",
   "Clean slate, then. I'll stop counting this ship as notorious.",
   "Lovely. I've cleared the mark on this ship. Try to keep it that way."
+ ],
+ "Cleaner_FromList": [
+  "Spansh doesn't list Record Cleaners yet, so I'm using my own list.",
+  "Spansh has no Record Cleaners on file yet. I'll go by my own list instead."
  ]
 }
