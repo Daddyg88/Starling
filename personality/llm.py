@@ -314,7 +314,7 @@ class LocalLLM:
                     from personality import llm_server
                     log.info("Starting the small chat model (%s)...", self.model_path().name)
                     factory = self._server_factory or llm_server.ServerModel
-                    gpu_engine = self._gpu_engine() if (self.settings.get("llm.use_gpu", False) and not self._gpu_failed) else None
+                    gpu_engine = self._gpu_engine() if (self.settings.get("llm.use_gpu", False) and not self.settings.get("gpu.gentle", False) and not self._gpu_failed) else None
                     if gpu_engine is not None:
                         try:
                             self._model = factory(gpu_engine, self.model_path(), threads, gpu=True).start()

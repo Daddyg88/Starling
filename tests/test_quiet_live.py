@@ -193,6 +193,26 @@ class GpuEngineTests(unittest.TestCase):
         llm._load()
         self.assertEqual(self.calls, [("gpu", "gpu.exe")])
 
+    def test_gentle_mode_keeps_the_chat_model_off_the_graphics_card(self):
+        self.settings.set("llm.use_gpu", True)
+        self.settings.set("gpu.gentle", True)
+        llm = self._llm()
+        llm._load()
+        self.assertEqual(self.calls, [("cpu", "cpu.exe")])
+
+    def test_gentle_mode_keeps_listening_off_the_graphics_card(self):
+        from core.settings import Settings
+        from stt.providers import build_stt_providers
+        settings = Settings.__new__(Settings)
+        settings.values = {"stt": {"use_gpu": True, "model": "base.en"}, "gpu": {"gentle": False}}
+        self.assertTrue(build_stt_providers(settings)["faster_whisper"].use_gpu)
+        settings.values["gpu"]["gentle"] = True
+        self.assertFalse(build_stt_providers(settings)["faster_whisper"].use_gpu)
+
+    def test_gentle_switch_is_off_by_default(self):
+        from core.settings import DEFAULTS
+        self.assertFalse(DEFAULTS["gpu"]["gentle"])
+
     def test_gpu_failure_falls_back_to_cpu_and_is_not_retried(self):
         self.settings.set("llm.use_gpu", True)
         llm = self._llm(gpu_fails=True)
@@ -553,6 +573,7 @@ class DashboardTidyTests(unittest.TestCase):
             self.assertIn(new, sizes)
         page = {p.id: p for p in self.model.pages}
         self.assertIn("llm.use_gpu", [f.key for f in page["aichat"].fields])
+        self.assertIn("gpu.gentle", [f.key for f in page["aichat"].fields])
         self.assertIn("streaming.pin_replies", [f.key for f in page["streamwindow"].fields])
         self.assertIn("streaming.chime_in", [f.key for f in page["streamintro"].fields])
         self.assertIn("red_alert.banner", [f.key for f in page["overlays"].fields])

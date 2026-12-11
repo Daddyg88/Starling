@@ -612,6 +612,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="How much she winds you up in AI chat. Gentle is as before. Cheeky: she teases your flying, gives blunt opinions and sulks properly. Savage: a rude best mate who roasts your flying and your excuses. It is always about what you do in the game, never about you as a person, and she stays fond of you. Drop it to Gentle before a stream if you want her tamer. Works with 'Flirty and naughty' and 'Allow strong language' below"),
             Field("llm.use_gpu", "AI chat on the graphics card", "toggle",
                   help="Press 'Install AI chat for the graphics card' (below) first. Her AI answers are written much faster, but the model uses about 2 GB of the card's memory while it is loaded (a game plus OBS on an 8 GB card is usually fine; if the game stutters, switch this off). If the card cannot run it she falls back to the processor by herself. Restart Starling after changing it"),
+            Field("gpu.gentle", "Gentle on my graphics card", "toggle", restart=True,
+                  help="For streaming with a game and OBS. Her AI chat and her listening run on the processor instead of the graphics card, so only her small voice stays on the card. This leaves more of the card for the game and OBS (fewer dropped frames). The AI chat answers a little slower. It does not change the two 'graphics card' switches, so you can turn this off again later. Restart Starling after changing it"),
             Field("gpu.limit_percent", "Graphics card limit for Starling", "choice",
                   [("50%", 50), ("60%", 60), ("70% (recommended with a game)", 70), ("80%", 80), ("90%", 90), ("No limit", 100)], restart=True,
                   help="Keeps her from crowding the game. A program cannot hold the card at an exact percentage of 'busy', so this is done two ways: her AI chat puts only that share of its model on the card (the rest runs on the processor, which is a little slower), and her voice may take at most that share of the card's memory. Lower it if the game stutters while she talks. Restart Starling after changing it"),
@@ -678,7 +680,7 @@ NEW_PAGES = [
     # (new page id, comes from, title, blurb, keys that move there (a trailing dot means "everything that starts with this"))
     ("aichat", "personality", "Her brain and AI chat",
      "How she answers anything you say, and the optional AI model that chats freely. Press the buttons at the bottom to install it, run it on your graphics card and test it.",
-     ("brain.", "llm.")),
+     ("brain.", "llm.", "gpu.")),
     ("hologram", "personality", "Hologram",
      "Her see-through picture above the cockpit. Where it sits is set by dragging it on the Overlays page.",
      ("hologram.",)),
@@ -707,7 +709,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

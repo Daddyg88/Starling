@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.232 - Gentle on my graphics card
+
+A new switch on the AI chat page: "Gentle on my graphics card" (setting gpu.gentle, off by default, restart needed).
+With it on, the AI chat model and the listening model (faster-whisper) run on the processor even if their own
+"graphics card" switches are on. Only her voice stays on the card. Use it while streaming with a game and OBS.
+Turning it off puts everything back as your other switches say. NOT TESTED in the real game.
+
 ## 0.96.231 - Known Record Cleaners list
 
 config/record_cleaners.json: reference (Kurughnaye and its StarPos from a real FSDJump) plus 64 stations with their light years from Kurughnaye, taken from Inara's "Record cleaner" search (large pad, 5000 Ls) with only Criminal-government rows kept (Inara also listed some Democracy, Patronage, Dictatorship, Feudal, Corporate and Confederacy stations, left out because the patch notes say cleaners are in criminal systems). navigation/record_cleaners.py nearest_known(star_pos, current_system): distance estimate = max(your distance to Kurughnaye, the station's distance from it), 0 when you are in its system. personality/brain.py _say_record_cleaner: Spansh first; if empty, Cleaner_FromList then ask.offer_sale with the nearest two.
