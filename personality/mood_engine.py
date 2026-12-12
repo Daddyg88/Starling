@@ -157,6 +157,8 @@ def matches(condition, data, ctx):
         return any(matches(c, data, ctx) for c in condition["any"])
     if "all" in condition:
         return all(matches(c, data, ctx) for c in condition["all"])
+    if "not" in condition:
+        return not matches(condition["not"], data, ctx)          # (0.96.238) e.g. "not confirmed false": a crime counts unless it says it is unconfirmed
     if "ctx" in condition:
         return bool(ctx.get(condition["ctx"]))
     field = condition.get("field")

@@ -249,6 +249,9 @@ class App:
                                if self.speech is not None else None)
         self.mood.exo_provider = lambda: self.state.exobiology.carried_total() if self.state and self.state.exobiology else 0
         self.mood.attach()
+        from journal.crime_watch import CrimeWatch
+        self.crime_watch = CrimeWatch(self.bus, self.settings)       # "did you get away with it?" (Law and Disorder)
+        self.crime_watch.attach()
         self.mood.start_timer()                 # ends her temporary moods on time
         from personality.favourite_ship import FavouriteShip
         self.favourite_ship = FavouriteShip(
@@ -1275,6 +1278,8 @@ class App:
     # ---- shutting down ----
     def stop(self):
         self._stopping = True
+        if getattr(self, "crime_watch", None) is not None:
+            self.crime_watch.stop()
         if getattr(self, "jump_countdown", None) is not None:
             self.jump_countdown.stop()
         try:

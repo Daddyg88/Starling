@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.238 - Getting away with it
+
+Law and Disorder: a crime is unconfirmed until an authority ship scans you. Starling reads the journal's Confirmed flag; unconfirmed crimes cost nothing and put no mark on your ship. A CrimeConfirm costs a little (she says so). With no confirmation, death or payment for 120 seconds (crime.got_away_seconds) she says you got away: small gain, relieved cheeky line, flirty hologram look. Selling smuggled goods gives a small gain. The game writes nothing when a crime clears, so this is a guess from time. NOT TESTED in the real game.
+
 ## 0.96.236 - Gentler mood
 
 config/mood_rules.json: illegal_sell and illegal_buy are now delta 0 with no react line (smuggling is fair game); slaves unchanged.

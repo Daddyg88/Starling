@@ -109,6 +109,7 @@
     "PayBounties":                 { "enabled": true, "priority": "low", "source": "journal" },
     "CrimeBountyPayoff":           { "enabled": true, "priority": "low", "source": "journal" },
     "CrimeConfirm":                { "enabled": true, "priority": "low", "source": "journal" },
+    "CrimeGotAway":                { "enabled": true, "priority": "low", "source": "app" },
     "MarketSell":                  { "enabled": true, "priority": "low", "source": "journal" },
     "MaterialCollected":           { "enabled": true, "priority": "low", "source": "journal" },
     "MiningRefined":               { "enabled": true, "priority": "low", "source": "journal" },

@@ -17,6 +17,16 @@ def _whole(value):
     return int(value) if isinstance(value, (int, float)) and value > 0 else 0
 
 
+def _confirmed(entry):
+    """Is this crime already confirmed (it counts: fines, bounties, notoriety), or only unconfirmed (someone may have seen it, but nothing is on
+    your record yet)? In a real journal an on-foot theft or a murder nobody has reported yet says "Confirmed": false in its Jurisdictions; a CrimeConfirm
+    line follows if it is then traced to you. A line from before the update (no Jurisdictions list) is always a real crime."""
+    places = _places(entry)
+    if not places:
+        return True
+    return any(p.get("Confirmed") for p in places) or not any("Confirmed" in p for p in places)
+
+
 class CommitCrime(BaseEvent):
     name = "CommitCrime"
     priority = NORMAL
@@ -34,9 +44,12 @@ class CommitCrime(BaseEvent):
                 if names:
                     data["Faction"] = names[0]
             data["hostile"] = any(p.get("Hostile") for p in places)
+        data["confirmed"] = _confirmed(entry)
         return data
 
     def update_state(self, entry, state):
+        if not _confirmed(entry):
+            return                               # not confirmed yet: no notoriety, no bounty. If it is traced to you, CrimeConfirm does it
         mark_current_ship(state)                 # notoriety belongs to the ship the crime was done in
         bounty = entry.get("Bounty", 0)
         if isinstance(bounty, (int, float)) and bounty > 0:

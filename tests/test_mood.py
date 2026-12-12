@@ -387,16 +387,42 @@ class NotorietyTests(MoodBase):
 class SmugglingIsFairGameTests(MoodBase):
     """0.96.235: smuggling and black market trade cost her nothing and she says nothing; slaves still do."""
 
-    def test_selling_or_buying_illegal_goods_changes_nothing(self):
+    def test_buying_illegal_goods_changes_nothing(self):
         before = self.engine.score
         for _ in range(6):
-            self.send("MarketSell", {"Type": "tobacco", "IllegalGoods": True}, "low")
-            self.send("MarketSell", {"Type": "gold", "StolenGoods": True}, "low")
-            self.send("MarketSell", {"Type": "gold", "BlackMarket": True}, "low")
             self.send("MarketBuy", {"Type": "tobacco", "IllegalGoods": True}, "low")
             self.clock.wait(2)
         self.assertEqual(self.engine.score, before)
         self.assertEqual(self.said, [])
+
+    def test_selling_illegal_goods_pleases_her_a_little(self):
+        before = self.engine.score
+        self.send("MarketSell", {"Type": "tobacco", "IllegalGoods": True}, "low")
+        self.assertGreater(self.engine.score, before)
+        self.assertLessEqual(self.engine.score - before, 10)
+        self.assertEqual(len(self.said), 1)
+
+    def test_unconfirmed_crime_costs_nothing(self):
+        before = self.engine.score
+        self.send("CommitCrime", {"CrimeType": "murder", "confirmed": False})
+        self.assertEqual(self.engine.score, before)
+
+    def test_confirmed_crime_costs(self):
+        before = self.engine.score
+        self.send("CommitCrime", {"CrimeType": "murder", "confirmed": True})
+        self.assertLess(self.engine.score, before)
+
+    def test_caught_costs_and_speaks(self):
+        before = self.engine.score
+        self.send("CrimeConfirm", {})
+        self.assertLess(self.engine.score, before)
+        self.assertEqual(len(self.said), 1)
+
+    def test_getting_away_pleases_her_and_she_speaks(self):
+        before = self.engine.score
+        self.send("CrimeGotAway", {"count": 1}, "low")
+        self.assertGreater(self.engine.score, before)
+        self.assertEqual(len(self.said), 1)
 
     def test_slaves_are_still_a_penalty(self):
         before = self.engine.score

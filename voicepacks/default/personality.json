@@ -2043,5 +2043,92 @@
       "text": "Feeling fucking frisky today. Make it count.",
       "mature": true
     }
+  ],
+  "React_GotAway": [
+    "Nobody saw us. I'm a little thrilled, if I'm honest.",
+    "We got away with it. Don't tell anyone how much I enjoyed that.",
+    "No scan, no bounty, no problem. That was rather fun.",
+    "Clean getaway, Commander. My heart is racing. Is that allowed?",
+    "Phew. And yes, I may have enjoyed that more than I should.",
+    "Nothing on our record. I could get used to this.",
+    "We're in the clear. Naughty, naughty, Commander.",
+    "Not a mark on us. I'm relieved, and a little bit delighted."
+  ],
+  "React_GotAway_Neutral": [
+    "No confirmed crime. We are clear, Commander.",
+    "Nothing was confirmed. Our record is clean.",
+    "We got away with it. No fine, no bounty.",
+    "The crime was never confirmed. All clear."
+  ],
+  "React_GotAway_Close": [
+    "We got away with it, together. I'll admit that was exciting.",
+    "Nobody saw us. Now I know what you're really like, and I like it.",
+    "A clean getaway with you. I'm still smiling, Commander.",
+    "Phew. We make a good team, even at being naughty."
+  ],
+  "React_GotAway_Sarcastic": [
+    "Oh good, we got away with it. Nobody tell my conscience.",
+    "No bounty, no fine. Crime really does pay. Shocking.",
+    "Not a mark on our record. How very suspicious of us."
+  ],
+  "React_GotAway_Frustrated": [
+    "We got away with it. This time. Please don't make it a habit.",
+    "Nothing was confirmed. I'm relieved, and I'm not happy about being relieved.",
+    "No consequences. Lucky us. Let's not push it."
+  ],
+  "React_Smuggled": [
+    "Sold, and nobody the wiser. Crime does pay, Commander.",
+    "A little smuggling. Don't look at me like that, I enjoyed it.",
+    "Contraband gone, credits in. I do like a tidy getaway.",
+    "Black market, no scan, no problem. Rather exciting, honestly.",
+    "Naughty cargo, nice profit. I'm not complaining.",
+    "The authorities never knew. I felt very sneaky.",
+    "Smuggled and sold. I like it when a plan comes together."
+  ],
+  "React_Smuggled_Neutral": [
+    "Illegal goods sold. No confirmed crime. Good.",
+    "The contraband is sold and we're not wanted. All fine.",
+    "Black market sale complete. No trouble."
+  ],
+  "React_Smuggled_Close": [
+    "We got that cargo through, and nobody noticed. I love a sneaky run with you.",
+    "Smuggling with you is oddly thrilling, Commander.",
+    "A very naughty profit. I'm rather pleased with us."
+  ],
+  "React_Smuggled_Sarcastic": [
+    "Contraband sold. Truly, we are pillars of the community.",
+    "Another honest day's work. If honest means illegal.",
+    "The authorities will be heartbroken to have missed us."
+  ],
+  "React_Smuggled_Frustrated": [
+    "Sold. Please be careful, I don't enjoy sweating over a scan.",
+    "The contraband is gone. Let's not make it a habit.",
+    "We got away with that cargo. Barely, in my opinion."
+  ],
+  "React_Caught": [
+    "Ah. That one was confirmed, Commander. It's on our record now.",
+    "They traced it back to us. So much for being subtle.",
+    "The crime was confirmed. A fine or bounty is waiting. Lovely.",
+    "Caught, I'm afraid. It's official now."
+  ],
+  "React_Caught_Neutral": [
+    "The crime has been confirmed against us.",
+    "A confirmed crime. There will be a fine or bounty.",
+    "It was traced to us. We are wanted for it."
+  ],
+  "React_Caught_Close": [
+    "Oh no, they traced it to us. Don't worry, we'll sort it out together.",
+    "We got caught, Commander. I'm still on your side.",
+    "Confirmed. It stings, but we'll get through it."
+  ],
+  "React_Caught_Sarcastic": [
+    "Confirmed. What a surprise. Nobody could have predicted that.",
+    "And just like that, we're wanted. How subtle of us.",
+    "Caught. I'm sure that was part of the plan."
+  ],
+  "React_Caught_Frustrated": [
+    "They traced it to us. I did warn you, Commander.",
+    "Confirmed. Now we have a record. Wonderful.",
+    "Caught. Again. I'm not impressed."
   ]
 }
