@@ -91,14 +91,15 @@ class MoodTests(MoodBase):
         self.assertEqual(self.engine.band, "Neutral")
         self.assertLess(self.engine.score, -4)
 
-    def test_shields_only_matter_outside_combat(self):
+    def test_shields_never_cost_points(self):
+        """In a fight they are expected to drop; outside one (0.96.237) they flicker while you build or test a ship. Neither costs anything."""
         self.send("CombatModeOn")
         self.send("ShieldState", {"ShieldsUp": False}, "critical")
         self.assertEqual(self.engine.score, 0)
         self.send("AnalysisModeOn")
         self.clock.wait(5)
         self.send("ShieldState", {"ShieldsUp": False}, "critical")
-        self.assertLess(self.engine.score, 0)
+        self.assertEqual(self.engine.score, 0)
 
     def test_recent_attack_counts_as_combat(self):
         self.send("UnderAttack", {"Target": "x"}, "critical")
@@ -407,6 +408,11 @@ class SmugglingIsFairGameTests(MoodBase):
         self.assertEqual(self.engine.options["paint_floor"], -5)
         self.assertGreater(self.engine.options["paint_floor"] * self.engine.scale, self.engine.options["sarcastic_at"] * self.engine.scale)
 
-    def test_shields_down_costs_one_point(self):
-        rule = [r for r in self.engine.rules if r["id"] == "shields_down"][0]
-        self.assertEqual(rule["delta"], -1)
+    def test_shields_going_up_and_down_cost_nothing(self):
+        """0.96.235b: they flicker on and off while you build or test a ship."""
+        before = self.engine.score
+        for _ in range(10):
+            self.send("ShieldState", {"ShieldsUp": False}, "low")
+            self.send("ShieldState", {"ShieldsUp": True}, "low")
+            self.clock.wait(1)
+        self.assertEqual(self.engine.score, before)

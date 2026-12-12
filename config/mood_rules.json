@@ -16,7 +16,7 @@
     {"id": "crime", "label": "Getting a fine or bounty", "event": "CommitCrime", "delta": -2, "category": "crime", "react": "React_Crime"},
     {"id": "wanted_arrival_jump", "label": "Arriving somewhere you are wanted", "event": "FSDJump", "delta": -1, "category": "notoriety", "react": "React_Wanted", "when": {"field": "Wanted", "is": true}},
     {"id": "wanted_arrival_dock", "label": "Docking somewhere you are wanted", "event": "Docked", "delta": -1, "category": "notoriety", "react": "React_Wanted", "when": {"field": "Wanted", "is": true}},
-    {"id": "shields_down", "label": "Shields lost outside of combat", "event": "ShieldState", "delta": -1, "category": "careless", "when": {"all": [{"field": "ShieldsUp", "is": false}, {"ctx": "not_in_combat"}]}},
+    {"id": "shields_down", "label": "Shields lost outside of combat (no penalty: they flicker while you build a ship)", "event": "ShieldState", "delta": 0, "category": "careless", "when": {"all": [{"field": "ShieldsUp", "is": false}, {"ctx": "not_in_combat"}]}},
     {"id": "hull_damage", "label": "Hull damaged outside of combat", "event": "HullDamage", "delta": -3, "category": "careless", "when": {"all": [{"field": "Fighter", "is": false}, {"field": "PlayerPilot", "is": true}, {"ctx": "not_in_combat"}]}},
     {"id": "heat_damage", "label": "Cooking the ship", "event": "HeatDamage", "delta": -2, "category": "careless"},
     {"id": "jet_cone", "label": "Jet cone damage", "event": "JetConeDamage", "delta": -2, "category": "careless"},

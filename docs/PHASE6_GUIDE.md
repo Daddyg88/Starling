@@ -2540,7 +2540,7 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 ## 0.96.236 - Gentler mood
 
 config/mood_rules.json: illegal_sell and illegal_buy are now delta 0 with no react line (smuggling is fair game); slaves unchanged.
-shields_down -1. personality/mood_engine.py DEFAULT_SETTINGS: paint_points_per_hour 1 (was 3) and paint_floor -5 (was -20).
+shields_down 0 (they flicker while you build a ship). personality/mood_engine.py DEFAULT_SETTINGS: paint_points_per_hour 1 (was 3) and paint_floor -5 (was -20).
 Why: the logged rules only explained about half of a fall from Friendly to Neutral over three days; the rest was the silent paint
 wear drain (and the slow drift toward neutral, which is by design). NOT TESTED in the real game.
 
