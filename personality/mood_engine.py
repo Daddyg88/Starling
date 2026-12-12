@@ -58,7 +58,7 @@ DEFAULT_SETTINGS = {
     "hourly_cap": 15, "fatigue_factor": 0.6, "recovery_minutes": 10, "calm_minutes_per_point": 20, "offline_calm_hours": 0,
     "react_cooldown_seconds": 90, "react_min_effect": 0.9, "time_together_minutes": 25,
     "combat_grace_seconds": 45, "notoriety_points_per_hour": 6, "notoriety_floor": -25,
-    "paint_worn_after_jumps": 150, "paint_points_per_hour": 3, "paint_floor": -20,
+    "paint_worn_after_jumps": 150, "paint_points_per_hour": 1, "paint_floor": -5,
 }
 
 

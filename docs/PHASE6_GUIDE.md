@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.236 - Gentler mood
+
+config/mood_rules.json: illegal_sell and illegal_buy are now delta 0 with no react line (smuggling is fair game); slaves unchanged.
+shields_down -1. personality/mood_engine.py DEFAULT_SETTINGS: paint_points_per_hour 1 (was 3) and paint_floor -5 (was -20).
+Why: the logged rules only explained about half of a fall from Friendly to Neutral over three days; the rest was the silent paint
+wear drain (and the slow drift toward neutral, which is by design). NOT TESTED in the real game.
+
 ## 0.96.235 - Red alert power plant targeting
 
 control/runner.py _subsystem_walk: `can_press_ahead` is now False whenever the run is her own (auto_run, the red alert auto power plant), even if

@@ -381,3 +381,32 @@ class NotorietyTests(MoodBase):
         self.assertTrue(state.wanted)
         processor.handle_line(json.dumps({"timestamp": "2026-01-01T00:03:00Z", "event": "Location", "StarSystem": "Y"}))
         self.assertFalse(state.wanted)
+
+
+class SmugglingIsFairGameTests(MoodBase):
+    """0.96.235: smuggling and black market trade cost her nothing and she says nothing; slaves still do."""
+
+    def test_selling_or_buying_illegal_goods_changes_nothing(self):
+        before = self.engine.score
+        for _ in range(6):
+            self.send("MarketSell", {"Type": "tobacco", "IllegalGoods": True}, "low")
+            self.send("MarketSell", {"Type": "gold", "StolenGoods": True}, "low")
+            self.send("MarketSell", {"Type": "gold", "BlackMarket": True}, "low")
+            self.send("MarketBuy", {"Type": "tobacco", "IllegalGoods": True}, "low")
+            self.clock.wait(2)
+        self.assertEqual(self.engine.score, before)
+        self.assertEqual(self.said, [])
+
+    def test_slaves_are_still_a_penalty(self):
+        before = self.engine.score
+        self.send("MarketSell", {"Type": "slaves"}, "low")
+        self.assertLess(self.engine.score, before)
+
+    def test_wear_drains_are_gentle(self):
+        self.assertEqual(self.engine.options["paint_points_per_hour"], 1)
+        self.assertEqual(self.engine.options["paint_floor"], -5)
+        self.assertGreater(self.engine.options["paint_floor"] * self.engine.scale, self.engine.options["sarcastic_at"] * self.engine.scale)
+
+    def test_shields_down_costs_one_point(self):
+        rule = [r for r in self.engine.rules if r["id"] == "shields_down"][0]
+        self.assertEqual(rule["delta"], -1)
