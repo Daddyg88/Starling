@@ -591,6 +591,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Only used when Mood control is Fixed"),
             Field("personality.mood_level", "Fixed mood level (1-5)", "choice", MOOD_LEVELS,
                   help="Only used when Mood control is Fixed. Each mood has 5 steps: 1 = just arrived, 5 = nearly the next mood up (the friendliest)"),
+            Field("personality.dark_side", "Dark side: she glitches and enjoys a notorious ship", "toggle",
+                  help="Law and Disorder puts notoriety on the SHIP. While you fly a notorious ship she glitches, turns redder and enjoys it more the higher it is (her own estimate: the journal never writes the real figure). When you change to a clean ship she glitches back. She checks when you log in, undock or change ship. Off = no glitching and the old 'being wanted' mood cost"),
             Field("personality.got_away_seconds", "Crime: how long until she says we got away", "choice", GOT_AWAY,
                   help="Law and Disorder: a new crime is unconfirmed until an authority scans you. The game writes nothing when it clears, so if nothing confirms it for this long she decides you got away with it (she is relieved and enjoys it a little). Shorter = quicker, but she may cheer too early"),
             Field("personality.remarks", "Extra comments", "choice", REMARKS,

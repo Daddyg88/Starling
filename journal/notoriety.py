@@ -10,53 +10,89 @@ import logging
 log = logging.getLogger("starling.notoriety")
 
 
+LEVEL_STEPS = (1, 10_000, 100_000, 500_000, 2_000_000)      # points (credits of confirmed bounty and fine) where the level becomes 1, 2, 3, 4, 5
+
+
+def level_for(points):
+    level = 0
+    for step in LEVEL_STEPS:
+        if points >= step:
+            level += 1
+    return level
+
+
 class NotoriousShips:
+    """Her own estimate, per ship: the points are the credits of every confirmed bounty and fine done in that ship (a crime with no amount counts
+    1), and the level (0 to 5) comes from them. The game's real notoriety is only on the cockpit screen (the journal never writes it), so this can
+    be off: for example the squadron Crime Decay perk lowers it by waiting, and she cannot see that."""
+
     def __init__(self, path=None):
         self.path = path
-        self.ships = set()
+        self.points = {}
         self._load()
+
+    @property
+    def ships(self):
+        return set(self.points)
 
     def _load(self):
         try:
             with open(self.path, encoding="utf-8") as handle:
-                self.ships = {int(x) for x in json.load(handle) if isinstance(x, (int, float))}
+                raw = json.load(handle)
+            if isinstance(raw, dict):               # 0.96.240 and later: {"ship id": points}
+                self.points = {int(k): max(1, int(v)) for k, v in raw.items() if isinstance(v, (int, float))}
+            else:                                   # before: a plain list of marked ships
+                self.points = {int(x): 1 for x in raw if isinstance(x, (int, float))}
         except Exception:
-            self.ships = set()
+            self.points = {}
 
     def _save(self):
         if not self.path:
             return
         try:
             with open(self.path, "w", encoding="utf-8") as handle:
-                json.dump(sorted(self.ships), handle)
+                json.dump({str(k): v for k, v in sorted(self.points.items())}, handle)
         except Exception:
             log.debug("Could not save the notorious ships", exc_info=True)
 
-    def mark(self, ship_id):
-        if isinstance(ship_id, int) and ship_id not in self.ships:
-            self.ships.add(ship_id)
+    def mark(self, ship_id, amount=0):
+        if isinstance(ship_id, int):
+            add = int(amount) if isinstance(amount, (int, float)) and amount > 0 else 1
+            self.points[ship_id] = self.points.get(ship_id, 0) + add
             self._save()
 
     def clear(self, ship_id):
-        if ship_id in self.ships:
-            self.ships.discard(ship_id)
+        if ship_id in self.points:
+            del self.points[ship_id]
             self._save()
 
     def has(self, ship_id):
-        return ship_id in self.ships
+        return ship_id in self.points
+
+    def level(self, ship_id):
+        return level_for(self.points.get(ship_id, 0))
 
 
-def mark_current_ship(state):
-    """A crime was just committed in the ship you are flying."""
+def mark_current_ship(state, amount=0):
+    """A crime was just confirmed in the ship you are flying (amount: the credits of its bounty and fine, if known)."""
     book = getattr(state, "notoriety", None)
     if book is not None:
-        book.mark(getattr(state, "ship_id", None))
+        book.mark(getattr(state, "ship_id", None), amount)
 
 
 def clear_current_ship(state):
     book = getattr(state, "notoriety", None)
     if book is not None:
         book.clear(getattr(state, "ship_id", None))
+
+
+def ship_level(state):
+    """0 (clean) to 5: how notorious the ship you fly is, by her own estimate."""
+    book = getattr(state, "notoriety", None)
+    ship_id = getattr(state, "ship_id", None)
+    if book is not None and ship_id is not None:
+        return book.level(ship_id)
+    return 1 if getattr(state, "wanted", False) else 0
 
 
 def ship_is_wanted(state):
@@ -69,3 +105,42 @@ def ship_is_wanted(state):
     if book is not None and ship_id is not None:
         return book.has(ship_id)
     return bool(getattr(state, "wanted", False))
+
+
+class NotorietyWatch:
+    """Looks at the ship you fly whenever something could have changed it (a crime, paying, a ship swap, logging in, undocking) and says so on the
+    bus, so her mood, her voice and her hologram follow: NotorietyUp (the same ship got worse), NotorietyDark (you are in a notorious ship: she
+    glitches), NotorietyClean (you left for a clean ship: she glitches back), NotorietyDown (this ship got cleaner)."""
+
+    WATCH = ("CommitCrime", "CrimeConfirm", "PayFines", "PayBounties", "CrimeBountyPayoff", "ShipCleaned", "Loadout", "LoadGame",
+             "Undocked", "Docked", "ShipyardSwap", "ShipyardNew", "Died")
+
+    def __init__(self, bus, state_provider, enabled=None):
+        self.bus = bus
+        self.state_provider = state_provider
+        self.enabled = enabled or (lambda: True)
+        self.ship = None
+        self.level = None                 # None = she has not looked yet
+
+    def attach(self):
+        for name in self.WATCH:
+            self.bus.subscribe(name, self.look)
+
+    def look(self, event=None):
+        state = self.state_provider()
+        if state is None or getattr(state, "ship_id", None) is None:
+            return
+        ship, level = state.ship_id, ship_level(state)
+        before_ship, before = self.ship, self.level
+        self.ship, self.level = ship, level
+        name = None
+        if before is None:
+            name = "NotorietyDark" if level > 0 else None
+        elif ship != before_ship:
+            name = "NotorietyDark" if level > 0 else ("NotorietyClean" if before > 0 else None)
+        elif level > before:
+            name = "NotorietyUp" if before > 0 else "NotorietyDark"
+        elif level < before:
+            name = "NotorietyDown"
+        if name and self.enabled():
+            self.bus.publish(name, {"level": level, "before": before or 0}, "low")

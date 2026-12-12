@@ -115,6 +115,16 @@ class App:
         self.stt_providers = {}
 
     # ---- starting up ----
+    def dark_level(self):
+        """0 to 5: how far her dark side shows (the notoriety of the ship you fly), 0 when the setting is off."""
+        try:
+            if not self.settings.get("personality.dark_side", True):
+                return 0
+            from journal.notoriety import ship_level
+            return ship_level(self.state)
+        except Exception:
+            return 0
+
     def start(self, record_events=True, show_events=False):
         self._record_events = record_events
         paths.ensure_folders()
@@ -252,6 +262,10 @@ class App:
         from journal.crime_watch import CrimeWatch
         self.crime_watch = CrimeWatch(self.bus, self.settings)       # "did you get away with it?" (Law and Disorder)
         self.crime_watch.attach()
+        from journal.notoriety import NotorietyWatch, ship_level
+        self.notoriety_watch = NotorietyWatch(self.bus, lambda: self.state, enabled=lambda: bool(self.settings.get("personality.dark_side", True)))           # her dark side follows the ship you fly
+        self.notoriety_watch.attach()
+        self.mood.dark_provider = self.dark_level
         from journal.crime_watch import ScanWatch
         self.scan_watch = ScanWatch(self.bus, self.settings, modules_provider=lambda: getattr(self.state, "modules", None))
         self.scan_watch.attach()

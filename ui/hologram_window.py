@@ -490,6 +490,7 @@ class HologramWindow:
                         else "powered down: a game screen is open (GuiFocus %d)" % focus))
         powered = keep_on or shown_ok
         self._pose_test_step(holo, now)
+        holo.dark = float(getattr(self.app, "dark_level", lambda: 0)() or 0)
         visible = holo.tick(listening=self.feed.listening(), thinking=self.feed.thinking(), powered=powered, ai_chat=self.feed.ai_chat())
         if visible <= 0.03 and not holo.speaking:
             if self._shown:

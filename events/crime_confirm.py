@@ -23,6 +23,7 @@ class CrimeConfirm(BaseEvent):
         return {"total": total, "total_text": "{:,}".format(total), "count": len(places)}
 
     def update_state(self, entry, state):
-        mark_current_ship(state)
+        credits = sum(_whole(p.get("ConfirmedBounty")) + _whole(p.get("ConfirmedFine")) for p in (entry.get("Jurisdictions") or []) if isinstance(p, dict))
+        mark_current_ship(state, credits)
         if any(_whole(p.get("ConfirmedBounty")) for p in (entry.get("Jurisdictions") or []) if isinstance(p, dict)):
             state.wanted = True

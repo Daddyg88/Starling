@@ -50,7 +50,8 @@ class CommitCrime(BaseEvent):
     def update_state(self, entry, state):
         if not _confirmed(entry):
             return                               # not confirmed yet: no notoriety, no bounty. If it is traced to you, CrimeConfirm does it
-        mark_current_ship(state)                 # notoriety belongs to the ship the crime was done in
+        credits = sum(_whole(p.get("Bounty")) + _whole(p.get("Fine")) for p in _places(entry)) or _whole(entry.get("Bounty")) + _whole(entry.get("Fine"))
+        mark_current_ship(state, credits)        # notoriety belongs to the ship the crime was done in
         bounty = entry.get("Bounty", 0)
         if isinstance(bounty, (int, float)) and bounty > 0:
             state.wanted = True          # you now have a bounty (notoriety)

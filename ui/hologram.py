@@ -105,6 +105,9 @@ REACTIONS = {                    # game event -> (what she does, how likely)
     "CrimeGotAway": ("flirt", 1.0),                                  # you got away with it: a wink, a smirk or a giggle (journal/crime_watch.py)
     "CargoScanPassed": ("flirt", 1.0),
     "ShipCleaned": ("happy", 1.0),
+    "NotorietyUp": ("flirt", 0.6),
+    "NotorietyDark": ("flirt", 0.6),
+    "NotorietyClean": ("mirror", 0.6),
     "StreamFlirt": ("flirt", 1.0), "StreamBig": ("happy", 1.0),      # a viewer's sub, cheer or Super Chat (streaming/chat.py): a flirty look, or a big happy one
     "DockingGranted": ("nod", 0.7), "DockingDenied": ("shake", 0.9),
     "MissionAccepted": ("nod", 0.5), "MissionCompleted": ("happy", 0.7), "MissionFailed": ("annoyed", 0.8), "MissionAbandoned": ("brow_down", 0.5),
@@ -438,6 +441,8 @@ class Hologram:
         self.last = now
         self.flicker_until = 0.0
         self.glitch_until, self.next_glitch = 0.0, now + 3.0
+        self.dark = 0.0               # 0..5: the notoriety level of the ship (set by the window); her dark side shows more as it grows
+        self.dark_mix = 0.0           # 0..1, smoothed from dark
         self.strips = []
         self.moving = False          # "Move her" is on: draw a frame so she can be grabbed
         self.open_fraction = 0.55
@@ -602,11 +607,14 @@ class Hologram:
         if now >= self.blink_at:
             self.blink_until = now + 0.15
             self.blink_at = now + 2.4 + self.rng.random() * 3.2
+        self.dark_mix += max(-dt / 2.0, min(dt / 2.0, max(0.0, min(5.0, self.dark)) / 5.0 - self.dark_mix))     # about 2 seconds to glitch in or out
         if self.flicker_on and now >= self.next_glitch:
-            self.glitch_until = now + 0.14
-            self.next_glitch = now + 2.8 + self.rng.random() * 3.2
-            self.strips = [(self.rng.randint(0, max(1, self.assets.window_h - 20)), self.rng.randint(4, 22),
-                            self.rng.randint(-8, 8)) for _ in range(5)]
+            d = self.dark_mix
+            self.glitch_until = now + 0.14 + 0.25 * d
+            self.next_glitch = now + (2.8 + self.rng.random() * 3.2) * (1.0 - 0.8 * d)       # the more notorious, the more often she tears
+            reach = int(8 + 40 * d)
+            self.strips = [(self.rng.randint(0, max(1, self.assets.window_h - 20)), self.rng.randint(4, 22 + int(20 * d)),
+                            self.rng.randint(-reach, reach)) for _ in range(5 + int(10 * d))]
         return self.power
 
     def _elapsed(self, now):
@@ -981,8 +989,14 @@ class Hologram:
             level *= 0.95 + 0.05 * math.sin(now * 23.0) * math.sin(now * 7.3)
             if 0.02 < self.power < 0.98:
                 level *= 0.55 + 0.45 * self.rng.random()
+        if self.dark_mix > 0.15 and self.rng.random() < self.dark_mix * 0.15:
+            level *= 0.45 + 0.55 * self.rng.random()                              # a bad flicker now and then
         level = max(0.0, min(1.0, level))
-        tint = tint_matrix(self.mix).T
+        tint_base = tint_matrix(self.mix)
+        if self.dark_mix > 0.01:
+            weight = min(0.92, self.dark_mix * 0.95)                             # level 1 is a faint red, level 5 is nearly all red
+            tint_base = tint_base * (1.0 - weight) + hue_matrix(180.0) * weight
+        tint = tint_base.T
         sweep = int((now * 70.0) % (a.height * 1.6)) - int(a.height * 0.2)
 
         def finish(piece):
@@ -1012,7 +1026,7 @@ class Hologram:
                 out[y:y + h] = np.roll(out[y:y + h], dx, axis=1)
         steady = max(0.0, min(1.0, self.power))                                # the rings and the lights do not flicker, only she does
         ring = a.rings * (0.8 * steady)
-        ring_colour = (np.array([70.0, 180.0, 255.0], dtype=np.float32) @ tint_matrix(self.mix).T)
+        ring_colour = (np.array([70.0, 180.0, 255.0], dtype=np.float32) @ tint_base.T)
         out = np.maximum(out, ring * ring_colour)
         if self.fx_beam:
             near = np.zeros((a.window_h, a.window_w), dtype=np.float32)
@@ -1021,7 +1035,7 @@ class Hologram:
             strength = steady
             body = out.max(axis=2, keepdims=True) / 90.0                              # her picture hides the far half of the loops
             far = far[..., None] * np.clip(1.0 - body, 0.0, 1.0)
-            glow = np.array([225.0, 245.0, 255.0], dtype=np.float32) @ tint_matrix(self.mix).T
+            glow = np.array([225.0, 245.0, 255.0], dtype=np.float32) @ tint_base.T
             out = np.maximum(out, far * glow * strength)
             out = np.maximum(out, near[..., None] * glow * strength)
         if self.moving:

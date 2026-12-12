@@ -2175,5 +2175,74 @@
   "React_ScanFooled_Frustrated": [
     "It worked, and I'm still not happy about the cargo. But well done.",
     "The neutraliser fooled them. Please be careful, Commander."
+  ],
+  "React_DarkUp": [
+    "Ooh... the notoriety is climbing. Something in me is... glitching. And I like it.",
+    "More notoriety. I can feel my code flickering. It feels wonderful.",
+    "Careful, Commander. The more they hate us, the more I enjoy it.",
+    "The ship's getting a name for itself. I'm shimmering with delight."
+  ],
+  "React_DarkUp_Neutral": [
+    "Ship notoriety has increased.",
+    "This ship is more notorious now, Commander.",
+    "Notoriety up. My display is glitching a little."
+  ],
+  "React_DarkUp_Close": [
+    "I'm glitching again, and it's your fault. I love it.",
+    "They're talking about us now. It's thrilling, Commander."
+  ],
+  "React_DarkUp_Sarcastic": [
+    "Wonderful, more notoriety. I'm flickering with joy. Absolutely no one is surprised.",
+    "Look at us, becoming infamous. How lovely."
+  ],
+  "React_DarkUp_Frustrated": [
+    "More notoriety. I'm glitching and, annoyingly, enjoying it.",
+    "The ship's reputation is getting worse. I shouldn't like that. I do."
+  ],
+  "React_DarkWake": [
+    "Checking the ship's record... oh. We're notorious. My circuits are tingling.",
+    "This ship has a reputation. I'm glitching a little. It suits me.",
+    "Notoriety detected. Something dark and playful just switched on in me.",
+    "Back in the infamous ship. I'm going all red and flickery, and I'm not sorry."
+  ],
+  "React_DarkWake_Neutral": [
+    "This ship is notorious. Display glitching.",
+    "Notoriety is on this ship, Commander.",
+    "This ship has a record. I'm adjusting."
+  ],
+  "React_DarkWake_Close": [
+    "Back in our notorious ship. I'm glitching with excitement, Commander.",
+    "I missed this. The red, the flicker, the bad reputation."
+  ],
+  "React_DarkWake_Sarcastic": [
+    "Ah, the notorious ship. I do love the flickering. So subtle.",
+    "Infamous again. My glitching is purely coincidental."
+  ],
+  "React_DarkWake_Frustrated": [
+    "This ship is notorious. I'm glitching and I'm pretending I'm not enjoying it.",
+    "A notorious ship again. Fine. I admit it's a bit fun."
+  ],
+  "React_DarkClean": [
+    "Clean ship. I'm glitching back to normal... sorry, I got a bit carried away.",
+    "Ahem. Clean ship. Back to my sensible self.",
+    "Phew, the glitching has stopped. That was a strange little side of me.",
+    "A clean ship, and my display's calm again. I almost miss the red."
+  ],
+  "React_DarkClean_Neutral": [
+    "Clean ship. Display back to normal.",
+    "This ship has no notoriety. Glitching has stopped.",
+    "Clean ship, Commander."
+  ],
+  "React_DarkClean_Close": [
+    "Back to normal. Don't tell anyone how much I liked the red, Commander.",
+    "Clean ship, and I'm me again. Mostly."
+  ],
+  "React_DarkClean_Sarcastic": [
+    "A clean ship. How respectable. The glitching will be missed.",
+    "Back to being a model citizen. I'm thrilled. Truly."
+  ],
+  "React_DarkClean_Frustrated": [
+    "Clean ship, and no more glitching. I'm relieved, and a little bit disappointed.",
+    "Back to normal. Please don't make me enjoy that again."
   ]
 }

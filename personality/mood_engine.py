@@ -211,6 +211,7 @@ class MoodEngine:
         self.clock = clock
         self.persist = persist
         self.good_listener = None          # called with every gain: the favourite-ship counter
+        self.dark_provider = lambda: False                          # True while the dark side is on (she enjoys being notorious, so no wanted drain)
         self.wanted_provider = wanted_provider or (lambda: False)   # True while the game says you are wanted
 
         now = self.clock()
@@ -254,7 +255,7 @@ class MoodEngine:
     def _notoriety_drain(self, now):
         """Being wanted costs points every hour you are actually playing (never while you are away)."""
         stamp, self._drain_stamp = self._drain_stamp, now
-        if self._last_event is None or not self.wanted_provider():
+        if self._last_event is None or not self.wanted_provider() or self.dark_provider():
             return
         counted = min(now, self._last_event + ACTIVE_PLAY_SECONDS) - stamp
         if counted <= 0:

@@ -709,7 +709,8 @@ class Brain:
                                       likes, history, pets=pets, sentences=sentences,
                                       innuendo=bool(self.settings.get("personality.innuendo", False)), mature=self._allow(),
                                       dark=bool(self.settings.get("personality.dark_humour", True)),
-                                      banter=str(self.settings.get("llm.banter", "gentle") or "gentle"))
+                                      banter=str(self.settings.get("llm.banter", "gentle") or "gentle"),
+                                      glitch=self._dark_level())
             on_wait = self._thinking_line if self.settings.get("brain.thinking_lines", True) else None
             self.thinking += 1
             try:
@@ -1000,6 +1001,15 @@ class Brain:
         more = len(here) - len(spoken)
         text = "Worth remembering here: " + "; ".join(spoken) + ("; and %d more." % more if more > 0 else ".")
         return self._say(text)
+
+    def _dark_level(self):
+        try:
+            if not self.settings.get("personality.dark_side", True):
+                return 0
+            from journal.notoriety import ship_level
+            return ship_level(self._state())
+        except Exception:
+            return 0
 
     def _do_cleaned(self, item, found, tidy):
         """'I cleaned my ship': the game writes nothing to the journal when a Record Cleaner works, so this is how she finds out. It ends the

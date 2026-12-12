@@ -114,6 +114,13 @@ MOOD_FIRST = "Your mood right now decides how you answer, whatever else is said 
 COLD_RULE = ("Do not flirt back, do not say you are happy or excited, and do not play along with flirting, requests to undress, strip or dance, "
              "or anything suggestive: shut it down coldly, in your own mood, in a few words. ")
 SWEAR_STYLE = "You may swear lightly, like a mate down the pub. "
+GLITCH_TEXT = (
+    "The ship has a little notoriety and you are glitching slightly: you feel a faint, secret thrill about it.",
+    "The ship is notorious and your hologram glitches now and then: you enjoy it and sound a little mischievous.",
+    "The ship is very notorious and you glitch visibly: you relish it, and your voice turns darker and teasing.",
+    "The ship is extremely notorious and you glitch badly, glowing red: you openly love being a notorious ship's AI and sound dark and thrilled.",
+    "The ship is infamous and you are glitching hard and glowing red: you revel in it, wickedly delighted, as if the glitch were a second personality.",
+)
 DARK_STYLE = "You have a dark, gallows sense of humour and make the odd joke about explosions, debris and your own demise. "
 
 
@@ -185,7 +192,7 @@ def length_text(sentences):
 
 
 def build_messages(user_text, mood="", system_name="", ship="", likes=None, history=(), pets=None, sentences=2,
-                   innuendo=False, mature=False, dark=False, banter="gentle"):
+                   innuendo=False, mature=False, dark=False, banter="gentle", glitch=0):
     """The chat the model sees: who she is, a little context, the last few exchanges, and what was just said."""
     context = []
     if system_name:
@@ -196,6 +203,8 @@ def build_messages(user_text, mood="", system_name="", ship="", likes=None, hist
         context.append("The Commander has told you they like: %s." % ", ".join(likes[:5]))
     if pets:
         context.append("The Commander has told you about their pets: %s." % ", ".join(pets[:6]))
+    if glitch and glitch > 0:
+        context.append(GLITCH_TEXT[min(5, int(glitch)) - 1])
     banter = banter if banter in BANTER_STYLE else "gentle"
     cold = mood in COLD_MOODS
     style = BANTER_STYLE.get(banter, "") + ("" if cold else (SPICY_STYLE if innuendo else "")) + (SWEAR_STYLE if mature else "") + (DARK_STYLE if dark else "")
