@@ -2130,5 +2130,50 @@
     "They traced it to us. I did warn you, Commander.",
     "Confirmed. Now we have a record. Wonderful.",
     "Caught. Again. I'm not impressed."
+  ],
+  "React_ScanPassed": [
+    "They found nothing. Phew! I may have enjoyed that a bit.",
+    "Scan over and no bounty. I could kiss that Authority ship.",
+    "We passed the scan. My heart is still racing, in a good way.",
+    "Nothing came of it. Naughty, but nice."
+  ],
+  "React_ScanPassed_Neutral": [
+    "The scan found nothing. No crime was confirmed.",
+    "We passed the cargo scan, Commander.",
+    "Nothing was confirmed after the scan."
+  ],
+  "React_ScanPassed_Close": [
+    "We got through the scan together. I'll admit that was thrilling.",
+    "Phew. They didn't find a thing. I like being your accomplice."
+  ],
+  "React_ScanPassed_Sarcastic": [
+    "Oh look, they found nothing. Crime pays after all.",
+    "Passed the scan. The law is clearly very thorough."
+  ],
+  "React_ScanPassed_Frustrated": [
+    "We passed. This time. Please don't make a habit of it.",
+    "No confirmed crime. I'm relieved, and a bit cross about being relieved."
+  ],
+  "React_ScanFooled": [
+    "The neutraliser worked! They looked and saw nothing. I love it when a plan comes together.",
+    "Scanned with contraband aboard and not a mark on us. That neutraliser is wonderful.",
+    "They scanned our hold and found nothing. I'm a little giddy, Commander.",
+    "Fooled them completely. Naughty, naughty, and delightful."
+  ],
+  "React_ScanFooled_Neutral": [
+    "The scan found nothing. The neutraliser appears to have worked.",
+    "No crime confirmed. Neutraliser fitted, scan passed."
+  ],
+  "React_ScanFooled_Close": [
+    "We fooled them together. You're brilliant, and I'm grinning like mad.",
+    "The neutraliser did it. I'm so proud of us, Commander."
+  ],
+  "React_ScanFooled_Sarcastic": [
+    "Wonderful, the very expensive neutraliser did its job. Crime really does pay.",
+    "They scanned us and saw nothing. What a surprise."
+  ],
+  "React_ScanFooled_Frustrated": [
+    "It worked, and I'm still not happy about the cargo. But well done.",
+    "The neutraliser fooled them. Please be careful, Commander."
   ]
 }

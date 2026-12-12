@@ -103,6 +103,8 @@ REACTIONS = {                    # game event -> (what she does, how likely)
     "IntroGettingReady": ("ready", 1.0),
     "IntroHair": ("hair", 1.0), "IntroMirror": ("mirror", 1.0), "IntroSuit": ("suit", 1.0), "IntroFlirt": ("flirt", 1.0),
     "CrimeGotAway": ("flirt", 1.0),                                  # you got away with it: a wink, a smirk or a giggle (journal/crime_watch.py)
+    "CargoScanPassed": ("flirt", 1.0),
+    "ShipCleaned": ("happy", 1.0),
     "StreamFlirt": ("flirt", 1.0), "StreamBig": ("happy", 1.0),      # a viewer's sub, cheer or Super Chat (streaming/chat.py): a flirty look, or a big happy one
     "DockingGranted": ("nod", 0.7), "DockingDenied": ("shake", 0.9),
     "MissionAccepted": ("nod", 0.5), "MissionCompleted": ("happy", 0.7), "MissionFailed": ("annoyed", 0.8), "MissionAbandoned": ("brow_down", 0.5),

@@ -106,3 +106,91 @@ class PoolsTests(unittest.TestCase):
                 self.assertTrue(raw.get(base + suffix), base + suffix)
         from ui.hologram import REACTIONS
         self.assertIn("CrimeGotAway", REACTIONS)
+
+
+class ScanWatchTests(unittest.TestCase):
+    def setUp(self):
+        from journal.crime_watch import ScanWatch
+        FakeTimer.made = []
+        self.bus = EventBus()
+        self.seen = []
+        for n in ("CargoScanTense", "CargoScanPassed"):
+            self.bus.subscribe(n, self.seen.append)
+        self.modules = ["hpt_manifestscanneutraliser"]
+        self.watch = ScanWatch(self.bus, None, modules_provider=lambda: self.modules, timer_factory=FakeTimer)
+        self.watch.attach()
+
+    def scan(self):
+        self.bus.publish("Scanned", {"ScanType": "Cargo"})
+
+    def test_no_contraband_no_reaction(self):
+        self.scan()
+        self.assertEqual(self.seen, [])
+
+    def test_contraband_scan_is_tense_then_passed(self):
+        self.bus.publish("MarketBuy", {"IllegalGoods": True})
+        self.scan()
+        self.assertEqual([e.name for e in self.seen], ["CargoScanTense"])
+        FakeTimer.made[0].fire()
+        self.assertEqual([e.name for e in self.seen], ["CargoScanTense", "CargoScanPassed"])
+        self.assertTrue(self.seen[1].data["neutraliser"])
+
+    def test_without_the_module(self):
+        self.modules = ["hpt_scanjammer"]
+        self.bus.publish("MarketBuy", {"IllegalGoods": True})
+        self.scan()
+        FakeTimer.made[0].fire()
+        self.assertFalse(self.seen[1].data["neutraliser"])
+
+    def test_crime_after_scan_cancels_pass(self):
+        self.bus.publish("MarketBuy", {"IllegalGoods": True})
+        self.scan()
+        self.bus.publish("CrimeConfirm", {})
+        FakeTimer.made[0].fire()
+        self.assertEqual([e.name for e in self.seen], ["CargoScanTense"])
+
+    def test_selling_or_dying_clears_the_note(self):
+        for name, data in (("MarketSell", {"BlackMarket": True}), ("Died", {})):
+            self.bus.publish("MarketBuy", {"IllegalGoods": True})
+            self.bus.publish(name, data)
+            self.assertFalse(self.watch.illegal_aboard)
+
+
+class MoodForNewEventsTests(unittest.TestCase):
+    def setUp(self):
+        from tests.test_mood import MoodBase
+        self.m = MoodBase("setUp")
+        self.m.setUp()
+
+    def tearDown(self):
+        self.m.tearDown()
+
+    def test_scores_and_lines(self):
+        m = self.m
+        b = m.engine.score
+        m.send("CargoScanTense", {"neutraliser": True}, "low")
+        self.assertEqual(m.engine.score, b)
+        self.assertEqual(m.said, [])                     # silent: the payoff line (passed or caught) must not hit the speaking gap
+        m.send("CargoScanPassed", {"neutraliser": False}, "low")
+        self.assertGreater(m.engine.score, b)
+        self.assertEqual(len(m.said), 1)
+        m.clock.wait(10)
+        mid = m.engine.score
+        m.send("CargoScanPassed", {"neutraliser": True}, "low")
+        self.assertGreater(m.engine.score, mid)
+        before = m.engine.score
+        m.send("ShipCleaned", {}, "low")
+        self.assertGreater(m.engine.score, before)
+
+    def test_slider_and_events_exist(self):
+        from ui.settings_model import GOT_AWAY
+        from core.settings import DEFAULTS
+        self.assertIn(120, [v for _, v in GOT_AWAY])
+        self.assertEqual(DEFAULTS["personality"]["got_away_seconds"], 120)
+        from ui.hologram import REACTIONS
+        for n in ("CargoScanPassed", "ShipCleaned"):
+            self.assertIn(n, REACTIONS)
+        raw = json.loads((__import__("core.paths", fromlist=["x"]).VOICEPACKS_DIR / "default" / "personality.json").read_text(encoding="utf-8"))
+        for base in ("React_ScanPassed", "React_ScanFooled"):
+            for suf in ("", "_Neutral", "_Close", "_Sarcastic", "_Frustrated"):
+                self.assertTrue(raw.get(base + suf))

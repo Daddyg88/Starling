@@ -55,6 +55,7 @@ class Page:
 # ---------------------------------------------------------------------------
 VOLUME = [("Mute", 0)] + [("%d%%" % v, v) for v in range(10, 101, 10)]
 SPEED = [("Very slow", -6), ("Slow", -3), ("Normal", 0), ("Fast", 3), ("Very fast", 6)]
+GOT_AWAY = [("30 seconds", 30), ("1 minute", 60), ("2 minutes", 120), ("3 minutes", 180), ("5 minutes", 300)]
 MOOD_LEVELS = [("1 - just arrived", 1), ("2", 2), ("3 - middle", 3), ("4", 4), ("5 - nearly the next mood", 5)]
 MOODS = [("Infatuated (head over heels)", "Infatuated"), ("Close (very happy, loving)", "Close"), ("Friendly", "Friendly"),
          ("Neutral (calm, professional)", "Neutral"), ("Sarcastic (sassy)", "Sarcastic"), ("Frustrated", "Frustrated"),
@@ -590,6 +591,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Only used when Mood control is Fixed"),
             Field("personality.mood_level", "Fixed mood level (1-5)", "choice", MOOD_LEVELS,
                   help="Only used when Mood control is Fixed. Each mood has 5 steps: 1 = just arrived, 5 = nearly the next mood up (the friendliest)"),
+            Field("personality.got_away_seconds", "Crime: how long until she says we got away", "choice", GOT_AWAY,
+                  help="Law and Disorder: a new crime is unconfirmed until an authority scans you. The game writes nothing when it clears, so if nothing confirms it for this long she decides you got away with it (she is relieved and enjoys it a little). Shorter = quicker, but she may cheer too early"),
             Field("personality.remarks", "Extra comments", "choice", REMARKS,
                   help="How often she adds a comment after a line"),
             Field("brain.enabled", "Her brain: answers to almost anything", "toggle",

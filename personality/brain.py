@@ -1004,8 +1004,16 @@ class Brain:
     def _do_cleaned(self, item, found, tidy):
         """'I cleaned my ship': the game writes nothing to the journal when a Record Cleaner works, so this is how she finds out. It ends the
         'being wanted' mood drain for the ship you are flying (journal/notoriety.py)."""
-        from journal.notoriety import clear_current_ship
-        clear_current_ship(self._state())
+        from journal.notoriety import clear_current_ship, ship_is_wanted
+        state = self._state()
+        was_wanted = ship_is_wanted(state)
+        clear_current_ship(state)
+        callback = getattr(self, "on_cleaned", None)
+        if was_wanted and callback is not None:
+            try:
+                callback()                       # the mood engine counts it as relief (event ShipCleaned)
+            except Exception:
+                pass
         return self._say_pool("Brain_Cleaned", {}, remember=False)
 
     def _do_service(self, item, found, tidy):

@@ -252,6 +252,9 @@ class App:
         from journal.crime_watch import CrimeWatch
         self.crime_watch = CrimeWatch(self.bus, self.settings)       # "did you get away with it?" (Law and Disorder)
         self.crime_watch.attach()
+        from journal.crime_watch import ScanWatch
+        self.scan_watch = ScanWatch(self.bus, self.settings, modules_provider=lambda: getattr(self.state, "modules", None))
+        self.scan_watch.attach()
         self.mood.start_timer()                 # ends her temporary moods on time
         from personality.favourite_ship import FavouriteShip
         self.favourite_ship = FavouriteShip(
@@ -373,6 +376,7 @@ class App:
         self.brain = Brain(self.speech, self.dialogue, self.settings, state_provider=lambda: self.state, chitchat=self.chitchat,
                            facts=getattr(self.ask, "facts", None), mining=self.miner, prices=self.prices, ask=self.ask, merit=self.merit, services=self.services, stats=self.stats,
                            profile=self.profile, llm=self.llm, lookup=self.lookup, unanswered=self.unanswered, people=self.people, ships=ShipInfo())
+        self.brain.on_cleaned = lambda: self.bus.publish("ShipCleaned", {}, "low")
         return True
 
     def cpu_is_free(self):
@@ -1278,6 +1282,8 @@ class App:
     # ---- shutting down ----
     def stop(self):
         self._stopping = True
+        if getattr(self, "scan_watch", None) is not None:
+            self.scan_watch.stop()
         if getattr(self, "crime_watch", None) is not None:
             self.crime_watch.stop()
         if getattr(self, "jump_countdown", None) is not None:
