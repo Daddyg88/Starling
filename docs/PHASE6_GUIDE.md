@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.234 - Facts and lore while she gets ready
+
+In the stream intro, a quiet-chat filler is now, about half the time, a fact she already knows: a lead-in (StreamIntro_Tidbit, names
+what she is doing) and then one line from Fact_Elite, Fact_Real, Fact_Planets, Witch_Space_Lore or an answer from
+config/knowledge/elite.json (about 1 time in 5). Facts over 200 characters are skipped. Setting: streaming.intro_facts (default on).
+The code is streaming/wiring.py make_tidbit and streaming/intro.py _filler. NOT TESTED in the real game.
+
 ## 0.96.233 - Better stream intro, and a star on stream
 
 **Matching clips.** The intro pretends she is getting ready. Her three "activities" are now tied to real hologram clips:

@@ -481,6 +481,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Say 'start ten minute intro' (or 'start a five minute intro') before you go live. She waits a quiet minute, then pretends to get ready while answering every chat message, then says she is ready. Say 'stop the intro' or 'I'm ready' to end it early. Needs 'Let chat talk to Starling' on"),
             Field("streaming.intro_wait", "Intro: quiet time first", "choice", [("30 seconds", 30), ("1 minute", 60), ("2 minutes", 120)],
                   help="How long she stays quiet after you start the intro before she begins chatting"),
+            Field("streaming.intro_facts", "Intro: tell Elite facts and lore while getting ready", "toggle",
+                  help="When chat is quiet during the stream intro she sometimes says an Elite Dangerous fact, a bit of lore or a fact about space (from the ones she already knows) while she pretends to get ready, instead of only grumbling about her hair. Off = only getting-ready lines"),
             Field("streaming.intro_ai", "Intro: write replies with the AI chat model", "toggle",
                   help="On = the local AI chat model writes each reply (needs it installed under Personality). Off, or too slow = she uses her ready-made lines instead"),
             Field("streaming.hold_max", "Most questions held at once", "choice", [("2", 2), ("3", 3), ("4", 4), ("5", 5), ("6", 6)],

@@ -37,6 +37,51 @@ def asks_key(times, settings):
     return "StreamChat_Asks"
 
 
+TIDBIT_POOLS = ("Fact_Elite", "Fact_Real", "Fact_Planets", "Witch_Space_Lore")     # what she already knows, in her own voice pack
+TIDBIT_MAX = 200                  # facts longer than this many characters are too long to drop in while she "gets ready"
+
+
+def make_tidbit(app):
+    """() -> one spoken fact or bit of lore she already knows (her fact pools, the witch space lore and the Elite answers in config/knowledge/elite.json).
+    Nothing is made up here. A fact is not told twice in a row (her line picker remembers the recent ones)."""
+    import json
+    import random
+    from core import paths
+    held = {"extra": None, "recent": []}
+
+    def elite_answers():
+        if held["extra"] is None:
+            found = []
+            try:
+                with open(paths.CONFIG_DIR / "knowledge" / "elite.json", encoding="utf-8") as f:
+                    data = json.load(f)
+                entries = data if isinstance(data, list) else data.get("entries", [])
+                found = [str(e.get("a", "")).strip() for e in entries if isinstance(e, dict)]
+            except (OSError, ValueError):
+                log.exception("Could not read the Elite answers for the intro facts")
+            held["extra"] = [t for t in found if 20 <= len(t) <= TIDBIT_MAX]
+        return held["extra"]
+
+    def tidbit():
+        dialogue = getattr(app, "dialogue", None)
+        options = [pool for pool in TIDBIT_POOLS if dialogue is not None and dialogue.pool(pool, "", False, False)]
+        rng = random.Random()
+        extras = elite_answers()
+        if extras and (not options or rng.random() < 0.2):
+            fresh = [t for t in extras if t not in held["recent"]] or extras
+            text = rng.choice(fresh)
+            held["recent"] = (held["recent"] + [text])[-20:]
+            return text
+        for _ in range(4):
+            if not options:
+                return None
+            line = dialogue.pick(rng.choice(options), "", False, False)
+            if line is not None and len(line.text) <= TIDBIT_MAX and "{" not in line.text:
+                return line.text
+        return None
+    return tidbit
+
+
 def make_intro(app, narrator, free):
     """The 'ten minute intro' (streaming/intro.py) tied to her voice, the local AI model and the hologram."""
     from core.identity import personalise
@@ -59,7 +104,7 @@ def make_intro(app, narrator, free):
         if bus is not None:
             bus.publish(name)
 
-    return StreamIntro(app.settings, narrator.say, say_text, ask_llm, free, publish)
+    return StreamIntro(app.settings, narrator.say, say_text, ask_llm, free, publish, tidbit=make_tidbit(app))
 
 
 def show_comment(app, user, text, bridge=None):

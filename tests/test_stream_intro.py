@@ -282,3 +282,77 @@ class MatchesTheHologramTests(unittest.TestCase):
             self.assertNotIn(clip, hologram.NAUGHTY_CLIPS)
         self.assertGreaterEqual(len(pack["StreamIntro_Flirt"]), 10)
         self.assertGreaterEqual(len(pack["StreamIntro_End"]), 6)
+
+
+class TidbitTests(unittest.TestCase):
+    """0.96.233: when chat is quiet she sometimes tells an Elite fact or bit of lore while she 'gets ready'."""
+
+    def rig(self, tidbit, **extra):
+        r = Rig()
+        r.intro.tidbit = tidbit
+        for key, value in extra.items():
+            r.intro.settings[key] = value
+        r.intro.rng = random.Random(5)
+        return r
+
+    def test_a_filler_can_be_a_fact_with_a_lead_in_about_what_she_is_doing(self):
+        r = self.rig(lambda: "Beagle Point is far away.")
+        r.intro.start()
+        r.run(61)
+        r.run(900)
+        self.assertIn("Beagle Point is far away.", r.texts)
+        leads = [f for k, f in r.keys if k == "StreamIntro_Tidbit"]
+        self.assertTrue(leads)
+        self.assertTrue(all(f["activity"] in I.ACTIVITIES for f in leads))
+        self.assertTrue(any(k.startswith("StreamIntro_Filler_") for k, _ in r.keys))      # and still some ordinary getting-ready lines
+        self.assertEqual(len([e for e in r.events if e in ("IntroHair", "IntroMirror", "IntroSuit")]) >= len(leads), True)
+
+    def test_the_lead_in_comes_before_the_fact(self):
+        order = []
+        r = Rig()
+        r.intro.tidbit = lambda: "A fact."
+        r.intro.say_key = lambda k, f=None: order.append(k)
+        r.intro.say_text = lambda t: order.append("text:" + t)
+        r.intro.rng = random.Random(5)
+        r.intro.start()
+        r.run(61)
+        r.run(900)
+        i = order.index("text:A fact.")
+        self.assertEqual(order[i - 1], "StreamIntro_Tidbit")
+
+    def test_switched_off_or_nothing_to_say_means_only_getting_ready_lines(self):
+        for r in (self.rig(lambda: "A fact.", **{"streaming.intro_facts": False}), self.rig(lambda: None), self.rig(None)):
+            r.intro.start()
+            r.run(61)
+            r.run(600)
+            self.assertEqual(r.texts, [])
+            self.assertFalse(any(k == "StreamIntro_Tidbit" for k, _ in r.keys))
+
+    def test_a_broken_fact_source_never_stops_the_intro(self):
+        def boom():
+            raise RuntimeError("no facts")
+        r = self.rig(boom)
+        r.intro.start()
+        r.run(61)
+        self.assertIn("ended", r.run(600))
+
+    def test_the_real_fact_source(self):
+        import json
+        from streaming import wiring
+        from tests.test_dialogue import real_dialogue
+
+        class App:
+            dialogue = real_dialogue()
+        tidbit = wiring.make_tidbit(App())
+        seen = set()
+        for _ in range(60):
+            text = tidbit()
+            self.assertTrue(text)
+            self.assertLessEqual(len(text), wiring.TIDBIT_MAX)
+            self.assertNotIn("{", text)
+            seen.add(text)
+        self.assertGreater(len(seen), 30)                       # plenty of different ones, not the same few
+        with open("voicepacks/default/streaming.json") as f:
+            lead = json.load(f)["StreamIntro_Tidbit"]
+        self.assertGreaterEqual(len(lead), 6)
+        self.assertTrue(all("{activity}" in line for line in lead))

@@ -45,6 +45,7 @@ GROUPS = {
 }
 ACTIVITIES = tuple(a for _event, acts in GROUPS.values() for a in acts)
 FLIRT_EVENT = "IntroFlirt"       # a wink, a flirty look, a blush or a giggle
+TIDBIT_CHANCE = 0.5             # how often a quiet-chat filler is an Elite fact or bit of lore (told while she gets ready) instead of only a getting-ready line
 FLIRT_CHANCE = 0.3               # how often an ordinary-line reply (no AI) is a flirty one
 BOT_NAMES = ("nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "soundalerts", "commanderroot", "sery_bot")
 
@@ -77,9 +78,10 @@ class StreamIntro:
     """say_key(key, fields), say_text(text): her voice. ask_llm(messages) -> text or None. free() -> True when she may speak.
     publish(event_name): tells the hologram (so she plays a 'getting ready' clip)."""
 
-    def __init__(self, settings, say_key, say_text, ask_llm=None, free=None, publish=None, clock=time.monotonic, rng=None):
+    def __init__(self, settings, say_key, say_text, ask_llm=None, free=None, publish=None, clock=time.monotonic, rng=None, tidbit=None):
         self.settings = settings
         self.say_key, self.say_text, self.ask_llm = say_key, say_text, ask_llm
+        self.tidbit = tidbit                     # () -> one spoken Elite fact or bit of lore, or None (streaming/wiring.py)
         self.free = free or (lambda: True)
         self.publish = publish or (lambda name: None)
         self.clock = clock
@@ -198,7 +200,7 @@ class StreamIntro:
             self.last_spoke = self.clock()
             return "replied"
         if now >= self.next_filler:
-            self._say_line("StreamIntro_Filler", {})
+            self._filler()
             self.last_spoke = now
             self.next_filler = now + self.rng.uniform(*FILLER_GAP)
             self._act()
@@ -212,6 +214,24 @@ class StreamIntro:
         self.group = self.rng.choice(groups)
         self.activity = self.rng.choice(GROUPS[self.group][1])
         return self.activity
+
+    def _filler(self):
+        """When chat is quiet: sometimes an Elite fact or bit of lore (a short lead-in about what she is doing, then the fact), otherwise a getting-ready line."""
+        fact = None
+        if self.tidbit is not None and self.option("intro_facts", True) and self.rng.random() < TIDBIT_CHANCE:
+            try:
+                fact = self.tidbit()
+            except Exception:
+                log.exception("The intro could not find a fact to tell")
+        if not fact:
+            self._say_line("StreamIntro_Filler", {})
+            return
+        self._new_activity()                                              # the lead-in names what she is doing, and its clip plays afterwards
+        self._say_line("StreamIntro_Tidbit", {"activity": self.activity}, grouped=False)          # "While I'm fixing my hair, here's one for you."
+        try:
+            self.say_text(fact)
+        except Exception:
+            log.exception("A stream intro fact could not be said")
 
     def _act(self):
         """Tells the hologram to play the clip that goes with what she just said she is doing."""

@@ -455,5 +455,15 @@
   "Wow, {user}, {bits} bits! You're going to make me cry on stream. Thank you.",
   "{user}, {bits} bits? You absolute star. I adore you. Don't tell the others.",
   "{bits} bits! {user}, you've made my whole week. Thank you, thank you."
+ ],
+ "StreamIntro_Tidbit": [
+  "While I'm {activity}, here's something for you.",
+  "Since I'm {activity}, let me tell you something.",
+  "Keep chat busy, I'm {activity}. Fun fact coming.",
+  "I'm {activity}, so here's a little something to enjoy.",
+  "Give me a moment, I'm {activity}. Listen to this.",
+  "Still {activity}. Here's one you might not know.",
+  "Right, I'm {activity}, so you get a fact.",
+  "While I'm {activity}, a little lore for you."
  ]
 }
