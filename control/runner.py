@@ -835,7 +835,10 @@ class CommandRunner:
             if back is not None:
                 strokes = dict(strokes)
                 strokes[opposite] = back
-        can_press_ahead = opposite in strokes and self.settings.get("subtarget.press_ahead", False)
+        # Her own red alert run never presses ahead (0.96.235): the game answered 27 quick presses with about one answer, then trickled the
+        # rest out over ten seconds, so she overshot and gave up on 13 of 21 runs. One careful press per answer stops exactly on the part.
+        can_press_ahead = (opposite in strokes and self.settings.get("subtarget.press_ahead", False)
+                           and not getattr(self, "auto_run", False))
         retried = False
         for number in range(self.SUBSYSTEM_PRESSES):
             if number == self.SLOW_PRESSES and can_press_ahead:

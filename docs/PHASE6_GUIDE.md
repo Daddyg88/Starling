@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.235 - Red alert power plant targeting
+
+control/runner.py _subsystem_walk: `can_press_ahead` is now False whenever the run is her own (auto_run, the red alert auto power plant), even if
+settings subtarget.press_ahead is on. Why: in the logs the press-ahead walk sent 27 presses, read about 1 answer, then the game trickled the
+rest out; 50 of 114 runs ended with the part not found. The careful walk presses once per journal answer and stops on the part.
+Your own voice command still follows the "press ahead" switch (off by default; turn it off if sub targeting by voice is unreliable). NOT TESTED in the real game.
+
 ## 0.96.234 - Facts and lore while she gets ready
 
 In the stream intro, a quiet-chat filler is now, about half the time, a fact she already knows: a lead-in (StreamIntro_Tidbit, names

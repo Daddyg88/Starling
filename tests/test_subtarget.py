@@ -263,7 +263,7 @@ class PressAhead(unittest.TestCase):
     """0.88.3: on a ship with many parts she presses ahead without waiting for each answer, then steps back over the extra presses.
     The fake game answers each key only after 0.55 s of fake time, like the real journal."""
 
-    def run_lagged(self, phrase, order, lag=0.55, start=None, drop_every=0):
+    def run_lagged(self, phrase, order, lag=0.55, start=None, drop_every=0, auto=False):
         t = test_macros.MacroTests()
         r = t.build()
         r.settings.set("subtarget.press_ahead", True)               # off by default now (0.92.8); these tests are about how it works when on
@@ -307,7 +307,7 @@ class PressAhead(unittest.TestCase):
         r.sleep = sleep
         t.sender.send = send
         with self.assertLogs("starling", level="INFO"):
-            outcome = r.run_text(phrase)[0]
+            outcome = r.run_text(phrase, auto=auto)[0]
         deliver()
         return outcome, presses, clock[0], state
 
@@ -328,6 +328,21 @@ class PressAhead(unittest.TestCase):
         one_by_one = 18 * 0.65                     # 18 presses at about 0.65 s each in the old way
         self.assertLess(seconds, one_by_one * 0.75)
         self.assertIn("Key_P", presses)            # it stepped back over the extra presses
+
+    def test_her_own_red_alert_run_never_presses_ahead(self):
+        """0.96.235: the red alert auto-targeting is the careful one-by-one walk even with the press-ahead switch on. On a real ship the game answered
+        27 quick presses with about one answer, then trickled the rest out for ten seconds, so she overshot (13 of 21 runs in a tester's log)."""
+        order = self.big_ship()
+        outcome, presses, _seconds, state = self.run_lagged("sub target the power plant", order, auto=True)
+        self.assertEqual(outcome.status, "done")
+        self.assertTrue(subsystems.matches("powerplant", state.target_subsystem, state.target_subsystem_readable))
+        self.assertNotIn("Key_P", presses)                      # it never had to step back: it never went past the part
+        self.assertEqual(presses.count("Key_N"), 19)            # one careful press for each part, no more
+
+    def test_the_voice_command_still_follows_the_switch(self):
+        order = self.big_ship()
+        _outcome, presses, _seconds, _state = self.run_lagged("sub target the power plant", order)
+        self.assertIn("Key_P", presses)
 
     def test_ends_on_the_right_part_whatever_the_lag(self):
         order = self.big_ship()
