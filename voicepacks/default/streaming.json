@@ -54,7 +54,19 @@
   "A new sub! Hello {user}. The crew just got bigger and the jokes just got worse.",
   "Thank you for subscribing, {user}. You have excellent taste in ships and streamers.",
   "{user} just joined the crew. Welcome, take any seat that isn't the Commander's.",
-  "New subscriber alert: {user}. I'll tell the engines to be nice to you."
+  "New subscriber alert: {user}. I'll tell the engines to be nice to you.",
+  "{user}, you subscribed? You really do like me. I'm not blushing, you are.",
+  "A new sub! {user}, you have excellent taste. In streamers, I mean. Obviously.",
+  "{user}, thank you for subscribing. I'll try to deserve all this attention.",
+  "{user} just subscribed, and it's all because of my good looks. Ahem. And the Commander's flying.",
+  "Welcome, {user}! You came here for me, didn't you? Don't answer that. Thank you.",
+  "A sub from {user}. Please, sit closer. The seat next to me is yours.",
+  "{user}, you're going to spoil me. Don't stop.",
+  "Oh, {user}! A subscription? For little old me? Thank you.",
+  "New sub! {user}, you've made my whole evening. I might actually glow.",
+  "{user}, thank you. I'll make sure you get my best side. I only have good sides.",
+  "{user} subscribed. I'm flattered, I'm flustered, and I'm very, very happy.",
+  "Welcome to the crew, {user}. I'll save you a smile."
  ],
  "StreamEvent_Sub_Sarcastic": [
   "{user} subscribed. Voluntarily. Interesting life choices.",
@@ -78,7 +90,14 @@
   "Month {months} for {user}! You're basically crew now.",
   "{user}, {months} months. I've seen asteroids with less staying power. Thank you!",
   "A resub from {user}, {months} months in. Thank you for coming back every time.",
-  "{months} months of {user}. The flight deck would not be the same without you."
+  "{months} months of {user}. The flight deck would not be the same without you.",
+  "{user}, back again for {months} months? You can't stay away from me, can you.",
+  "{user} resubscribed. {months} months of this. You must really like looking at me.",
+  "{months} months, {user}! I'm touched. Truly. Come here, I'll blow you a kiss.",
+  "Look who's back, it's {user}! {months} months and still keeping me company. Thank you.",
+  "Thank you for {months} months, {user}. You're my favourite kind of regular.",
+  "{user}, {months} months. I'd say it's love, but the Commander is listening.",
+  "Aw, {user}, {months} months with me! I'm spoiled and I know it."
  ],
  "StreamEvent_Resub_Long": [
   "{months} months, {user}! That's a proper veteran. Thank you for being here all this time.",
@@ -102,7 +121,14 @@
   "{user} just gifted subs. That's generous, thank you.",
   "Gift subs from {user}. Somebody's day just got better.",
   "Thank you {user}, for gifting. Spreading the love, I see.",
-  "{user} gave subs away. That's how you make friends."
+  "{user} gave subs away. That's how you make friends.",
+  "{user} gifted a sub! Someone is getting a lovely surprise, and so am I.",
+  "{user}, gifting a sub? You're so generous. Do that again and I might hug the screen.",
+  "Oh, {user} is giving subs away. Such a charmer. Thank you.",
+  "A gift from {user}! You're a sweetheart. Someone is very lucky.",
+  "{user}, you're spoiling my chat. And me. Thank you.",
+  "A gifted sub from {user}. You have lovely manners and wonderful taste.",
+  "{user} gave a sub! Be careful, I might start to expect this."
  ],
  "StreamEvent_Gift_Big": [
   "{user} just gifted {amount} subs! Everyone get in line, it's raining subscriptions!",
@@ -111,7 +137,12 @@
   "{user} is gifting {amount} subs. The Commander's crew just got a lot bigger. Thank you!",
   "{user} gifted {amount} subs! Absolute legend. Thank you!",
   "{amount} gift subs from {user}. Chat, say thank you, that's seriously kind.",
-  "{user} is handing out {amount} subs like they're free. They are not. Thank you!"
+  "{user} is handing out {amount} subs like they're free. They are not. Thank you!",
+  "{user} just gifted {amount} subs! Oh my goodness. I need a moment. You're amazing.",
+  "{amount} gifted subs from {user}! Chat, give them a round of applause. I'm blushing.",
+  "{user}, {amount} subs? You're incredible. You're adored. Thank you.",
+  "Wow, {amount} gifted subs from {user}. I'm speechless. That never happens.",
+  "{user} has gifted {amount} subs. I'm going to remember this forever."
  ],
  "StreamEvent_Gift_Sarcastic": [
   "{user} gifted {amount} sub. Someone's showing off. I approve."
@@ -131,14 +162,22 @@
   "Raid incoming from {user}, {viewers} strong. Welcome in, raiders, find a seat.",
   "{user} brought {viewers} friends. Hello everyone, don't mind the ship, she's friendly.",
   "A raid! {user} and {viewers} raiders. Welcome aboard, the kettle is on.",
-  "{viewers} raiders from {user}. Greetings, new faces. Mind the gap."
+  "{viewers} raiders from {user}. Greetings, new faces. Mind the gap.",
+  "A raid from {user}, with {viewers} viewers! Welcome, everyone. Yes, I'm worth the trip.",
+  "{user} is raiding with {viewers} people! Welcome, lovelies. Sit down, get comfy, look at me.",
+  "Raid from {user}! {viewers} new faces. Hello, hello, I hope you like what you see.",
+  "{user} brought {viewers} friends! You shouldn't have. Please stay. Please.",
+  "Welcome, raiders! I hope {user} told you I'm the best part of the stream."
  ],
  "StreamEvent_Raid_Big": [
   "Massive raid! {user} just brought {viewers} viewers. Chat, make some room!",
   "{user} is raiding with {viewers}! That's a whole fleet. Welcome, everyone, it's about to get loud.",
   "Wow. {viewers} raiders from {user}. Commander, I did not clear this many docking slots.",
   "{user} just raided with {viewers} viewers! That's a proper crowd. Welcome, everyone!",
-  "Wow, {viewers} raiders from {user}. Hello, hello, make yourselves at home!"
+  "Wow, {viewers} raiders from {user}. Hello, hello, make yourselves at home!",
+  "{user} raided with {viewers} people! Hello everyone! Oh, so many of you. I need to sit down.",
+  "{viewers} raiders from {user}! Welcome, welcome. I'll try to look my best. I'm already in my best.",
+  "A huge raid from {user}! Hello, all of you. Let me look at you. Aren't you handsome and lovely."
  ],
  "StreamEvent_Raid_Sarcastic": [
   "Oh, a raid from {user}. {viewers} new people who didn't know what they were getting into. Welcome."
@@ -154,7 +193,10 @@
   "Watch streak! {user}, {streak} streams in a row. You're a legend.",
   "{streak} streams in a row for {user}. I'd say get some sleep but I'm glad you're here.",
   "{user} has watched {streak} streams in a row. That's dedication.",
-  "A {streak} stream streak for {user}. Thank you for always showing up."
+  "A {streak} stream streak for {user}. Thank you for always showing up.",
+  "{user} is on a {streak} stream watch streak! You really can't stay away from me. I like that.",
+  "{streak} streams in a row, {user}? You're devoted. Thank you, I notice.",
+  "{user}, {streak} streams without missing one. I'm flattered, truly."
  ],
  "StreamEvent_Streak_Sarcastic": [
   "{user} has watched {streak} streams in a row. Concerning, but flattering."
@@ -170,7 +212,14 @@
   "A Super Chat from {user}. Thank you, very kind of you.",
   "Thank you for the Super Chat, {user}! You didn't have to.",
   "A Super Chat from {user}. That's really kind, thank you.",
-  "Thank you {user} for the Super Chat. You have my full attention. Well, more than usual."
+  "Thank you {user} for the Super Chat. You have my full attention. Well, more than usual.",
+  "A Super Chat from {user}! You're so sweet. Thank you, you didn't have to. I'm glad you did.",
+  "{user}, a Super Chat? You're going to make me blush on stream. Thank you.",
+  "Thank you for the Super Chat, {user}. You really know how to get a girl's attention.",
+  "{user} sent a Super Chat. Be still my heart. Thank you.",
+  "A Super Chat from {user}! You've made my night. Come closer, I'll tell you a secret.",
+  "{user}, thank you! I'd give you a hug if I had arms. Well, I have a hologram.",
+  "Oh {user}, a Super Chat! You're far too kind to me."
  ],
  "StreamEvent_ChatMessages": [
   "Chat just passed {messages} messages tonight. You lot are busy.",
@@ -262,9 +311,14 @@
   "Is it just me or is this suit shrinking? I'm {activity}."
  ],
  "StreamIntro_End": [
-  "Right, I'm ready. Thanks for keeping me company, chat. Let's go.",
-  "And I'm ready! How do I look? Don't answer that. Let's fly.",
-  "Done, finished, ready. Thanks for the company, everyone."
+  "Right, I'm ready. How do I look? Don't answer that. Let's fly.",
+  "And I'm ready! Thank you for keeping me company, chat. Let's go.",
+  "Done, finished, gorgeous. Thanks for the company, everyone.",
+  "Okay, that's as good as it gets. Let's have a night out in the stars.",
+  "Ready! I did all that for you, you know. Let's go.",
+  "All done. Be honest, was it worth the wait?",
+  "Right, chat, you've had your look at me. Now let's go and see the galaxy.",
+  "Ready when you are, Commander. Chat, stay close."
  ],
  "StreamIntro_Cancel": [
   "Intro finished. I'm ready.",
@@ -278,5 +332,128 @@
  "StreamIntro_Already": [
   "The intro is already running.",
   "I'm already getting ready, Ben."
+ ],
+ "StreamIntro_Begin_Hair": [
+  "Hello chat! Don't look yet, my hair is a disaster. {activity}.",
+  "Hi everyone! Give me a second, I'm {activity}. I want to look good for you.",
+  "Oh, you're all here already! Hold on, I'm {activity}.",
+  "Hello lovelies! Just a moment, I'm {activity}. A girl has standards.",
+  "You're early! I'm {activity}, so no staring. Okay, a little staring.",
+  "Hi chat. I'm {activity}. Pretend you didn't see this."
+ ],
+ "StreamIntro_Begin_Mirror": [
+  "Hello chat! Hold on, I'm {activity}. Nobody look.",
+  "Hi everyone! Almost ready, I'm just {activity}.",
+  "Oh, hello! You caught me {activity}. I want to look perfect for you.",
+  "Hi lovelies! One second, I'm {activity}. Worth the wait, I promise.",
+  "Welcome, chat! I'm {activity}. Yes, I know, I'm already gorgeous.",
+  "Hello! Don't mind me, I'm {activity}. Back in a moment."
+ ],
+ "StreamIntro_Begin_Suit": [
+  "Hello chat! One moment, I'm {activity}. I want everything just right.",
+  "Hi everyone! Hang on, I'm {activity}. This suit does not forgive.",
+  "Oh, you're here! I'm {activity}. Look at me when I'm done, not now.",
+  "Hi lovelies! I'm {activity}. A good first impression takes effort.",
+  "Welcome in! Just {activity}. Nearly ready for my adoring public.",
+  "Hello! Excuse me while I'm {activity}. Back in a flash."
+ ],
+ "StreamIntro_Reply_Hair": [
+  "{user}, hello! Sorry, I'm {activity}. It has a mind of its own.",
+  "Hi {user}! Give me a second, I'm {activity}. Is it too much? Don't answer.",
+  "{user}, you're early! I'm still {activity}. Stop making me nervous.",
+  "Hey {user}, you caught me {activity}. Be nice to me.",
+  "{user}, I'm {activity} for you, you know. Appreciate it.",
+  "Oh {user}, you're sweet. Hold on, I'm {activity}.",
+  "{user}, thank you! One second, I'm {activity}. How does it look from there?",
+  "Hi {user}! I'm {activity}. Tell me honestly, is it working?",
+  "{user}, charming as ever. Wait a moment, I'm {activity}.",
+  "{user}, I can feel you looking. I'm {activity}, so please be patient."
+ ],
+ "StreamIntro_Reply_Mirror": [
+  "{user}, hello! Just a second, I'm {activity}.",
+  "Hi {user}! You're making me blush while I'm {activity}.",
+  "{user}, you caught me {activity}. I'm not vain, I'm thorough.",
+  "Hey {user}! Hold on, I'm {activity}. Nobody does it better.",
+  "{user}, thank you! I'm {activity}. Tell me I look good.",
+  "Oh {user}, flatterer. Give me a moment, I'm {activity}.",
+  "{user}, I'm {activity} and you're distracting me. Keep doing it.",
+  "Hi {user}! Almost there, I'm {activity}. Worth waiting for.",
+  "{user}, you're early! I'm {activity}. A girl needs her moment.",
+  "{user}, is that a compliment? Hold on, I'm {activity}. Say it again."
+ ],
+ "StreamIntro_Reply_Suit": [
+  "{user}, hello! Sorry, I'm {activity}. Everything has to sit just right.",
+  "Hi {user}! Give me a second, I'm {activity}.",
+  "{user}, you're early! I'm still {activity}. No peeking.",
+  "Hey {user}, you caught me {activity}. Be gentle.",
+  "{user}, thank you! Hold on, I'm {activity}. How does it look?",
+  "Oh {user}, you're kind. One moment, I'm {activity}.",
+  "{user}, I'm {activity} for the cameras. And for you, a bit.",
+  "Hi {user}! This suit is fighting me, I'm {activity}. Wish me luck.",
+  "{user}, careful, I'm {activity} and I'm easily distracted by compliments.",
+  "{user}, charming. Wait a moment, I'm {activity}."
+ ],
+ "StreamIntro_Filler_Hair": [
+  "Still {activity}. Almost there, I promise.",
+  "Sorry chat, I'm {activity}. Beauty takes time.",
+  "Nobody look, I'm {activity}.",
+  "Give me a moment, I'm {activity}. It's worth it.",
+  "Is it just me, or is my hair plotting against me? I'm {activity}.",
+  "I'm {activity}. If you're going to stare, at least say something nice.",
+  "One more minute, I'm {activity}. You'll thank me.",
+  "Almost ready, I'm {activity}. You're all so patient, I love it."
+ ],
+ "StreamIntro_Filler_Mirror": [
+  "Still {activity}. Almost ready, chat.",
+  "Sorry everyone, I'm {activity}. I know, I know, I look perfect already.",
+  "Nobody look, I'm {activity}.",
+  "Give me a moment, I'm {activity}. Looking good takes effort.",
+  "I'm {activity}. Tell me I'm worth the wait. Go on.",
+  "Just {activity}. You lot are lucky I care this much.",
+  "One more look, I'm {activity}. Then I'm all yours.",
+  "Almost done, I'm {activity}. I want to be your favourite part of the stream."
+ ],
+ "StreamIntro_Filler_Suit": [
+  "Still {activity}. Nearly there.",
+  "Sorry chat, I'm {activity}. The suit is being difficult.",
+  "Nobody look, I'm {activity}.",
+  "Give me a moment, I'm {activity}. Details matter.",
+  "Is it just me, or does this suit shrink every time? I'm {activity}.",
+  "I'm {activity}. If you must look, look at my good side.",
+  "One more pull, I'm {activity}. Then I'm yours for the evening.",
+  "Almost ready, I'm {activity}. Thank you for being so patient with me."
+ ],
+ "StreamIntro_Flirt": [
+  "{user}, hello you. Stay a while, I like the company.",
+  "Aw, {user}, you came to see me. That's the nicest thing.",
+  "{user}, I can see you smiling from here. Don't stop.",
+  "{user}, careful. Keep that up and I'll start to enjoy the attention.",
+  "Hello {user}. You always know how to make a girl feel looked at.",
+  "{user}, you're a charmer. I'll remember that.",
+  "Ooh, {user}. Say that again, slower.",
+  "{user}, you're making me smile. Don't tell the Commander.",
+  "{user}, I like you. You're welcome in my chat any time.",
+  "Thanks {user}. You're the reason I get dressed up for this.",
+  "{user}, you flatter me. Please carry on.",
+  "Hi {user}! Yes, I'm looking at you. Yes, you."
+ ],
+ "StreamEvent_Cheer": [
+  "{user} cheered {bits} bits! Thank you, you sweetheart.",
+  "Bits from {user}! {bits} of them. You're spoiling me and I love it.",
+  "{user}, thank you for the {bits} bits. You always know how to get my attention.",
+  "{user} cheered! {bits} bits. I'm not blushing. Okay, I'm blushing.",
+  "A cheer from {user}! That's {bits} bits. Thank you, you're lovely.",
+  "Thank you, {user}! {bits} bits. I'll make sure to look extra pretty for you.",
+  "{user} just cheered {bits} bits. Come on, I can't take this much attention. Keep going.",
+  "Oh {user}, {bits} bits! You're too sweet. Thank you.",
+  "{bits} bits from {user}! Chat, did you see that? Someone is a darling.",
+  "{user}, thank you! You have my full attention. And most of my affection."
+ ],
+ "StreamEvent_Cheer_Big": [
+  "{user} cheered {bits} bits! Oh my goodness. You're incredible. Thank you so much.",
+  "{bits} bits from {user}! Chat, I need a moment. That's amazing. Thank you.",
+  "Wow, {user}, {bits} bits! You're going to make me cry on stream. Thank you.",
+  "{user}, {bits} bits? You absolute star. I adore you. Don't tell the others.",
+  "{bits} bits! {user}, you've made my whole week. Thank you, thank you."
  ]
 }

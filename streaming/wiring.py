@@ -141,6 +141,7 @@ def build(app):
         return True
 
     director = ChatDirector(app.settings, lambda: app.state, do_action, do_ask, say, time.monotonic, quiet_provider=quiet, free_provider=free)
+    director.publish = lambda name: app.bus.publish(name) if getattr(app, "bus", None) is not None else None
     bridge = ChatBridge(app.settings, director)
     holder["bridge"] = bridge
     bridge.intro = make_intro(app, narrator, free)

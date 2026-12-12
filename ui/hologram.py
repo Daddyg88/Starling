@@ -85,6 +85,10 @@ REACTION_GROUPS = {              # a made-up reaction kind -> the clips she may 
     "amused": ("laugh", "giggle"),
     "annoyed": ("facepalm", "shrug", "angry"),
     "ready": ("check_mirror", "adjust_suit", "hair_flick2", "idle_alt1", "hair_blow"),     # the stream intro: she is getting ready
+    "hair": ("hair_flick", "hair_flick2"),          # the stream intro (0.96.233): the clip that matches what she says she is doing
+    "mirror": ("check_mirror",),
+    "suit": ("adjust_suit",),
+    "flirt": ("flirty", "wink", "blush", "giggle", "smirk"),     # a flirty look at chat (none of these is one of the "naughty" clips)
 }
 BORED_AFTER = (90.0, 180.0)      # quiet for this long (a random time in this range) and she may get bored
 POSE_GAP = 60.0                  # at least this long between two clips
@@ -97,6 +101,8 @@ GESTURE_GAP = 3.0                # a gesture does not start within this many sec
 REACT_GAP, STARTLE_GAP = 8.0, 5.0       # the least time between two reactions to game events
 REACTIONS = {                    # game event -> (what she does, how likely)
     "IntroGettingReady": ("ready", 1.0),
+    "IntroHair": ("hair", 1.0), "IntroMirror": ("mirror", 1.0), "IntroSuit": ("suit", 1.0), "IntroFlirt": ("flirt", 1.0),
+    "StreamFlirt": ("flirt", 1.0), "StreamBig": ("happy", 1.0),      # a viewer's sub, cheer or Super Chat (streaming/chat.py): a flirty look, or a big happy one
     "DockingGranted": ("nod", 0.7), "DockingDenied": ("shake", 0.9),
     "MissionAccepted": ("nod", 0.5), "MissionCompleted": ("happy", 0.7), "MissionFailed": ("annoyed", 0.8), "MissionAbandoned": ("brow_down", 0.5),
     "RedeemVoucher": ("pleased", 0.3), "SellExplorationData": ("pleased", 0.3), "MultiSellExplorationData": ("pleased", 0.4), "SellOrganicData": ("pleased", 0.3),

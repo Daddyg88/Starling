@@ -2537,6 +2537,24 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.233 - Better stream intro, and a star on stream
+
+**Matching clips.** The intro pretends she is getting ready. Her three "activities" are now tied to real hologram clips:
+hair -> hair_flick / hair_flick2, mirror -> check_mirror, collar and suit -> adjust_suit. The line pool is chosen by the activity
+(StreamIntro_Begin_Hair, StreamIntro_Reply_Mirror, StreamIntro_Filler_Suit ...), and the matching event (IntroHair, IntroMirror, IntroSuit)
+tells the hologram which clip to play after the line. The AI chat model gets the same activity in its prompt.
+
+**Flirty looks.** StreamIntro_Flirt lines and the closing line play IntroFlirt (flirty, wink, blush, giggle or smirk; never the
+"naughty" clips). Subs, resubs, gifts, Super Chats and cheers play StreamFlirt; big gifts (10+), raids, long resubs and big cheers
+(500+ bits) play StreamBig (a happy clip).
+
+**Cheers.** A Twitch cheer is now spoken: StreamEvent_Cheer (StreamEvent_Cheer_Big from 500 bits). The line can say {bits}.
+
+**What she cannot see yet.** Twitch follows and new YouTube subscribers need a login (Twitch EventSub with a token, YouTube OAuth).
+She only reads chat as an anonymous viewer, so these two never reach her. See docs/TODO.md.
+
+NOT TESTED in the real game.
+
 ## 0.96.232 - Gentle on my graphics card
 
 A new switch on the AI chat page: "Gentle on my graphics card" (setting gpu.gentle, off by default, restart needed).

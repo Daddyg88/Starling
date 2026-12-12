@@ -10,6 +10,7 @@ number is turned into a small whole number. Nothing in an event is ever treated 
 import re
 from dataclasses import dataclass
 
+BIG_CHEER = 500                     # this many bits or more is a big cheer (it has its own, bigger-sounding lines)
 MAX_NUMBER = 100000                 # a raid of a million is not something she needs to read out as a million
 
 # the kinds of event, and the line pool each one uses
@@ -20,7 +21,7 @@ KINDS = {
     "raid": "StreamEvent_Raid",                # a raid; amount = viewers
     "streak": "StreamEvent_Streak",            # a viewer's watch streak milestone; amount = streams in a row
     "tip": "StreamEvent_Tip",                  # a YouTube Super Chat / Super Sticker (the amount of money is never read out)
-    # (a Twitch "cheer" is also a StreamEvent, but only for the chat window's feed: it is not in KINDS, so she does not speak about it)
+    "cheer": "StreamEvent_Cheer",              # a Twitch cheer (bits); amount = bits (0.96.233: she now reacts to it, it was only shown in the chat window before)
     "chat_messages": "StreamEvent_ChatMessages",     # chat passed a round number of messages this stream; amount = messages
     "chat_people": "StreamEvent_ChatPeople",         # a round number of different people have chatted this stream; amount = people
 }
@@ -114,12 +115,24 @@ def next_milestone(kind, count, last):
     return reached if reached > last else 0
 
 
+def hologram_event(event):
+    """What the hologram does for this event: 'StreamBig' (a big happy reaction) for big news, 'StreamFlirt' (a flirty look) for the rest."""
+    if (event.kind == "gift" and event.amount >= 10) or (event.kind == "raid" and event.amount >= 50) or (event.kind == "cheer" and event.amount >= BIG_CHEER) \
+            or (event.kind == "resub" and event.amount >= 12) or event.kind == "raid":
+        return "StreamBig"
+    if event.kind in ("sub", "resub", "gift", "tip", "cheer"):
+        return "StreamFlirt"
+    return ""
+
+
 def pick_pool(event):
     """The line pool for an event. Big gifts and big raids have their own, bigger-sounding pools."""
     base = KINDS[event.kind]
     if event.kind == "gift" and event.amount >= 10:
         return base + "_Big"
     if event.kind == "raid" and event.amount >= 50:
+        return base + "_Big"
+    if event.kind == "cheer" and event.amount >= BIG_CHEER:
         return base + "_Big"
     if event.kind == "resub" and event.amount >= 12:
         return base + "_Long"

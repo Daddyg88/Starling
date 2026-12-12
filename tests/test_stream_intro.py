@@ -50,7 +50,7 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(r.run(55), [])
         self.assertEqual(r.keys, [])
         self.assertIn("began", r.run(10))
-        self.assertEqual(r.keys[0][0], "StreamIntro_Begin")
+        self.assertTrue(r.keys[0][0].startswith("StreamIntro_Begin_"))
 
     def test_answers_with_ai_and_adds_name(self):
         r = Rig(ai=lambda m: "welcome to the show")
@@ -80,7 +80,7 @@ class IntroTests(unittest.TestCase):
         r.msg("hi starling")
         r.run(10)
         self.assertEqual(r.texts, [])
-        self.assertIn("StreamIntro_Reply", [k for k, _ in r.keys])
+        self.assertTrue(any(k.startswith(("StreamIntro_Reply", "StreamIntro_Flirt")) for k, _ in r.keys))
 
     def test_commands_not_taken(self):
         r = Rig()
@@ -132,7 +132,7 @@ class IntroTests(unittest.TestCase):
         r.intro.start()
         r.run(61)
         r.run(120)
-        self.assertIn("StreamIntro_Filler", [k for k, _ in r.keys])
+        self.assertTrue(any(k.startswith("StreamIntro_Filler") for k, _ in r.keys))
 
     def test_ends_and_stops_answering(self):
         r = Rig()
@@ -196,3 +196,89 @@ class VoiceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MatchesTheHologramTests(unittest.TestCase):
+    """0.96.233: what she says she is doing is the clip that plays (hair -> hair clips, mirror -> check_mirror, collar -> adjust_suit)."""
+
+    def test_begin_and_filler_match_the_event_that_follows(self):
+        want = {"Hair": "IntroHair", "Mirror": "IntroMirror", "Suit": "IntroSuit"}
+        for seed in range(12):
+            r = Rig()
+            r.intro.rng = random.Random(seed)
+            r.intro.start()
+            r.run(61)
+            r.run(300)
+            pools = [k for k, _ in r.keys if k.startswith(("StreamIntro_Begin_", "StreamIntro_Filler_"))]
+            self.assertTrue(pools)
+            events = [e for e in r.events if e.startswith("Intro") and e != "IntroFlirt"]
+            self.assertEqual(len(pools), len(events))
+            for pool, event in zip(pools, events):
+                self.assertEqual(want[pool.rsplit("_", 1)[1]], event)
+
+    def test_what_she_says_is_one_of_that_groups_phrases(self):
+        r = Rig()
+        r.intro.start()
+        r.run(61)
+        r.run(300)
+        for key, fields in r.keys:
+            if key.startswith("StreamIntro_Filler_") or key.startswith("StreamIntro_Begin_"):
+                group = key.rsplit("_", 1)[1].lower()
+                self.assertIn(fields["activity"], I.GROUPS[group][1])
+
+    def test_ai_reply_plays_the_clip_for_the_activity_in_the_prompt(self):
+        seen = []
+
+        def ai(messages):
+            seen.append(messages[0]["content"])
+            return "hello there"
+        r = Rig(ai=ai)
+        r.intro.start()
+        r.run(61)
+        before = len(r.events)
+        r.msg("hi starling")
+        r.run(10)
+        group = [g for g, (event, acts) in I.GROUPS.items() if r.events[-1] == event]
+        self.assertEqual(len(group), 1)
+        self.assertTrue(any(a in seen[-1] for a in I.GROUPS[group[0]][1]))
+        self.assertGreater(len(r.events), before)
+
+    def test_flirty_reply_plays_a_flirty_look(self):
+        r = Rig(ai=lambda m: None)
+        r.intro.rng = random.Random(3)
+        r.intro.start()
+        r.run(61)
+        flirty = 0
+        for n in range(40):
+            r.msg("hi starling", user="U%d" % n)
+            r.run(10)
+        flirts = [k for k, _ in r.keys if k == "StreamIntro_Flirt"]
+        self.assertTrue(flirts)
+        self.assertGreaterEqual(r.events.count(I.FLIRT_EVENT), len(flirts))
+
+    def test_the_end_line_gets_a_flirty_look(self):
+        r = Rig()
+        r.intro.start()
+        r.run(600)
+        self.assertEqual(r.keys[-1][0], "StreamIntro_End")
+        self.assertEqual(r.events[-1], I.FLIRT_EVENT)
+
+    def test_every_pool_and_clip_exists(self):
+        import json
+        import os
+        from ui import hologram
+        pack = json.load(open("voicepacks/default/streaming.json"))
+        for group, (event, acts) in I.GROUPS.items():
+            for base in ("StreamIntro_Begin_", "StreamIntro_Reply_", "StreamIntro_Filler_"):
+                lines = pack[base + group.capitalize()]
+                self.assertGreaterEqual(len(lines), 6)
+                for line in lines:
+                    self.assertIn("{activity}", line)
+            kind = hologram.REACTIONS[event][0]
+            for clip in hologram.REACTION_GROUPS[kind]:
+                self.assertTrue(os.path.isdir("ui/assets/hologram/clips/" + clip), clip)
+        for clip in hologram.REACTION_GROUPS["flirt"]:
+            self.assertTrue(os.path.isdir("ui/assets/hologram/clips/" + clip), clip)
+            self.assertNotIn(clip, hologram.NAUGHTY_CLIPS)
+        self.assertGreaterEqual(len(pack["StreamIntro_Flirt"]), 10)
+        self.assertGreaterEqual(len(pack["StreamIntro_End"]), 6)

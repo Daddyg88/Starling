@@ -244,6 +244,7 @@ class ChatDirector:
         self.event_last = {}            # kind -> when she last reacted to one
         self.mass_gift = {}             # gifter -> until when the single gift lines that follow a big gift are ignored
         self.chat_messages = 0          # chat messages seen this session (for the chat milestones)
+        self.publish = None             # publish(event_name): tells the hologram to look flirty or happy when she thanks a viewer (set in streaming/wiring.py)
         self.chatters = set()           # different people who have chatted this session
         self.told = {"chat_messages": 0, "chat_people": 0}
 
@@ -478,8 +479,8 @@ class ChatDirector:
 
 
     # ---- subs, raids and milestones (streaming/events.py) ----
-    EVENT_GAP = {"sub": 8.0, "resub": 8.0, "gift": 20.0, "raid": 60.0, "streak": 15.0, "tip": 8.0, "chat_messages": 120.0, "chat_people": 120.0}
-    EVENT_MAX_AGE = {"raid": 600.0, "gift": 300.0, "sub": 300.0, "resub": 300.0, "tip": 300.0, "streak": 180.0,
+    EVENT_GAP = {"sub": 8.0, "resub": 8.0, "gift": 20.0, "raid": 60.0, "streak": 15.0, "tip": 8.0, "cheer": 8.0, "chat_messages": 120.0, "chat_people": 120.0}
+    EVENT_MAX_AGE = {"raid": 600.0, "gift": 300.0, "sub": 300.0, "resub": 300.0, "tip": 300.0, "streak": 180.0, "cheer": 300.0,
                      "chat_messages": 180.0, "chat_people": 180.0}      # a milestone that is no longer news is dropped
     MAX_PENDING = 6
 
@@ -539,10 +540,16 @@ class ChatDirector:
         log.info("reacting to %s from %s", event.kind, event.user)
         self.event_last[event.kind] = now
         fields = {"user": spoken_name(event.user), "amount": event.amount, "months": event.amount, "viewers": event.amount or "a whole crowd of", "streak": event.amount,
-                  "count": event.amount, "people": event.amount, "messages": event.amount, "platform": event.platform}
+                  "count": event.amount, "people": event.amount, "messages": event.amount, "bits": event.amount, "platform": event.platform}
         pool = stream_events.pick_pool(event)
         if self.say(pool, fields) is False and pool != stream_events.KINDS[event.kind]:
             self.say(stream_events.KINDS[event.kind], fields)       # no bigger-sounding pool: the ordinary one
         result = Result("reacted", "event", event.user, event.kind, str(event.amount) if event.amount else "")
         self.log.append(result)
+        look = stream_events.hologram_event(event)
+        if look and self.publish is not None:
+            try:
+                self.publish(look)                                 # a flirty look or a big happy one, played in the quiet after her thank-you
+            except Exception:
+                log.exception("The hologram could not be told about a stream event")
         return result

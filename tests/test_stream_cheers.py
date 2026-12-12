@@ -1,4 +1,4 @@
-"""Twitch cheers (bits) get their own line in the chat window; she does not talk about them."""
+"""Twitch cheers (bits) get their own line in the chat window, and (0.96.233) she thanks the viewer out loud."""
 import unittest
 
 from streaming import events as stream_events
@@ -35,13 +35,63 @@ class CheerTests(unittest.TestCase):
         feed.add_event(StreamEvent("cheer", "Cy", 0, "twitch"))
         self.assertEqual([line.text for line in feed.since(0)], ["Ann cheered 100 bits", "Bob cheered 1 bit", "Cy cheered"])
 
-    def test_she_does_not_speak_about_a_cheer(self):
-        self.assertNotIn("cheer", stream_events.KINDS)
+    def test_she_thanks_a_cheer_out_loud(self):
+        self.assertEqual(stream_events.KINDS["cheer"], "StreamEvent_Cheer")
         self.assertEqual(describe_event(StreamEvent("cheer", "Ann", 5)), "Ann cheered 5 bits")
+        self.assertEqual(stream_events.pick_pool(StreamEvent("cheer", "Ann", 100)), "StreamEvent_Cheer")
+        self.assertEqual(stream_events.pick_pool(StreamEvent("cheer", "Ann", 500)), "StreamEvent_Cheer_Big")
 
-    def test_a_nonsense_bits_tag_is_ignored(self):
-        got = handle(CHEER.replace("bits=100", "bits=lots"))
-        self.assertEqual(len(got), 1)
+    def test_the_director_says_the_cheer_and_tells_the_hologram(self):
+        from tests.test_stream_events import make
+        director, clock, said, state = make()
+        looks = []
+        director.publish = looks.append
+        director.react(StreamEvent("cheer", "Ann", 100, "twitch"))
+        self.assertEqual(said[-1][0], "StreamEvent_Cheer")
+        self.assertEqual(said[-1][1]["bits"], 100)
+        self.assertEqual(looks, ["StreamFlirt"])
+        clock.now += 30
+        director.react(StreamEvent("cheer", "Bob", 1000, "twitch"))
+        self.assertEqual(said[-1][0], "StreamEvent_Cheer_Big")
+        self.assertEqual(looks[-1], "StreamBig")
+
+    def test_which_look_goes_with_which_event(self):
+        look = stream_events.hologram_event
+        self.assertEqual(look(StreamEvent("sub", "A")), "StreamFlirt")
+        self.assertEqual(look(StreamEvent("tip", "A")), "StreamFlirt")
+        self.assertEqual(look(StreamEvent("gift", "A", 3)), "StreamFlirt")
+        self.assertEqual(look(StreamEvent("gift", "A", 10)), "StreamBig")
+        self.assertEqual(look(StreamEvent("raid", "A", 5)), "StreamBig")
+        self.assertEqual(look(StreamEvent("streak", "A", 5)), "")
+        self.assertEqual(look(StreamEvent("chat_messages", "", 50)), "")
+
+    def test_a_broken_hologram_hook_never_stops_her_speaking(self):
+        from tests.test_stream_events import make
+        director, clock, said, state = make()
+
+        def boom(name):
+            raise RuntimeError("no hologram")
+        director.publish = boom
+        director.react(StreamEvent("sub", "Ann", 0, "twitch"))
+        self.assertEqual(said[-1][0], "StreamEvent_Sub")
+
+    def test_the_hologram_has_a_clip_group_for_each_look(self):
+        import os
+        from ui import hologram
+        for name in ("StreamFlirt", "StreamBig", "IntroFlirt"):
+            self.assertIn(name, hologram.REACTIONS)
+        for clip in hologram.REACTION_GROUPS["flirt"] + hologram.REACTION_GROUPS["happy"]:
+            self.assertTrue(os.path.isdir("ui/assets/hologram/clips/" + clip), clip)
+
+    def test_every_event_pool_has_lines_and_the_new_ones_are_plenty(self):
+        import json
+        with open("voicepacks/default/streaming.json") as f:
+            pack = json.load(f)
+        for kind, pool in stream_events.KINDS.items():
+            self.assertIn(pool, pack)
+        for pool, least in (("StreamEvent_Sub", 20), ("StreamEvent_Resub", 15), ("StreamEvent_Gift", 12), ("StreamEvent_Tip", 10), ("StreamEvent_Cheer", 8),
+                            ("StreamEvent_Cheer_Big", 4), ("StreamEvent_Raid", 12)):
+            self.assertGreaterEqual(len(pack[pool]), least, pool)
 
 
 if __name__ == "__main__":

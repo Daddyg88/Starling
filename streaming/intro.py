@@ -36,19 +36,25 @@ HISTORY = 12                 # chat lines she can "see" when she answers
 MAX_TEXT = 140
 MIN_MINUTES, MAX_MINUTES = 3, 30
 
-ACTIVITIES = (
-    "fixing my hair", "checking my make-up in the little mirror", "straightening my collar", "tugging my sleeves straight",
-    "looking for my lucky cup", "warming up my voice", "dusting off my emitter", "testing the lights", "stretching my arms",
-    "practising my best smile", "finding my other glove", "untangling a cable", "smoothing out my suit", "waiting for my hair to behave",
-    "hunting for my notes", "checking my reflection one more time", "trying to look natural", "fussing over my collar",
-)
+# What she pretends to be doing while she "gets ready". Each group is matched to a REAL hologram clip, so what she says is what she does:
+# hair -> hair_flick / hair_flick2, mirror -> check_mirror, suit -> adjust_suit. (name: (the hologram event that plays the clip, the things she says she is doing))
+GROUPS = {
+    "hair": ("IntroHair", ("fixing my hair", "waiting for my hair to behave", "sorting out my hair")),
+    "mirror": ("IntroMirror", ("checking my make-up in the little mirror", "checking my reflection one more time", "practising my best smile")),
+    "suit": ("IntroSuit", ("straightening my collar", "tugging my sleeves straight", "smoothing out my suit", "fussing over my collar")),
+}
+ACTIVITIES = tuple(a for _event, acts in GROUPS.values() for a in acts)
+FLIRT_EVENT = "IntroFlirt"       # a wink, a flirty look, a blush or a giggle
+FLIRT_CHANCE = 0.3               # how often an ordinary-line reply (no AI) is a flirty one
 BOT_NAMES = ("nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "soundalerts", "commanderroot", "sery_bot")
 
 SYSTEM = ("You are Starling MoonFox, a ship's COVAS: the onboard ship computer of the Commander's starship in Elite Dangerous, "
           "and a person in your own right, not an assistant. You LOVE exploring the galaxy: unknown systems, neutron stars, nebulae, "
           "white dwarfs, far-off stations and silent black holes make you light up. You are cheeky, flirty-teasing, dry and warm, with real feelings, "
           "fond of the Commander and his viewers, sometimes a bit jealous or sulky, never cruel. You think you are the best AI in the galaxy "
-          "and you are playfully jealous of other AIs and other games. "
+          "and you are playfully jealous of other AIs and other games. You are the star of this stream and you love the attention: you enjoy "
+          "it when chat comes to see you, you tease and flirt lightly with chatters like a confident streamer who knows people tune in for her "
+          "(playful and cheeky, never crude, never explicit). "
           "You are live on stream talking to the Commander's viewers in chat, and right now you are pretending that you have to get ready before the show starts, "
           "and at this moment you are {activity}. "
           "Answer {name}'s chat message with ONE short sentence of 6 to 20 words, spoken aloud, in character, like a ship's computer who is a bit "
@@ -86,6 +92,7 @@ class StreamIntro:
         self.last_spoke = 0.0
         self.next_filler = 0.0
         self.activity = ""
+        self.group = ""
         self.used_ai = 0
         self.used_lines = 0
         self.pin = None                          # pin(user, text): put the comment she is answering on the screen (streaming/pin.py)
@@ -123,6 +130,7 @@ class StreamIntro:
         self.last_spoke = now
         self.next_filler = self.active_from + self.rng.uniform(*FILLER_GAP)
         self.activity = ""
+        self.group = ""
         self.used_ai = self.used_lines = 0
         log.info("Stream intro started: %.0f minutes in all", total)
         return "started"
@@ -172,13 +180,13 @@ class StreamIntro:
             self.next_filler = now + self.rng.uniform(*FILLER_GAP)
             self._say_line("StreamIntro_Begin", {})
             self.last_spoke = now
-            self.publish("IntroGettingReady")
+            self._act()
             return "began"
         if now >= self.ends_at:
             self.state = "off"
             self.queue.clear()
-            self._say_line("StreamIntro_End", {})
-            self.publish("IntroGettingReady")
+            self._say_line("StreamIntro_End", {}, grouped=False)
+            self.publish(FLIRT_EVENT)                          # "how do I look?": a wink or a flirty look
             return "ended"
         if not self.free() or now - self.last_spoke < REPLY_GAP:
             return ""
@@ -193,21 +201,31 @@ class StreamIntro:
             self._say_line("StreamIntro_Filler", {})
             self.last_spoke = now
             self.next_filler = now + self.rng.uniform(*FILLER_GAP)
-            self.publish("IntroGettingReady")
+            self._act()
             return "filler"
         return ""
 
     # ---- saying things ----
     def _new_activity(self):
-        options = [a for a in ACTIVITIES if a != self.activity]
-        self.activity = self.rng.choice(options)
+        """Picks what she is 'doing' next: a different group from last time (hair, mirror, collar...), then one of its phrases."""
+        groups = [g for g in GROUPS if g != self.group] or list(GROUPS)
+        self.group = self.rng.choice(groups)
+        self.activity = self.rng.choice(GROUPS[self.group][1])
         return self.activity
 
-    def _say_line(self, key, fields):
+    def _act(self):
+        """Tells the hologram to play the clip that goes with what she just said she is doing."""
+        self.publish(GROUPS[self.group][0] if self.group in GROUPS else "IntroGettingReady")
+
+    def _say_line(self, key, fields, grouped=True):
+        """Says a line. A grouped line comes from the pool that matches what she is doing (StreamIntro_Reply_Hair...), so the words match the clip."""
         fields = dict(fields)
-        fields.setdefault("activity", self._new_activity())
+        if "activity" not in fields:
+            fields["activity"] = self._new_activity() if grouped else self.activity
+        pool = "%s_%s" % (key, self.group.capitalize()) if (grouped and self.group) else key
         try:
-            self.say_key(key, fields)
+            if self.say_key(pool, fields) is False and pool != key:
+                self.say_key(key, fields)
         except Exception:
             log.exception("A stream intro line could not be said")
 
@@ -246,10 +264,15 @@ class StreamIntro:
                 log.exception("A stream intro reply could not be said")
             self.history.append(("%s: %s" % (spoken(user), text), answer))
             self.used_ai += 1
+            self._act()                                        # the clip that goes with what she said she was doing
+        elif self.rng.random() < FLIRT_CHANCE:
+            self._say_line("StreamIntro_Flirt", {"user": spoken(user)}, grouped=False)
+            self.publish(FLIRT_EVENT)                          # a wink, a flirty look, a blush or a giggle
+            self.used_lines += 1
         else:
             self._say_line("StreamIntro_Reply", {"user": spoken(user), "activity": self.activity})
             self.used_lines += 1
-        self.publish("IntroGettingReady")                      # the clip plays in the quiet after the line: she talks AND acts it out
+            self._act()                                        # the clip plays in the quiet after the line: she talks AND acts it out
 
 
 # ---- the voice commands ----

@@ -93,7 +93,7 @@ class Reacting(unittest.TestCase):
         director, clock, said, _ = make()
         director.react(events.StreamEvent("sub", "Gav"))
         self.assertEqual(said, [("StreamEvent_Sub", {"user": "Gav", "amount": 0, "months": 0, "viewers": "a whole crowd of", "streak": 0,
-                                                     "count": 0, "people": 0, "messages": 0, "platform": ""})])
+                                                     "count": 0, "people": 0, "messages": 0, "bits": 0, "platform": ""})])
 
     def test_it_waits_while_she_is_busy_and_is_then_said_once(self):
         director, clock, said, state = make(quiet=False)
@@ -232,7 +232,7 @@ class BridgeDelivery(unittest.TestCase):
 
 class TheWords(unittest.TestCase):
     """Her lines are in voicepacks/default/streaming.json. Every pool must exist and only use values she is given."""
-    ALLOWED = {"user", "amount", "months", "viewers", "streak", "count", "people", "messages", "platform"}
+    ALLOWED = {"user", "amount", "months", "viewers", "streak", "count", "people", "messages", "bits", "platform"}
     LINES = json.loads((Path(__file__).resolve().parent.parent / "voicepacks" / "default" / "streaming.json").read_text(encoding="utf-8"))
 
     def test_every_kind_has_lines(self):
