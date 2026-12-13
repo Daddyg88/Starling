@@ -155,3 +155,30 @@ class HologramLookTests(unittest.TestCase):
         for i in range(40):
             holo.tick(powered=True, now=100.0 + i * 0.1)
         self.assertEqual(holo.dark_mix, 0.0)
+
+
+class HologramWindowWiringTests(unittest.TestCase):
+    def test_the_window_never_reaches_for_an_app_it_does_not_have(self):
+        """0.96.240 shipped holo.dark = self.app...; HologramWindow has no app (only HologramFeed does) and the hologram switched itself off."""
+        import ast
+        source = (Path(__file__).resolve().parent.parent / "ui" / "hologram_window.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        window = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "HologramWindow")
+        bad = [n.lineno for n in ast.walk(window) if isinstance(n, ast.Attribute) and n.attr == "app"
+               and isinstance(n.value, ast.Name) and n.value.id == "self"]
+        self.assertEqual(bad, [])
+
+    def test_feed_dark_level_works_and_never_raises(self):
+        from ui.hologram_window import HologramFeed
+
+        class App:
+            def dark_level(self):
+                return 3
+
+        class Broken:
+            def dark_level(self):
+                raise RuntimeError("x")
+
+        self.assertEqual(HologramFeed(App(), lambda: None).dark_level(), 3.0)
+        self.assertEqual(HologramFeed(Broken(), lambda: None).dark_level(), 0.0)
+        self.assertEqual(HologramFeed(object(), lambda: None).dark_level(), 0.0)

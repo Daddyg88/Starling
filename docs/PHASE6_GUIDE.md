@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.243 - Hologram fix
+
+ui/hologram_window.py: the dark level is read through HologramFeed.dark_level() (guarded), not self.app (HologramWindow has none). Fixes the hologram switching itself off from 0.96.240. NOT TESTED in the real game.
+
 ## 0.96.242 - Twitch login
 
 streaming/twitch_login.py: Twitch device-code login (read-only scopes), a 30-second poller for viewers, new followers and the hype train. Settings: Twitch app Client ID, Twitch login (off by default). The token file is data/twitch_login.json (never in diagnostics); switching off deletes it and revokes it. NOT TESTED against real Twitch.

@@ -284,6 +284,13 @@ class HologramFeed:
         pending = getattr(ask, "pending", None) if ask is not None else None
         return bool(pending and pending.get("open"))
 
+    def dark_level(self):
+        """0 to 5: how notorious the ship is (her dark side: redder and more glitchy). Never raises: the hologram must not die over this."""
+        try:
+            return float(self.app.dark_level() or 0)
+        except Exception:
+            return 0.0
+
     def ai_chat(self):
         """Purple: she is in AI chat mode (talking with the AI model, listening for your reply without her name)."""
         if not self.app.settings.get("hologram.ai_colour", True):
@@ -490,7 +497,10 @@ class HologramWindow:
                         else "powered down: a game screen is open (GuiFocus %d)" % focus))
         powered = keep_on or shown_ok
         self._pose_test_step(holo, now)
-        holo.dark = float(getattr(self.app, "dark_level", lambda: 0)() or 0)
+        try:
+            holo.dark = float(self.feed.dark_level())          # the feed has the app; this window does not
+        except Exception:
+            holo.dark = 0.0
         visible = holo.tick(listening=self.feed.listening(), thinking=self.feed.thinking(), powered=powered, ai_chat=self.feed.ai_chat())
         if visible <= 0.03 and not holo.speaking:
             if self._shown:
