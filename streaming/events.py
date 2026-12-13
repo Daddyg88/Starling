@@ -22,6 +22,9 @@ KINDS = {
     "streak": "StreamEvent_Streak",            # a viewer's watch streak milestone; amount = streams in a row
     "tip": "StreamEvent_Tip",                  # a YouTube Super Chat / Super Sticker (the amount of money is never read out)
     "cheer": "StreamEvent_Cheer",              # a Twitch cheer (bits); amount = bits (0.96.233: she now reacts to it, it was only shown in the chat window before)
+    "first": "StreamEvent_First",              # someone's very first message in the channel (Twitch tells us: the first-msg tag)
+    "upgrade": "StreamEvent_Upgrade",          # a gifted sub or a Prime sub that the viewer kept going on their own (Twitch)
+    "subscriber": "StreamEvent_Subscriber",    # the YouTube channel's public subscriber count went up (amount = by how many; no name is known)
     "chat_messages": "StreamEvent_ChatMessages",     # chat passed a round number of messages this stream; amount = messages
     "chat_people": "StreamEvent_ChatPeople",         # a round number of different people have chatted this stream; amount = people
 }
@@ -39,6 +42,22 @@ class StreamEvent:
     user: str = ""
     amount: int = 0
     platform: str = ""        # "twitch" or "youtube" ("" for chat milestones, which are counted here)
+    detail: str = ""          # a little extra for the chat window only (a Super Chat amount, a member level, a mod announcement): never spoken
+
+
+@dataclass(frozen=True)
+class StreamRemoval:
+    """A moderator (or YouTube/Twitch) removed something: one message, everything from one person (a timeout or ban), or the whole chat."""
+    platform: str
+    what: str                 # "message", "user" or "all"
+    msg_id: str = ""
+    user: str = ""            # the person's name (what shows in chat)
+    user_id: str = ""         # their channel id when the platform gives one (YouTube)
+
+
+def detail_text(value, limit=40):
+    """Text for the chat window only: letters, digits and a few money signs, so a viewer cannot slip anything odd into the window."""
+    return re.sub(r"[^A-Za-z0-9_ .,:$\u00a3\u20ac\u00a5+\-]", "", str(value or "")).strip()[:limit]
 
 
 def whole(value, default=0):
@@ -78,6 +97,10 @@ def from_twitch(parsed):
     if what == "raid":
         return StreamEvent("raid", clean(tags.get("msg-param-displayName") or tags.get("display-name") or tags.get("login")),
                            whole(tags.get("msg-param-viewerCount"), 0), "twitch")
+    if what in ("giftpaidupgrade", "primepaidupgrade"):
+        return StreamEvent("upgrade", name, 0, "twitch")
+    if what == "announcement":
+        return StreamEvent("announce", name, 0, "twitch", detail_text(parsed.get("text"), 120))
     if what == "viewermilestone" and tags.get("msg-param-category", "watch-streak") == "watch-streak":
         return StreamEvent("streak", name, whole(tags.get("msg-param-value"), 0), "twitch")
     return None
@@ -90,9 +113,10 @@ def from_youtube(item):
     name = clean(author.get("displayName"))
     kind = snippet.get("type")
     if kind in ("superChatEvent", "superStickerEvent"):
-        return StreamEvent("tip", name, 0, "youtube")
+        details = snippet.get("superChatDetails") or snippet.get("superStickerDetails") or {}
+        return StreamEvent("tip", name, 0, "youtube", detail_text(details.get("amountDisplayString"), 16))
     if kind == "newSponsorEvent":
-        return StreamEvent("sub", name, 0, "youtube")
+        return StreamEvent("sub", name, 0, "youtube", detail_text((snippet.get("newSponsorDetails") or {}).get("memberLevelName"), 25))
     if kind == "memberMilestoneChatEvent":
         months = (snippet.get("memberMilestoneChatDetails") or {}).get("memberMonth")
         return StreamEvent("resub", name, whole(months, 2), "youtube")
@@ -120,7 +144,7 @@ def hologram_event(event):
     if (event.kind == "gift" and event.amount >= 10) or (event.kind == "raid" and event.amount >= 50) or (event.kind == "cheer" and event.amount >= BIG_CHEER) \
             or (event.kind == "resub" and event.amount >= 12) or event.kind == "raid":
         return "StreamBig"
-    if event.kind in ("sub", "resub", "gift", "tip", "cheer"):
+    if event.kind in ("sub", "resub", "gift", "tip", "cheer", "first", "upgrade", "subscriber"):
         return "StreamFlirt"
     return ""
 
@@ -137,3 +161,30 @@ def pick_pool(event):
     if event.kind == "resub" and event.amount >= 12:
         return base + "_Long"
     return base
+
+
+def removal_from_youtube(item):
+    """One YouTube liveChat item -> StreamRemoval (a deleted message or a banned person), or None."""
+    snippet = item.get("snippet") or {}
+    kind = snippet.get("type")
+    if kind == "messageDeletedEvent":
+        message_id = str((snippet.get("messageDeletedDetails") or {}).get("deletedMessageId") or "")
+        return StreamRemoval("youtube", "message", msg_id=message_id) if message_id else None
+    if kind == "userBannedEvent":
+        who = (snippet.get("userBannedDetails") or {}).get("bannedUserDetails") or {}
+        user, user_id = clean(who.get("displayName")) if who.get("displayName") else "", str(who.get("channelId") or "")
+        return StreamRemoval("youtube", "user", user=user, user_id=user_id) if (user or user_id) else None
+    return None
+
+
+def removal_from_twitch(parsed):
+    """A parsed Twitch CLEARMSG (one message deleted) or CLEARCHAT (a timeout, a ban, or the whole chat cleared) -> StreamRemoval, or None."""
+    tags = parsed.get("tags") or {}
+    command = parsed.get("command")
+    if command == "CLEARMSG":
+        message_id = str(tags.get("target-msg-id") or "")
+        return StreamRemoval("twitch", "message", msg_id=message_id, user=clean(tags.get("login"))) if message_id else None
+    if command == "CLEARCHAT":
+        target = str(parsed.get("text") or "").strip()
+        return StreamRemoval("twitch", "user", user=clean(target)) if target else StreamRemoval("twitch", "all")
+    return None

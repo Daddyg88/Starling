@@ -8,7 +8,7 @@ Names and text are cleaned the same way as everything else from chat (no emoji, 
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from streaming.chat import clean_name, tidy
 
@@ -26,6 +26,11 @@ class FeedLine:
     mod: bool = False
     sub: bool = False
     owner: bool = False
+    msg_id: str = ""
+    user_id: str = ""
+    first: bool = False
+    reply_to: str = ""
+    removed: bool = False   # a moderator took it away: the window shows 'message removed' and nobody answers it
     when: float = 0.0      # wall-clock time (for a HH:MM stamp)
 
 
@@ -34,7 +39,7 @@ def describe_event(event):
     who, amount = event.user or "someone", int(event.amount or 0)
     kind = event.kind
     if kind == "sub":
-        return "%s subscribed" % who
+        return "%s subscribed%s" % (who, " (%s)" % event.detail if getattr(event, "detail", "") else "")
     if kind == "resub":
         return "%s resubscribed%s" % (who, " (%d months)" % amount if amount else "")
     if kind == "gift":
@@ -44,7 +49,15 @@ def describe_event(event):
     if kind == "streak":
         return "%s is on a %d stream watch streak" % (who, amount) if amount else ""
     if kind == "tip":
-        return "%s sent a Super Chat" % who
+        return "%s sent a Super Chat%s" % (who, " (%s)" % event.detail if getattr(event, "detail", "") else "")
+    if kind == "upgrade":
+        return "%s is keeping their gifted sub going" % who
+    if kind == "subscriber":
+        return "New YouTube subscriber%s (the channel count went up%s)" % ("s" if amount > 1 else "", " by %d" % amount if amount > 1 else "")
+    if kind == "announce":
+        return "Announcement from %s: %s" % (who, event.detail) if getattr(event, "detail", "") else ""
+    if kind == "first":
+        return ""                 # shown as a [first] mark on their message instead
     if kind == "cheer":
         return "%s cheered %d bit%s" % (who, amount, "" if amount == 1 else "s") if amount else "%s cheered" % who
     return ""                 # chat milestones are counted by the director, not shown here
@@ -56,6 +69,7 @@ class ChatFeed:
         self._seq = 0
         self._lock = threading.Lock()
         self._clock = clock
+        self.revision = 0              # goes up whenever a line is changed after it was added (a removed message): the window redraws
 
     def _add(self, **fields):
         with self._lock:
@@ -71,7 +85,9 @@ class ChatFeed:
             return None
         return self._add(kind="chat", platform=str(getattr(message, "platform", "") or ""), user=clean_name(message.user), text=text,
                          mod=bool(getattr(message, "mod", False)), sub=bool(getattr(message, "sub", False)),
-                         owner=bool(getattr(message, "owner", False)))
+                         owner=bool(getattr(message, "owner", False)), msg_id=str(getattr(message, "msg_id", "") or ""),
+                         user_id=str(getattr(message, "user_id", "") or ""), first=bool(getattr(message, "first", False)),
+                         reply_to=clean_name(getattr(message, "reply_to", "") or "") if getattr(message, "reply_to", "") else "")
 
     def add_event(self, event):
         """A streaming.events.StreamEvent (sub, raid, gift...)."""
@@ -79,6 +95,34 @@ class ChatFeed:
         if not text:
             return None
         return self._add(kind="event", platform=str(getattr(event, "platform", "") or ""), user=event.user or "", text=tidy(text)[:MAX_TEXT])
+
+    def remove(self, removal):
+        """A StreamRemoval: marks the matching chat lines as removed. Returns the lines that were removed (so nothing else answers them)."""
+        what, hit = removal.what, []
+        who, who_id = clean_name(removal.user).lower() if removal.user else "", removal.user_id
+        with self._lock:
+            for index, line in enumerate(self._lines):
+                if line.kind != "chat" or line.removed:
+                    continue
+                if line.platform and removal.platform and line.platform != removal.platform:
+                    continue
+                if what == "all":
+                    match = True
+                elif what == "message":
+                    match = bool(removal.msg_id) and line.msg_id == removal.msg_id
+                else:
+                    match = (bool(who_id) and line.user_id == who_id) or (bool(who) and clean_name(line.user).lower() == who)
+                if match:
+                    changed = replace(line, removed=True)
+                    self._lines[index] = changed
+                    hit.append(line)
+            if hit:
+                self.revision += 1
+        return hit
+
+    def all(self):
+        with self._lock:
+            return list(self._lines)
 
     def since(self, seq=0):
         """Every line newer than `seq`, oldest first (what the window has not drawn yet)."""

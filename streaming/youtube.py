@@ -65,17 +65,18 @@ def parse_messages(page):
         owner = bool(author.get("isChatOwner"))
         mod = owner or bool(author.get("isChatModerator"))
         sub = bool(author.get("isChatSponsor"))
-        found.append(ChatMessage("youtube", author.get("displayName") or "someone", text, mod=mod, sub=sub, owner=owner))
+        found.append(ChatMessage("youtube", author.get("displayName") or "someone", text, mod=mod, sub=sub, owner=owner,
+                                 msg_id=str(item.get("id") or "")[:128], user_id=str(author.get("channelId") or "")[:64]))
     return found
 
 
 def parse_events(page):
-    """A liveChat/messages answer -> list of StreamEvent (Super Chats, new members, member milestones, gifted memberships)."""
-    from streaming.events import from_youtube
+    """A liveChat/messages answer -> list of StreamEvent (Super Chats, new members, member milestones, gifted memberships) and StreamRemoval (deleted messages, bans)."""
+    from streaming.events import from_youtube, removal_from_youtube
     found = []
     for item in (page or {}).get("items") or []:
         try:
-            event = from_youtube(item)
+            event = from_youtube(item) or removal_from_youtube(item)         # deleted messages and bans come through here too
         except (AttributeError, TypeError):
             event = None
         if event is not None:

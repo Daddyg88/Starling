@@ -53,7 +53,7 @@ class TwitchNotices(unittest.TestCase):
         self.assertIsNone(self.event(notice("viewermilestone", display_name="Gav", msg_param_category="something-else", msg_param_value="7")))
 
     def test_other_notices_and_messages_are_ignored(self):
-        self.assertIsNone(self.event(notice("announcement", display_name="Gav")))
+        self.assertEqual(self.event(notice("announcement", display_name="Gav")).kind, "announce")      # shown in the window, never spoken (it is not in KINDS)
         self.assertIsNone(self.event("@display-name=Gav :gav!gav@gav.tmi.twitch.tv PRIVMSG #daddyg88 :!lights"))
 
     def test_names_and_numbers_are_made_safe(self):
@@ -85,7 +85,11 @@ class YouTubeEvents(unittest.TestCase):
     def test_the_amount_of_money_is_never_part_of_the_event(self):
         page = {"items": [{"snippet": {"type": "superChatEvent", "superChatDetails": {"amountDisplayString": "$50.00"}},
                            "authorDetails": {"displayName": "Anna"}}]}
-        self.assertNotIn("50", repr(youtube.parse_events(page)))
+        event = youtube.parse_events(page)[0]
+        self.assertEqual(event.amount, 0)                       # the money is never the event's number, and never in a spoken field
+        self.assertEqual(event.detail, "$50.00")                # it is only a note for the chat window
+        from streaming.feed import describe_event
+        self.assertIn("$50.00", describe_event(event))
 
 
 class Reacting(unittest.TestCase):
@@ -217,7 +221,7 @@ class FakeSource:
 class BridgeDelivery(unittest.TestCase):
     def test_the_bridge_gives_events_to_react_and_messages_to_handle(self):
         director, clock, said, _ = make()
-        bridge = ChatBridge(director.settings, director, source_factory=FakeSource, youtube_factory=FakeSource)
+        bridge = ChatBridge(director.settings, director, source_factory=FakeSource, youtube_factory=FakeSource, stats_factory=FakeSource)
         bridge.submit(events.StreamEvent("sub", "Gav"))
         bridge.submit(msg("!lights"))
         import threading
@@ -253,7 +257,7 @@ class TheWords(unittest.TestCase):
 
     def test_lines_that_need_a_user_have_one_when_formatted(self):
         for key, lines in self.LINES.items():
-            if key.startswith("StreamEvent_") and not key.startswith(("StreamEvent_Chat",)):
+            if key.startswith("StreamEvent_") and not key.startswith(("StreamEvent_Chat", "StreamEvent_Subscriber")):     # a count has no name
                 for text in lines:
                     self.assertIn("{user}", text, text)
 

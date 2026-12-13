@@ -189,6 +189,18 @@ def build(app):
     director.publish = lambda name: app.bus.publish(name) if getattr(app, "bus", None) is not None else None
     bridge = ChatBridge(app.settings, director)
     holder["bridge"] = bridge
+
+    def removed(lines):
+        """A moderator removed these chat lines: if one is on the screen as a pinned comment, take it off."""
+        pin = getattr(app, "chat_pin", None)
+        if pin is None:
+            return
+        if pin.pinned_seq() in {line.seq for line in lines}:
+            pin.clear_manual()
+        auto = getattr(pin, "auto", None)
+        if auto and any(auto.get("user") == line.user and str(auto.get("text", "")).startswith(line.text[:30]) for line in lines):
+            pin.clear_auto()
+    bridge.on_removed = removed
     bridge.intro = make_intro(app, narrator, free)
     bridge.intro.pin = lambda user, text: show_comment(app, user, text, bridge)
     app.stream_intro = bridge.intro

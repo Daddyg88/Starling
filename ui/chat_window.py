@@ -30,6 +30,7 @@ TWITCH = "#B58CFF"              # a soft purple
 YOUTUBE = "#FF7A7A"             # a soft red
 MOD = "#3DFFB0"
 SUB = "#FFB84D"
+FIRST = "#7CE0FF"                # the [first] mark: their very first message in your channel
 EVENT = "#FF9A3D"
 PINNED_BACKGROUND = "#3A2F10"      # the line you clicked, while its comment is on the screen
 PLATFORM_COLOURS = {"twitch": TWITCH, "youtube": YOUTUBE}
@@ -48,6 +49,8 @@ def name_badges(line):
     marks = []
     if getattr(line, "owner", False):
         marks.append("host")
+    if getattr(line, "first", False):
+        marks.append("first")
     if getattr(line, "mod", False):
         marks.append("mod")
     if getattr(line, "sub", False):
@@ -68,7 +71,12 @@ def pieces(line, show_time=True):
         out.append(("name_" + (platform or "none"), line.user))
         for mark in name_badges(line):
             out.append(("badge_" + mark, " [%s]" % mark))
-        out.append(("text", ": " + line.text))
+        if getattr(line, "removed", False):
+            out.append(("event", ": [message removed by a moderator]"))             # a moderator took it away: the words are never shown again
+        elif getattr(line, "reply_to", ""):
+            out.append(("text", ": (to %s) %s" % (line.reply_to, line.text)))
+        else:
+            out.append(("text", ": " + line.text))
     return out
 
 
@@ -77,7 +85,7 @@ def line_at(lines, row):
     if not (0 <= row < len(lines)):
         return None
     line = lines[row]
-    return line if getattr(line, "kind", "") == "chat" and getattr(line, "user", "") and getattr(line, "text", "") else None
+    return line if getattr(line, "kind", "") == "chat" and getattr(line, "user", "") and getattr(line, "text", "") and not getattr(line, "removed", False) else None
 
 
 def font_size(value):
@@ -130,6 +138,7 @@ class ChatWindow:
         self.text = None
         self.status = None
         self._seq = 0
+        self._revision = 0
         self._broken = False
         self._fonts = None
         self._drag = None
@@ -247,6 +256,7 @@ class ChatWindow:
         text.tag_configure("badge_host", foreground=theme.ACCENT, font=(theme.FONT, max(8, size - 3)))
         text.tag_configure("badge_mod", foreground=MOD, font=(theme.FONT, max(8, size - 3)))
         text.tag_configure("badge_sub", foreground=SUB, font=(theme.FONT, max(8, size - 3)))
+        text.tag_configure("badge_first", foreground=FIRST, font=(theme.FONT, max(8, size - 3)))
         text.tag_configure("pinned", background=PINNED_BACKGROUND)
         text.tag_raise("sel")
 
@@ -254,9 +264,15 @@ class ChatWindow:
     def _refresh(self, bridge):
         self._apply_fonts()
         try:
-            self.status.configure(text=str(bridge.status())[:70])
+            extra = str(getattr(bridge, "info", "") or "")
+            self.status.configure(text=(str(bridge.status())[:70] + ("  |  " + extra if extra else ""))[:110])
         except Exception:
             pass
+        revision = getattr(bridge.feed, "revision", 0)
+        if revision != getattr(self, "_revision", 0):
+            self._revision = revision
+            self._redraw(bridge)                             # a moderator removed something: draw it all again so the words are gone
+            return
         lines = bridge.feed.since(self._seq)
         if not lines:
             return
@@ -274,6 +290,25 @@ class ChatWindow:
         if extra > 0:
             text.delete("1.0", "%d.0" % (extra + 1))
             del self._lines[:extra]
+        self._mark_pinned(text)
+        text.configure(state="disabled")
+        if stick:
+            text.see("end")
+
+    def _redraw(self, bridge):
+        """Draws the whole feed again (only when a message was removed, which is rare)."""
+        text = self.text
+        stick = text.yview()[1] >= 0.995
+        text.configure(state="normal")
+        text.delete("1.0", "end")
+        self._lines = []
+        for line in bridge.feed.all()[-MAX_DRAWN:]:
+            if text.index("end-1c") != "1.0":
+                text.insert("end", "\n")
+            for tag, piece in pieces(line):
+                text.insert("end", piece, tag)
+            self._lines.append(line)
+            self._seq = max(self._seq, line.seq)
         self._mark_pinned(text)
         text.configure(state="disabled")
         if stick:

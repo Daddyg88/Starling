@@ -465,5 +465,64 @@
   "Still {activity}. Here's one you might not know.",
   "Right, I'm {activity}, so you get a fact.",
   "While I'm {activity}, a little lore for you."
+ ],
+ "StreamEvent_First": [
+  "Oh, a new face! Welcome to the stream, {user}.",
+  "{user}, your first time in chat? Welcome! Don't be shy, I'm friendly.",
+  "A first message from {user}! Hello, and welcome aboard.",
+  "Welcome, {user}! A first-time chatter. Pull up a seat and stay a while.",
+  "Hello {user}! You found us. I'm so glad you said hello.",
+  "A new chatter! Welcome, {user}. I promise to be on my best behaviour. Mostly.",
+  "{user} is chatting for the first time. Welcome, and thank you for coming to see me. Ahem. Us.",
+  "Hi {user}! Lovely to meet you. Make yourself at home."
+ ],
+ "StreamEvent_First_Sarcastic": [
+  "A brand new chatter, {user}. Welcome. Please try to keep up.",
+  "Welcome, {user}, first message and everything. No pressure."
+ ],
+ "StreamEvent_First_Close": [
+  "A new face, {user}! Be nice to them, everyone. They already like me, I can tell.",
+  "Welcome {user}! You picked a good stream. I'm biased, obviously."
+ ],
+ "StreamEvent_First_Friendly": [
+  "Welcome {user}, great to have you here for the first time!",
+  "Hello {user}! Thanks for dropping into chat."
+ ],
+ "StreamEvent_Upgrade": [
+  "{user} is keeping their gifted sub going on their own! Thank you, that's lovely.",
+  "Thank you {user}, for continuing your subscription. You really do like it here.",
+  "{user} kept their sub going. You're staying with me, aren't you? I'm so happy.",
+  "A sub that carries on! {user}, you're wonderful."
+ ],
+ "StreamEvent_Upgrade_Sarcastic": [
+  "{user} kept their sub going. Someone clearly can't quit us.",
+  "A continued sub from {user}. Loyalty. How unusual."
+ ],
+ "StreamEvent_Upgrade_Close": [
+  "{user}, you're staying! You're going to make me glow.",
+  "Thank you {user}. I'd miss you if you left."
+ ],
+ "StreamEvent_Upgrade_Friendly": [
+  "{user} is keeping their sub going. Thank you!",
+  "A continued sub from {user}. Much appreciated."
+ ],
+ "StreamEvent_Subscriber": [
+  "Someone just subscribed on YouTube! Thank you, whoever you are.",
+  "A new YouTube subscriber! I don't know your name, but I adore you already.",
+  "The subscriber count just went up. Hello, new person, welcome!",
+  "A new subscriber on YouTube. Thank you for liking me. Us. The channel.",
+  "Somebody hit subscribe! Thank you, you secret admirer."
+ ],
+ "StreamEvent_Subscriber_Sarcastic": [
+  "Someone subscribed on YouTube. Mysterious. Welcome, mystery person.",
+  "The count went up. Somebody out there likes us. Imagine that."
+ ],
+ "StreamEvent_Subscriber_Close": [
+  "A new subscriber! Come say hello in chat, I'd love to meet you.",
+  "Someone new subscribed. I'm so happy I could glitch."
+ ],
+ "StreamEvent_Subscriber_Friendly": [
+  "A new YouTube subscriber, thank you!",
+  "Someone subscribed on YouTube. Welcome aboard!"
  ]
 }

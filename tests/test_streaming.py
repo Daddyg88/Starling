@@ -706,7 +706,7 @@ class BridgeBothPlatforms(unittest.TestCase):
 
         director, *_ = make()
         s = director.settings
-        bridge = ChatBridge(s, director, source_factory=FakeSource, youtube_factory=FakeYT)
+        bridge = ChatBridge(s, director, source_factory=FakeSource, youtube_factory=FakeYT, stats_factory=lambda *a, **k: type("S", (), {"start": lambda s: None, "stop": lambda s: None})())
         s.set("streaming.youtube_video", "https://youtu.be/dQw4w9WgXcQ")
         bridge.check()
         self.assertEqual(yt, [])                                    # a link alone is not enough

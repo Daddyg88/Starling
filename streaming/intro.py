@@ -169,6 +169,17 @@ class StreamIntro:
             self.queue.popleft()
         return True
 
+    def forget(self, user="", text=""):
+        """A moderator removed this message (or everything from this person): the intro must not answer it or show it to the AI."""
+        who = stream_chat.clean_name(user).lower() if user else ""
+        said = stream_chat.tidy(text) if text else ""
+
+        def mine(entry_user, entry_text):
+            return (not who or stream_chat.clean_name(entry_user).lower() == who) and (not said or stream_chat.tidy(entry_text) == said)
+
+        self.queue = deque(item for item in self.queue if not mine(item[1], item[2]))
+        self.seen = deque((item for item in self.seen if not mine(item[0], item[1])), maxlen=self.seen.maxlen)
+
     # ---- the clock ----
     def pump(self):
         """Call about once a second. Returns what it did: '', 'began', 'replied', 'filler' or 'ended' (tests use this)."""

@@ -13,7 +13,8 @@ import time
 from core.logger import get_logger
 from streaming import chat, twitch, youtube
 from streaming.feed import ChatFeed
-from streaming.events import StreamEvent
+from streaming.events import StreamEvent, StreamRemoval
+from streaming.youtube_stats import YouTubeStats
 
 log = get_logger("chat_bridge")
 
@@ -23,11 +24,16 @@ QUEUE_SIZE = 12
 
 class ChatBridge:
     def __init__(self, settings, director, source_factory=twitch.TwitchChat, clock=time.monotonic,
-                 youtube_factory=youtube.YouTubeChat):
+                 youtube_factory=youtube.YouTubeChat, stats_factory=YouTubeStats):
         self.settings = settings
         self.director = director
         self.source_factory = source_factory
         self.youtube_factory = youtube_factory
+        self.stats_factory = stats_factory
+        self.stats = None               # the YouTube numbers reader (viewers, likes, subscriber count)
+        self.stats_want = None
+        self.info = ""                  # a short line for the chat window: "YouTube: 12 watching, 5 likes"
+        self.on_removed = None          # on_removed(lines): lets the screen pin and anything else drop what a moderator removed
         self.slots = {}
         self.notes = []
         self.clock = clock
@@ -99,10 +105,27 @@ class ChatBridge:
                 slot["status"] = "Connecting to YouTube..."
                 slot["source"] = self.youtube_factory(want[0], want[1], self.submit, self._status_setter(platform))
             slot["source"].start()
+        self._check_stats(on, wanted["youtube"])
         self.source = (self.slots.get("twitch") or {}).get("source")
         self.channel = wanted["twitch"]
         self.notes = self._youtube_notes(on, key, self.settings.get("streaming.youtube_video", ""), video)
         self._write_status(on)
+
+    def _check_stats(self, on, want):
+        """The YouTube numbers (viewers, likes, a rising subscriber count) run beside the chat while the YouTube chat is set up."""
+        want = want if (on and want and self.settings.get("streaming.yt_stats", True)) else None
+        if want == self.stats_want:
+            return
+        if self.stats is not None:
+            self._stop_source(self.stats)
+            self.stats = None
+            self.info = ""
+        self.stats_want = want
+        if want:
+            def set_info(text):
+                self.info = text
+            self.stats = self.stats_factory(want[0], want[1], self.submit, set_info)
+            self.stats.start()
 
     @staticmethod
     def _youtube_notes(on, key, video_text, video):
@@ -154,6 +177,9 @@ class ChatBridge:
                 log.exception("Could not stop the chat reader")
 
     def _disconnect(self):
+        if self.stats is not None:
+            self._stop_source(self.stats)
+            self.stats, self.stats_want, self.info = None, None, ""
         for slot in list(self.slots.values()):
             self._stop_source(slot["source"])
         self.slots = {}
@@ -161,7 +187,51 @@ class ChatBridge:
         self.channel = ""
 
     # ---- messages ----
+    def _remove(self, removal):
+        """A moderator removed a message, or a person was timed out or banned: it disappears from the window and nobody answers it."""
+        lines = self.feed.remove(removal)
+        gone = 0
+        with self.queue.mutex:                                   # chat that is still waiting for her
+            keep = [m for m in self.queue.queue if not self._matches(removal, m)]
+            gone += len(self.queue.queue) - len(keep)
+            self.queue.queue.clear()
+            self.queue.queue.extend(keep)
+        for line in lines:
+            gone += self.director.forget(line.user, line.text if removal.what == "message" else "")
+            intro = getattr(self, "intro", None)
+            if intro is not None and hasattr(intro, "forget"):
+                intro.forget(line.user, line.text if removal.what == "message" else "")
+        if removal.what == "all":
+            gone += self.director.forget("", "")
+        if lines and self.on_removed is not None:
+            try:
+                self.on_removed(lines)
+            except Exception:
+                log.exception("Could not tell the screen about removed chat")
+        log.info("Chat removal (%s on %s): %d line(s) hidden, %d waiting item(s) dropped", removal.what, removal.platform, len(lines), gone)
+
+    @staticmethod
+    def _matches(removal, message):
+        """Is this waiting queue item something the removal covers?"""
+        if not isinstance(message, chat.ChatMessage):
+            return False
+        if removal.platform and message.platform and removal.platform != message.platform:
+            return False
+        if removal.what == "all":
+            return True
+        if removal.what == "message":
+            return bool(removal.msg_id) and message.msg_id == removal.msg_id
+        same_id = bool(removal.user_id) and message.user_id == removal.user_id
+        same_name = bool(removal.user) and chat.clean_name(message.user).lower() == chat.clean_name(removal.user).lower()
+        return same_id or same_name
+
     def submit(self, message):
+        if isinstance(message, StreamRemoval):
+            try:
+                self._remove(message)
+            except Exception:
+                log.exception("Could not remove a chat line")
+            return
         try:
             if isinstance(message, StreamEvent):
                 self.feed.add_event(message)

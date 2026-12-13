@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.241 - Moderation, first chatters, YouTube numbers
+
+Removed messages (Twitch CLEARMSG/CLEARCHAT, YouTube messageDeleted/userBanned) disappear from the chat window and from everything she might answer. Twitch first-msg gives a [first] tag and a welcome. Twitch gift/Prime upgrades, announcements and replies are shown. YouTube Super Chat amount and member level are window-only. A YouTube watcher (streaming/youtube_stats.py) polls viewers, likes and the public subscriber count each minute; a rise means "someone subscribed". Twitch follows, hype train and channel points need a Twitch login and are not built. NOT TESTED against real streams.
+
 ## 0.96.240 - Her dark side
 
 Notoriety is per ship: her own level 0-5 from the credits of confirmed bounties and fines (1, 10k, 100k, 500k, 2M). Redder, more frequent glitching on the hologram as it rises; darker AI-chat mood; lines React_DarkUp, React_DarkWake, React_DarkClean; re-checked on login, dock, undock, ship change, pay and clean. Switch: Personality page, Dark side. NOT TESTED in the real game.

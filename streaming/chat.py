@@ -70,6 +70,10 @@ class ChatMessage:
     mod: bool = False
     sub: bool = False
     owner: bool = False
+    msg_id: str = ""          # the platform's own id for this message (so a deleted message can be found and removed)
+    user_id: str = ""         # the platform's id for the person (YouTube channel id), for bans
+    first: bool = False       # their very first message in this channel (Twitch)
+    reply_to: str = ""        # the name of the person this message replies to (Twitch)
 
 
 def clean_name(name):
@@ -479,8 +483,8 @@ class ChatDirector:
 
 
     # ---- subs, raids and milestones (streaming/events.py) ----
-    EVENT_GAP = {"sub": 8.0, "resub": 8.0, "gift": 20.0, "raid": 60.0, "streak": 15.0, "tip": 8.0, "cheer": 8.0, "chat_messages": 120.0, "chat_people": 120.0}
-    EVENT_MAX_AGE = {"raid": 600.0, "gift": 300.0, "sub": 300.0, "resub": 300.0, "tip": 300.0, "streak": 180.0, "cheer": 300.0,
+    EVENT_GAP = {"sub": 8.0, "resub": 8.0, "gift": 20.0, "raid": 60.0, "streak": 15.0, "tip": 8.0, "cheer": 8.0, "first": 45.0, "upgrade": 10.0, "subscriber": 30.0, "chat_messages": 120.0, "chat_people": 120.0}
+    EVENT_MAX_AGE = {"raid": 600.0, "gift": 300.0, "sub": 300.0, "resub": 300.0, "tip": 300.0, "streak": 180.0, "cheer": 300.0, "first": 120.0, "upgrade": 300.0, "subscriber": 300.0,
                      "chat_messages": 180.0, "chat_people": 180.0}      # a milestone that is no longer news is dropped
     MAX_PENDING = 6
 
@@ -502,6 +506,8 @@ class ChatDirector:
         """A sub, raid, gift or milestone happened. She says something when it is quiet (otherwise it waits a little). Returns True if kept."""
         if event.kind not in stream_events.KINDS:
             return False
+        if event.kind == "first" and not test and not self.option("welcome_first", True):
+            return False
         if not test and not (self.option("enabled", False) and self.option("react", True)):
             return False
         now = self.clock()
@@ -517,6 +523,35 @@ class ChatDirector:
         self.pending.append((now, event))
         self.pump_events()
         return True
+
+    def forget(self, user="", text=""):
+        """A moderator removed a message (text given) or everything from a person (text empty): she must never answer it. Takes it out of every
+        waiting list: held questions, questions she might chime in on, and o7s. Returns how many were taken out."""
+        who = clean_name(user).lower() if user else ""
+        wanted_text = tidy(text) if text else ""
+        gone = 0
+
+        def mine(entry_user, entry_text=""):
+            if who and clean_name(entry_user).lower() != who:
+                return False
+            return not wanted_text or tidy(entry_text) == wanted_text or wanted_text.endswith(tidy(entry_text)) or tidy(entry_text) in wanted_text
+
+        for name, position in (("held", 1), ("candidates", 1)):
+            queue_ = getattr(self, name)
+            keep = [item for item in queue_ if not mine(item[position], item[position + 1])]
+            gone += len(queue_) - len(keep)
+            queue_.clear()
+            queue_.extend(keep)
+        keep = [item for item in self.salutes if not (who and clean_name(item[1]).lower() == who)]
+        gone += len(self.salutes) - len(keep)
+        self.salutes.clear()
+        self.salutes.extend(keep)
+        if who:
+            keep = [item for item in self.pending if clean_name(item[1].user).lower() != who or item[1].kind in ("chat_messages", "chat_people")]
+            gone += len(self.pending) - len(keep)
+            self.pending.clear()
+            self.pending.extend(keep)
+        return gone
 
     def pump_events(self):
         """Says the OLDEST waiting event when she is free. Called about once a second, and whenever one arrives."""

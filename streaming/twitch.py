@@ -14,7 +14,7 @@ import time
 
 from core.logger import get_logger
 from streaming.chat import ChatMessage
-from streaming.events import StreamEvent, clean, from_twitch, whole
+from streaming.events import StreamEvent, clean, from_twitch, removal_from_twitch, whole
 
 log = get_logger("twitch")
 
@@ -61,7 +61,9 @@ def message_from(parsed, owner_channel=""):
     mod = owner or tags.get("mod") == "1" or "moderator" in badges
     sub = tags.get("subscriber") == "1" or bool(badges & {"subscriber", "founder"})
     name = tags.get("display-name") or parsed["user"]
-    return ChatMessage("twitch", name, parsed["text"], mod=bool(mod), sub=bool(sub), owner=bool(owner))
+    return ChatMessage("twitch", name, parsed["text"], mod=bool(mod), sub=bool(sub), owner=bool(owner),
+                       msg_id=str(tags.get("id") or "")[:64], first=tags.get("first-msg") == "1",
+                       reply_to=clean(tags.get("reply-parent-display-name")) if tags.get("reply-parent-display-name") else "")
 
 
 def open_socket():
@@ -162,7 +164,14 @@ class TwitchChat:
             if bits:
                 name = clean((parsed["tags"].get("display-name")) or parsed["user"])
                 self.on_message(StreamEvent("cheer", name, bits, "twitch"))      # its own line in the chat window, before the message
-            self.on_message(message_from(parsed, self.channel))
+            message = message_from(parsed, self.channel)
+            if message.first and not message.owner:
+                self.on_message(StreamEvent("first", clean(message.user), 0, "twitch"))      # a first-time chatter: she welcomes them
+            self.on_message(message)
+        elif command in ("CLEARMSG", "CLEARCHAT"):
+            removal = removal_from_twitch(parsed)         # a moderator deleted a message, or timed out or banned someone
+            if removal is not None:
+                self.on_message(removal)
         elif command == "USERNOTICE":
             event = from_twitch(parsed)               # a sub, resub, gift, raid or watch streak: the bridge gives it to the director
             if event is not None:
