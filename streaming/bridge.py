@@ -15,6 +15,7 @@ from streaming import chat, twitch, youtube
 from streaming.feed import ChatFeed
 from streaming.events import StreamEvent, StreamRemoval
 from streaming.youtube_stats import YouTubeStats
+from streaming.twitch_login import TwitchExtras, TokenStore
 
 log = get_logger("chat_bridge")
 
@@ -24,15 +25,18 @@ QUEUE_SIZE = 12
 
 class ChatBridge:
     def __init__(self, settings, director, source_factory=twitch.TwitchChat, clock=time.monotonic,
-                 youtube_factory=youtube.YouTubeChat, stats_factory=YouTubeStats):
+                 youtube_factory=youtube.YouTubeChat, stats_factory=YouTubeStats, extras_factory=TwitchExtras):
         self.settings = settings
         self.director = director
         self.source_factory = source_factory
         self.youtube_factory = youtube_factory
         self.stats_factory = stats_factory
+        self.extras_factory = extras_factory
         self.stats = None               # the YouTube numbers reader (viewers, likes, subscriber count)
         self.stats_want = None
-        self.info = ""                  # a short line for the chat window: "YouTube: 12 watching, 5 likes"
+        self.infos = {}                 # platform -> a short note for the chat window: "YouTube: 12 watching, 5 likes"
+        self.login_text = ""            # what the Twitch login is doing ("open twitch.tv/activate and type the code ...")
+        self.extras = None              # the opt-in Twitch login reader (follows, hype train, viewers)
         self.on_removed = None          # on_removed(lines): lets the screen pin and anything else drop what a moderator removed
         self.slots = {}
         self.notes = []
@@ -44,6 +48,10 @@ class ChatBridge:
         self.state_text = "Off"
         self._stop = threading.Event()
         self._threads = []
+
+    @property
+    def info(self):
+        return "  |  ".join(text for text in (self.infos.get("twitch", ""), self.infos.get("youtube", "")) if text)
 
     # ---- what the dashboard shows ----
     def status(self):
@@ -106,6 +114,7 @@ class ChatBridge:
                 slot["source"] = self.youtube_factory(want[0], want[1], self.submit, self._status_setter(platform))
             slot["source"].start()
         self._check_stats(on, wanted["youtube"])
+        self._check_extras()
         self.source = (self.slots.get("twitch") or {}).get("source")
         self.channel = wanted["twitch"]
         self.notes = self._youtube_notes(on, key, self.settings.get("streaming.youtube_video", ""), video)
@@ -119,13 +128,29 @@ class ChatBridge:
         if self.stats is not None:
             self._stop_source(self.stats)
             self.stats = None
-            self.info = ""
+            self.infos.pop("youtube", None)
         self.stats_want = want
         if want:
             def set_info(text):
-                self.info = text
+                self.infos["youtube"] = text
             self.stats = self.stats_factory(want[0], want[1], self.submit, set_info)
             self.stats.start()
+
+    def _check_extras(self):
+        """The opt-in Twitch login runs while the setting is on (or while a saved login still has to be forgotten after it was switched off)."""
+        if self.extras is None and (self.settings.get("streaming.twitch_login", False) or TokenStore(self._token_path()).load()):
+            def set_info(text):
+                self.infos["twitch"] = text
+
+            def set_text(text):
+                self.login_text = text
+            self.extras = self.extras_factory(self.settings, TokenStore(self._token_path()), self.submit, set_info, set_text)
+            self.extras.start()
+
+    @staticmethod
+    def _token_path():
+        from core import paths
+        return paths.DATA_DIR / "twitch_login.json"
 
     @staticmethod
     def _youtube_notes(on, key, video_text, video):
@@ -179,7 +204,13 @@ class ChatBridge:
     def _disconnect(self):
         if self.stats is not None:
             self._stop_source(self.stats)
-            self.stats, self.stats_want, self.info = None, None, ""
+            self.stats, self.stats_want = None, None
+            self.infos.pop("youtube", None)
+        if self.extras is not None:
+            self._stop_source(self.extras)
+            self.extras = None
+            self.infos.pop("twitch", None)
+            self.login_text = ""
         for slot in list(self.slots.values()):
             self._stop_source(slot["source"])
         self.slots = {}

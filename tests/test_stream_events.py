@@ -257,7 +257,7 @@ class TheWords(unittest.TestCase):
 
     def test_lines_that_need_a_user_have_one_when_formatted(self):
         for key, lines in self.LINES.items():
-            if key.startswith("StreamEvent_") and not key.startswith(("StreamEvent_Chat", "StreamEvent_Subscriber")):     # a count has no name
+            if key.startswith("StreamEvent_") and not key.startswith(("StreamEvent_Chat", "StreamEvent_Subscriber", "StreamEvent_Hype", "StreamEvent_Follow_Many")):     # a count has no name
                 for text in lines:
                     self.assertIn("{user}", text, text)
 

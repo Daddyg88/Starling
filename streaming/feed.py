@@ -50,6 +50,10 @@ def describe_event(event):
         return "%s is on a %d stream watch streak" % (who, amount) if amount else ""
     if kind == "tip":
         return "%s sent a Super Chat%s" % (who, " (%s)" % event.detail if getattr(event, "detail", "") else "")
+    if kind == "follow":
+        return "%s followed" % who if amount <= 1 else "%d new followers" % amount
+    if kind == "hype":
+        return "Hype train: level %d" % max(1, amount)
     if kind == "upgrade":
         return "%s is keeping their gifted sub going" % who
     if kind == "subscriber":

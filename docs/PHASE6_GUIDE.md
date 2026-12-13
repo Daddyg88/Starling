@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.242 - Twitch login
+
+streaming/twitch_login.py: Twitch device-code login (read-only scopes), a 30-second poller for viewers, new followers and the hype train. Settings: Twitch app Client ID, Twitch login (off by default). The token file is data/twitch_login.json (never in diagnostics); switching off deletes it and revokes it. NOT TESTED against real Twitch.
+
 ## 0.96.241 - Moderation, first chatters, YouTube numbers
 
 Removed messages (Twitch CLEARMSG/CLEARCHAT, YouTube messageDeleted/userBanned) disappear from the chat window and from everything she might answer. Twitch first-msg gives a [first] tag and a welcome. Twitch gift/Prime upgrades, announcements and replies are shown. YouTube Super Chat amount and member level are window-only. A YouTube watcher (streaming/youtube_stats.py) polls viewers, likes and the public subscriber count each minute; a rise means "someone subscribed". Twitch follows, hype train and channel points need a Twitch login and are not built. NOT TESTED against real streams.

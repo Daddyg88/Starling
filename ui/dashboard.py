@@ -1012,7 +1012,8 @@ class Dashboard:
             return
         text = bridge.status()
         colour = T.GOOD if "Connected" in text and "Can't" not in text else (T.MUTED if text.startswith(("Off", "Chat is on")) else T.WARN)
-        self.stream_status.configure(text="Status: " + text, text_color=colour)
+        login = str(getattr(bridge, "login_text", "") or "")
+        self.stream_status.configure(text="Status: " + text + ("\n" + login if login else ""), text_color=colour)
         lines = bridge.recent(8)
         self.stream_log.configure(text="\n".join(lines) if lines else "Nothing from chat yet.")
 

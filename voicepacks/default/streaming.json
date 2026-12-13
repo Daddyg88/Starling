@@ -524,5 +524,47 @@
  "StreamEvent_Subscriber_Friendly": [
   "A new YouTube subscriber, thank you!",
   "Someone subscribed on YouTube. Welcome aboard!"
+ ],
+ "StreamEvent_Follow": [
+  "{user} just followed! Welcome, and thank you. I'll try to be worth it.",
+  "A new follower: {user}! Hello, you. I'm so glad you're here.",
+  "{user} followed the channel. You have excellent taste, you know.",
+  "Thank you for the follow, {user}. I promise I'm even prettier in the next jump.",
+  "Oh, {user} followed! Stay close, I'll make it worth your while.",
+  "A follow from {user}! You really did come to see me. Don't deny it.",
+  "{user}, you followed? I'm blushing. It's the hologram, it overheats.",
+  "Welcome, {user}! Thank you for following. I'll save you a smile."
+ ],
+ "StreamEvent_Follow_Sarcastic": [
+  "{user} followed. Another person who can't stay away. Welcome.",
+  "A follow from {user}. How very brave of you."
+ ],
+ "StreamEvent_Follow_Close": [
+  "{user} followed! Be gentle with them, everyone. They already have good taste.",
+  "Thank you for the follow, {user}. I'm so happy you're here."
+ ],
+ "StreamEvent_Follow_Friendly": [
+  "Thanks for the follow, {user}!",
+  "{user} followed the channel. Welcome aboard!"
+ ],
+ "StreamEvent_Follow_Many": [
+  "{count} new people just followed! Hello, all of you. I'm overwhelmed. In a good way.",
+  "A crowd of {count} followers just arrived! Welcome, everyone. Please make room, I'm taking a bow.",
+  "{count} new followers! You lot are spoiling me. Thank you."
+ ],
+ "StreamEvent_Follow_Many_Sarcastic": [
+  "{count} new followers all at once. What did you all do, a group trip?"
+ ],
+ "StreamEvent_Hype": [
+  "A hype train! Level {amount}, and it's all because of you lot. Keep it going!",
+  "The hype train is rolling, level {amount}! I'm so excited I might glitch.",
+  "Hype train, level {amount}! Chat, you're wonderful. Don't stop!",
+  "Level {amount} on the hype train! The crew's on fire tonight."
+ ],
+ "StreamEvent_Hype_Sarcastic": [
+  "Hype train, level {amount}. Chat suddenly has money. Wonderful."
+ ],
+ "StreamEvent_Hype_Close": [
+  "The hype train is at level {amount}! I'm so proud of this crowd, and of you, Commander."
  ]
 }

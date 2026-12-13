@@ -22,6 +22,8 @@ KINDS = {
     "streak": "StreamEvent_Streak",            # a viewer's watch streak milestone; amount = streams in a row
     "tip": "StreamEvent_Tip",                  # a YouTube Super Chat / Super Sticker (the amount of money is never read out)
     "cheer": "StreamEvent_Cheer",              # a Twitch cheer (bits); amount = bits (0.96.233: she now reacts to it, it was only shown in the chat window before)
+    "follow": "StreamEvent_Follow",            # someone followed (needs the Twitch login: amount = how many when a crowd followed at once)
+    "hype": "StreamEvent_Hype",                # a hype train started or went up a level (needs the Twitch login); amount = level
     "first": "StreamEvent_First",              # someone's very first message in the channel (Twitch tells us: the first-msg tag)
     "upgrade": "StreamEvent_Upgrade",          # a gifted sub or a Prime sub that the viewer kept going on their own (Twitch)
     "subscriber": "StreamEvent_Subscriber",    # the YouTube channel's public subscriber count went up (amount = by how many; no name is known)
@@ -141,10 +143,10 @@ def next_milestone(kind, count, last):
 
 def hologram_event(event):
     """What the hologram does for this event: 'StreamBig' (a big happy reaction) for big news, 'StreamFlirt' (a flirty look) for the rest."""
-    if (event.kind == "gift" and event.amount >= 10) or (event.kind == "raid" and event.amount >= 50) or (event.kind == "cheer" and event.amount >= BIG_CHEER) \
+    if event.kind == "hype" or (event.kind == "gift" and event.amount >= 10) or (event.kind == "raid" and event.amount >= 50) or (event.kind == "cheer" and event.amount >= BIG_CHEER) \
             or (event.kind == "resub" and event.amount >= 12) or event.kind == "raid":
         return "StreamBig"
-    if event.kind in ("sub", "resub", "gift", "tip", "cheer", "first", "upgrade", "subscriber"):
+    if event.kind in ("sub", "resub", "gift", "tip", "cheer", "first", "upgrade", "subscriber", "follow"):
         return "StreamFlirt"
     return ""
 
@@ -152,6 +154,8 @@ def hologram_event(event):
 def pick_pool(event):
     """The line pool for an event. Big gifts and big raids have their own, bigger-sounding pools."""
     base = KINDS[event.kind]
+    if event.kind == "follow" and event.amount > 1:
+        return base + "_Many"
     if event.kind == "gift" and event.amount >= 10:
         return base + "_Big"
     if event.kind == "raid" and event.amount >= 50:

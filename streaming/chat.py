@@ -483,8 +483,8 @@ class ChatDirector:
 
 
     # ---- subs, raids and milestones (streaming/events.py) ----
-    EVENT_GAP = {"sub": 8.0, "resub": 8.0, "gift": 20.0, "raid": 60.0, "streak": 15.0, "tip": 8.0, "cheer": 8.0, "first": 45.0, "upgrade": 10.0, "subscriber": 30.0, "chat_messages": 120.0, "chat_people": 120.0}
-    EVENT_MAX_AGE = {"raid": 600.0, "gift": 300.0, "sub": 300.0, "resub": 300.0, "tip": 300.0, "streak": 180.0, "cheer": 300.0, "first": 120.0, "upgrade": 300.0, "subscriber": 300.0,
+    EVENT_GAP = {"sub": 8.0, "resub": 8.0, "gift": 20.0, "raid": 60.0, "streak": 15.0, "tip": 8.0, "cheer": 8.0, "follow": 10.0, "hype": 60.0, "first": 45.0, "upgrade": 10.0, "subscriber": 30.0, "chat_messages": 120.0, "chat_people": 120.0}
+    EVENT_MAX_AGE = {"raid": 600.0, "gift": 300.0, "sub": 300.0, "resub": 300.0, "tip": 300.0, "streak": 180.0, "cheer": 300.0, "follow": 300.0, "hype": 120.0, "first": 120.0, "upgrade": 300.0, "subscriber": 300.0,
                      "chat_messages": 180.0, "chat_people": 180.0}      # a milestone that is no longer news is dropped
     MAX_PENDING = 6
 
