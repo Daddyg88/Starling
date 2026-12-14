@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.248 - Engine stops with Starling
+
+core/proc_job.py: tie_to_us(pid) creates a Windows job with JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, assigns llama-server.exe to it and keeps the job handle open for the life of Starling (nested jobs are fine on Windows 8 and later). personality/llm_server.py ServerModel.start() calls it after Popen; every failure is swallowed. The old pid-file clean-up at the next start stays as a second net.
+
 ## 0.96.247 - Earlier graphics-card line, cuDNN cause
 
 core/gpu_watch.py: REPORT_FIRST (120 s) before the 10-minute rhythm. Finding from the 0.96.246 diagnostics ZIP: loaded cuDNN files = torch/lib/cudnn*64_9.dll (8 files) plus ctranslate2/cudnn64_9.dll: two main files, one shared set of parts. The cuDNN search-path line said 'none' (nothing on PATH), so the cause is inside the .venv, not another install.

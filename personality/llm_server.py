@@ -331,6 +331,11 @@ class ServerModel:
                                     stderr=subprocess.DEVNULL, creationflags=flags, env=engine_env())
         atexit.register(self.close)
         try:
+            from core import proc_job
+            proc_job.tie_to_us(getattr(self._process, "pid", 0))        # Windows stops the engine if Starling crashes (it used to keep the card's memory)
+        except Exception:
+            pass
+        try:
             self._pid_file().parent.mkdir(parents=True, exist_ok=True)
             self._pid_file().write_text(str(getattr(self._process, "pid", "")), encoding="utf-8")
         except OSError:
