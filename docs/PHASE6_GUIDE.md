@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.245 - Start-up crash fix (cudnn)
+
+core/gpu_init.py: a lock (hold(), 120 s patience) around the first cuDNN set-up of the two GPU users. stt/faster_whisper_stt.py: GPU load plus a one-second silent warm-up transcription inside it (_warm_up). tts/kokoro_tts.py: _load steps 2 to 4 (build engine, voice file, silent first sentence) inside it. Evidence: crashes at 19:00:46 and 19:05:52 on 13 Dec and 19:41:04 on 14 Dec, each about 3 s after the 'at most 70%' voice line, faulting module cudnn64_9.dll at the same offset; 4 other starts were fine. NOT TESTED in the real game.
+
 ## 0.96.244 - Graphics-card log
 
 core/gpu_watch.py: GpuWatch reads nvidia-smi every 30 s (busy percent, memory) and writes one summary line per 10 minutes plus one 'busy' line when the card is at 90% or more for three readings in a row. The Listener now counts the sounds it transcribed and the seconds spent (transcribed, transcribe_seconds), because ignored speech was only logged at debug level. Started from core/app.py, stopped in stop(). No NVIDIA card or no nvidia-smi: the thread ends quietly. NOT TESTED in the real game.

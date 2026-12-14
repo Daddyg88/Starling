@@ -8,6 +8,7 @@ The model is downloaded the first time and then cached by Windows.
 
 import threading
 
+from core import gpu_init
 from core.logger import get_logger
 from stt.base_stt import BaseSTT
 from stt.hints import build_hint
@@ -104,7 +105,9 @@ class FasterWhisperSTT(BaseSTT):
             log.info("Loading the %s listening model (first time downloads it)...", self.model_size)
             if self.use_gpu and self._gpu_check():
                 try:
-                    self._model = allowing_download(lambda: WhisperModel(self.model_size, device="cuda", compute_type="float16"))
+                    with gpu_init.hold():        # the voice must not wake the card's cuDNN code at the same moment (core/gpu_init.py)
+                        self._model = allowing_download(lambda: WhisperModel(self.model_size, device="cuda", compute_type="float16"))
+                        self._warm_up()
                     self.on_gpu = True
                     log.info("Listening model ready (on the graphics card).")
                     return
@@ -114,6 +117,16 @@ class FasterWhisperSTT(BaseSTT):
                                                                  cpu_threads=self.cpu_threads))
             self.on_gpu = False
             log.info("Listening model ready.")
+
+    def _warm_up(self):
+        """One second of silence through the model, so the card's cuDNN code is set up NOW (inside the lock) and not by the first sound
+        you make while her voice is loading. The result is thrown away; a failure here is not fatal (the first real sentence will show it)."""
+        try:
+            import numpy
+            segments, _info = self._model.transcribe(numpy.zeros(16000, dtype="float32"), beam_size=1, language="en")
+            list(segments)
+        except Exception as error:
+            log.info("Listening warm-up on the graphics card did not finish (%s: %s); carrying on.", type(error).__name__, error)
 
     def _fall_back_to_cpu(self, error):
         """The card failed while listening (a missing library only shows on the first sentence): switch to the processor for good."""

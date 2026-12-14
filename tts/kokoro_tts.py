@@ -24,6 +24,7 @@ import time
 import traceback
 from pathlib import Path
 
+from core import gpu_init
 from core.logger import get_logger
 from tts.base_tts import BaseTTS
 from tts import kokoro_voice_setup, pronounce
@@ -393,23 +394,24 @@ class KokoroTTS(BaseTTS):
                 os.environ["HF_HUB_OFFLINE"] = "1"
                 log.info("Voice model is already on this computer: not checking the internet for it.")
             factory = self._pipeline_factory or self._default_pipeline_factory
-            step = time.monotonic()
-            self.pipeline = self._build_pipeline(factory)
-            engine_seconds = time.monotonic() - step
+            with gpu_init.hold():      # steps 2 to 4 wake the card's cuDNN code; listening must not do that at the same moment (core/gpu_init.py)
+                step = time.monotonic()
+                self.pipeline = self._build_pipeline(factory)
+                engine_seconds = time.monotonic() - step
 
-            # 3. Load the cloned voice tensor.
-            loader = self._torch_load or self._default_torch_load
-            step = time.monotonic()
-            self.voice_pack = loader(str(self.pack_path))
-            tensor_seconds = time.monotonic() - step
+                # 3. Load the cloned voice tensor.
+                loader = self._torch_load or self._default_torch_load
+                step = time.monotonic()
+                self.voice_pack = loader(str(self.pack_path))
+                tensor_seconds = time.monotonic() - step
 
-            # 4. Warm up: the very first sentence is slow, so do a silent one now.
-            step_warm = time.monotonic()
-            try:
-                for _ in self.pipeline("Ready.", voice=self.voice_pack, speed=1.0):
-                    pass
-            except Exception:
-                log.warning("Warm-up sentence failed (not fatal)", exc_info=True)
+                # 4. Warm up: the very first sentence is slow, so do a silent one now.
+                step_warm = time.monotonic()
+                try:
+                    for _ in self.pipeline("Ready.", voice=self.voice_pack, speed=1.0):
+                        pass
+                except Exception:
+                    log.warning("Warm-up sentence failed (not fatal)", exc_info=True)
 
             self.status_message = "ready"
             self.ready.set()
