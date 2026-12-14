@@ -14,7 +14,8 @@ from core.logger import get_logger
 log = get_logger("gpu_watch")
 
 SAMPLE_EVERY = 30.0          # seconds between readings
-REPORT_EVERY = 600.0         # seconds between the summary lines
+REPORT_FIRST = 120.0         # the first summary comes early (2 minutes) so a quick look at the log already shows something
+REPORT_EVERY = 600.0         # seconds between the later summary lines
 BUSY_PERCENT = 90            # "busy" means at least this much...
 BUSY_READINGS = 3            # ...for this many readings in a row
 MODULES_AFTER = 90.0         # seconds after start: by then listening and her voice have both used the card
@@ -45,6 +46,7 @@ class GpuWatch:
         self.last = None                         # the newest (busy, used, total)
         self._streak = 0
         self._busy_said = -BUSY_REPEAT
+        self._reported = False
         self._period_start = clock()
         self._mark = self._listening()           # (sounds, seconds) at the start of the period
         self._stop = threading.Event()
@@ -84,12 +86,13 @@ class GpuWatch:
             self._busy_said = now
             log.info("The graphics card has been at %d%% or more for about %.0f s (now %d%%, memory %d of %d MB). In the last period %s.",
                      BUSY_PERCENT, SAMPLE_EVERY * BUSY_READINGS, busy, reading[1], reading[2], self._work_text())
-        if now - self._period_start >= REPORT_EVERY:
+        if now - self._period_start >= (REPORT_EVERY if self._reported else REPORT_FIRST):
             self.report()
         return True
 
     def report(self):
         now = self.clock()
+        self._reported = True
         if self.readings and self.last is not None:
             average = sum(self.readings) / len(self.readings)
             log.info("Graphics card, last %.0f min: busy %.0f%% on average, peak %d%%, memory %d of %d MB; %s.",

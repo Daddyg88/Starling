@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.247 - Earlier graphics-card line, cuDNN cause
+
+core/gpu_watch.py: REPORT_FIRST (120 s) before the 10-minute rhythm. Finding from the 0.96.246 diagnostics ZIP: loaded cuDNN files = torch/lib/cudnn*64_9.dll (8 files) plus ctranslate2/cudnn64_9.dll: two main files, one shared set of parts. The cuDNN search-path line said 'none' (nothing on PATH), so the cause is inside the .venv, not another install.
+
 ## 0.96.246 - cuDNN folder first, cuDNN log, retired setting
 
 core/gpu_init.py: use_folder() (add_dll_directory plus PATH first, handle kept), cudnn_files(), loaded_cudnn() (psapi). tts/gpu_torch.py activate() calls use_folder(data/torch_gpu/torch/lib) at program start. core/gpu_watch.py logs the cudnn files on the path at start and the loaded ones after 90 s. core/settings.py: RETIRED = {streaming.window_top} is deleted without a warning.

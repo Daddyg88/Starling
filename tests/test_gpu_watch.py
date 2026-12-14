@@ -59,6 +59,18 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(watch.readings, [])
         self.assertEqual(watch._listening(), (7, 2.5))
 
+    def test_first_summary_comes_after_two_minutes_then_ten(self):
+        watch, clock = self.make("30, 1000, 8192")
+        with self.assertLogs("starling.gpu_watch", "INFO") as seen:
+            clock.now = 130.0
+            watch.step()
+            clock.now = 400.0
+            watch.step()                       # only 270 s since the first: no second line yet
+            clock.now = 130.0 + 601.0
+            watch.step()
+        lines = [line for line in seen.output if "Graphics card, last" in line]
+        self.assertEqual(len(lines), 2)
+
     def test_busy_line_after_three_readings_once_per_ten_minutes(self):
         watch, clock = self.make("95, 7000, 8192")
         with self.assertLogs("starling.gpu_watch", "INFO") as seen:
