@@ -115,6 +115,11 @@ def activate(base=None, path=None):
         _write(info, base)                                     # the voice engine clears this once it is running (voice_ok)
     if str(base) not in path:
         path.insert(0, str(base))
+    try:
+        from core import gpu_init
+        gpu_init.use_folder(Path(base) / "torch" / "lib")      # listening and her voice must both find THIS folder's cuDNN files first
+    except Exception:
+        pass
     return restored + "Using the graphics-card torch from %s" % base
 
 

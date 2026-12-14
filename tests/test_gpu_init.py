@@ -63,3 +63,47 @@ class LockTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FolderTests(unittest.TestCase):
+    def test_use_folder_puts_it_first_once(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as lib:
+            env = {"PATH": os.pathsep.join(["/opt/a", lib, "/opt/b"])}
+            added = []
+            self.assertTrue(gpu_init.use_folder(lib, environ=env, add=lambda p: added.append(p) or object()))
+            self.assertEqual(env["PATH"].split(os.pathsep), [lib, "/opt/a", "/opt/b"])
+            self.assertEqual(added, [lib])
+
+    def test_missing_folder_is_false_and_harmless(self):
+        env = {"PATH": "x"}
+        self.assertFalse(gpu_init.use_folder("/no/such/folder", environ=env))
+        self.assertEqual(env["PATH"], "x")
+
+    def test_cudnn_files_lists_dlls(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            open(os.path.join(one, "cudnn64_9.dll"), "wb").write(b"x" * 2048)
+            open(os.path.join(one, "other.dll"), "wb").write(b"x")
+            open(os.path.join(two, "cudnn_graph64_9.dll"), "wb").write(b"x")
+            found = gpu_init.cudnn_files(os.pathsep.join([one, two, one]))
+            self.assertEqual(len(found), 2)
+            self.assertIn("cudnn64_9.dll (2 KB)", found[0])
+
+    def test_loaded_cudnn_never_raises(self):
+        self.assertIsInstance(gpu_init.loaded_cudnn(), list)
+
+    def test_activate_puts_the_folder_first(self):
+        import inspect
+        from tts import gpu_torch
+        self.assertIn("gpu_init.use_folder", inspect.getsource(gpu_torch.activate))
+
+
+class RetiredSettingTests(unittest.TestCase):
+    def test_window_top_is_dropped_quietly(self):
+        from core import settings
+        result, problems = settings.check_settings({"streaming": {"window_top": True, "window_pin": False}}, settings.DEFAULTS)
+        self.assertNotIn("window_top", result["streaming"])
+        self.assertEqual(problems, [])

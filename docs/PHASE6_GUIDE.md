@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.246 - cuDNN folder first, cuDNN log, retired setting
+
+core/gpu_init.py: use_folder() (add_dll_directory plus PATH first, handle kept), cudnn_files(), loaded_cudnn() (psapi). tts/gpu_torch.py activate() calls use_folder(data/torch_gpu/torch/lib) at program start. core/gpu_watch.py logs the cudnn files on the path at start and the loaded ones after 90 s. core/settings.py: RETIRED = {streaming.window_top} is deleted without a warning.
+
 ## 0.96.245 - Start-up crash fix (cudnn)
 
 core/gpu_init.py: a lock (hold(), 120 s patience) around the first cuDNN set-up of the two GPU users. stt/faster_whisper_stt.py: GPU load plus a one-second silent warm-up transcription inside it (_warm_up). tts/kokoro_tts.py: _load steps 2 to 4 (build engine, voice file, silent first sentence) inside it. Evidence: crashes at 19:00:46 and 19:05:52 on 13 Dec and 19:41:04 on 14 Dec, each about 3 s after the 'at most 70%' voice line, faulting module cudnn64_9.dll at the same offset; 4 other starts were fine. NOT TESTED in the real game.

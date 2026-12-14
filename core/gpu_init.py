@@ -23,3 +23,75 @@ def hold(wait=None):
     finally:
         if got:
             LOCK.release()
+
+
+# ---- making every part of the program find the SAME cuDNN files ----
+_handles = []
+
+
+def use_folder(lib, environ=None, add=None):
+    """Puts the graphics-card torch's DLL folder first, for every library, from the very start of the program.
+    cuDNN 9 is a main file (cudnn64_9.dll) that loads its parts (cudnn_graph64_9.dll and others) by name at the moment they are first
+    needed. If a part is found in a different folder than the main file (another cuDNN on this PC) the versions do not match and
+    Windows says 'Could not load symbol cudnnGetLibConfig. Error code 127' and the program dies (Starling's startup box, 14 Dec).
+    Before 0.96.245 listening added this folder only when it loaded, so who got there first depended on timing.
+    Returns True when the folder exists. Never raises."""
+    import os
+    try:
+        lib = str(lib)
+        if not os.path.isdir(lib):
+            return False
+        environ = os.environ if environ is None else environ
+        add = add if add is not None else getattr(os, "add_dll_directory", None)
+        if add is not None:
+            _handles.append(add(lib))                 # the handle is kept: closing it would remove the folder again
+        parts = [part for part in environ.get("PATH", "").split(os.pathsep) if part and part != lib]
+        environ["PATH"] = os.pathsep.join([lib] + parts)
+        return True
+    except Exception:
+        return False
+
+
+def cudnn_files(path_text=None, extra=()):
+    """Every cudnn*.dll on the search path (and in 'extra' folders): ['C:/folder/cudnn64_9.dll (1,234 KB)', ...]. For the log only."""
+    import os
+    found, seen = [], set()
+    folders = list(extra) + (path_text if path_text is not None else os.environ.get("PATH", "")).split(os.pathsep)
+    for folder in folders:
+        try:
+            if not folder or folder.lower() in seen or not os.path.isdir(folder):
+                continue
+            seen.add(folder.lower())
+            for name in sorted(os.listdir(folder)):
+                if name.lower().startswith("cudnn") and name.lower().endswith(".dll"):
+                    found.append("%s (%s KB)" % (os.path.join(folder, name).replace("\\", "/"),
+                                                 format(os.path.getsize(os.path.join(folder, name)) // 1024, ",")))
+        except OSError:
+            continue
+    return found
+
+
+def loaded_cudnn():
+    """The cuDNN files this program has loaded right now, with the folder each came from (Windows only; [] elsewhere). For the log only."""
+    import sys
+    if sys.platform != "win32":
+        return []
+    try:
+        import ctypes
+        from ctypes import wintypes
+        psapi, k32 = ctypes.windll.psapi, ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi.EnumProcessModules.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.HMODULE), wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+        modules = (wintypes.HMODULE * 1024)()
+        needed = wintypes.DWORD()
+        if not psapi.EnumProcessModules(k32.GetCurrentProcess(), modules, ctypes.sizeof(modules), ctypes.byref(needed)):
+            return []
+        out = []
+        buffer = ctypes.create_unicode_buffer(520)
+        for index in range(min(1024, needed.value // ctypes.sizeof(wintypes.HMODULE))):
+            psapi.GetModuleFileNameExW.argtypes = [wintypes.HANDLE, wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+            if psapi.GetModuleFileNameExW(k32.GetCurrentProcess(), modules[index], buffer, 520) and "cudnn" in buffer.value.lower():
+                out.append(buffer.value.replace("\\", "/"))
+        return out
+    except Exception:
+        return []

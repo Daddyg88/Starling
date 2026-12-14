@@ -137,6 +137,9 @@ def _fit(value, default):
     return value, ""
 
 
+RETIRED = frozenset({"streaming.window_top"})        # settings an older version wrote and no version reads any more: dropped quietly (a tester's 14 Dec startup box named one as a "typo")
+
+
 def check_settings(values, defaults, where=""):
     """Walks the loaded settings against the defaults. Returns (checked copy, [plain-words problems]).
     Wrong kinds are fixed as above; keys that are not known (a typo) are kept but reported, with a guess at what was meant."""
@@ -154,6 +157,8 @@ def check_settings(values, defaults, where=""):
             problems.append("%s %s (it was %r)" % (name, problem, result[key]) if fixed == default else "%s %s" % (name, problem))
         result[key] = fixed
     if where:                                          # inside a known group: spot unknown names
+        for key in [k for k in result if (where + k) in RETIRED]:
+            del result[key]
         for key in result:
             if key not in defaults and defaults:
                 guess = difflib.get_close_matches(key, list(defaults), n=1, cutoff=0.75)

@@ -17,6 +17,7 @@ SAMPLE_EVERY = 30.0          # seconds between readings
 REPORT_EVERY = 600.0         # seconds between the summary lines
 BUSY_PERCENT = 90            # "busy" means at least this much...
 BUSY_READINGS = 3            # ...for this many readings in a row
+MODULES_AFTER = 90.0         # seconds after start: by then listening and her voice have both used the card
 BUSY_REPEAT = 600.0          # one busy line per this many seconds, no more
 QUERY = ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"]
 
@@ -97,6 +98,23 @@ class GpuWatch:
         self._period_start = now
         self._mark = self._listening()
 
+    # ---- which cuDNN files are about (a mismatch between two copies is what 'cudnnGetLibConfig, error 127' means) ----
+    def log_cudnn_files(self):
+        try:
+            from core import gpu_init
+            found = gpu_init.cudnn_files()
+            log.info("cuDNN files on the search path: %s", "; ".join(found) if found else "none")
+        except Exception:
+            pass
+
+    def log_cudnn_loaded(self):
+        try:
+            from core import gpu_init
+            loaded = gpu_init.loaded_cudnn()
+            log.info("cuDNN files in use by her now: %s", "; ".join(loaded) if loaded else "none")
+        except Exception:
+            pass
+
     # ---- the thread ----
     def start(self):
         if self._thread is not None:
@@ -106,8 +124,12 @@ class GpuWatch:
 
     def _loop(self):
         try:
+            self.log_cudnn_files()
             if not self.step():
                 return                           # no NVIDIA card (or no nvidia-smi): nothing to watch
+            if self._stop.wait(MODULES_AFTER):
+                return
+            self.log_cudnn_loaded()
             while not self._stop.wait(SAMPLE_EVERY):
                 self.step()
         except Exception:
