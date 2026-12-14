@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.244 - Graphics-card log
+
+core/gpu_watch.py: GpuWatch reads nvidia-smi every 30 s (busy percent, memory) and writes one summary line per 10 minutes plus one 'busy' line when the card is at 90% or more for three readings in a row. The Listener now counts the sounds it transcribed and the seconds spent (transcribed, transcribe_seconds), because ignored speech was only logged at debug level. Started from core/app.py, stopped in stop(). No NVIDIA card or no nvidia-smi: the thread ends quietly. NOT TESTED in the real game.
+
 ## 0.96.243 - Hologram fix
 
 ui/hologram_window.py: the dark level is read through HologramFeed.dark_level() (guarded), not self.app (HologramWindow has none). Fixes the hologram switching itself off from 0.96.240. NOT TESTED in the real game.

@@ -67,6 +67,7 @@ class App:
         self.memory_keeper = None
         self.memory_recall = None
         self.chitchat = None
+        self.gpu_watch = None            # core/gpu_watch.py: writes down how busy the graphics card is
         self.red_alert = None            # core/red_alert.py: 'red alert' / 'stand down' (never saved)
         self.warmer = None
         self.smalltalk = None
@@ -314,6 +315,10 @@ class App:
                                       state_file=paths.DATA_DIR / "voice_prepared.json")
             if str(self.settings.get("tts.warm_cache", "idle")).lower() != "off":
                 self.warmer.start()
+
+        from core.gpu_watch import GpuWatch
+        self.gpu_watch = GpuWatch(lambda: self.listener)
+        self.gpu_watch.start()
 
         # Small talk when it has been quiet (only while Status.json shows the game is running).
         from personality.chitchat import ChitChat
@@ -1336,6 +1341,9 @@ class App:
         if self.mood is not None:
             self.mood.stop_timer()
             self.mood.save()
+        if getattr(self, "gpu_watch", None) is not None:
+            self.gpu_watch.stop()
+            self.gpu_watch = None
         if self.listener is not None:
             self.listener.stop()
             self.listener = None

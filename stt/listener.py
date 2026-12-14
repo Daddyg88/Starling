@@ -69,6 +69,8 @@ class Listener:
         self.ready = threading.Event()
         self.failed_reason = ""
         self.heard_count = 0
+        self.transcribed = 0                # how many sounds the listening model worked on, and for how long in all (core/gpu_watch.py reads these)
+        self.transcribe_seconds = 0.0
         self.interceptor = None         # optional: interceptor(text, wake, command, ptt) -> True if it used the sentence
         self._said = []                 # (time, words) of what she said recently
         self.on_barge = None            # called (no arguments) when you speak over her with her name: it should make her stop talking
@@ -213,6 +215,8 @@ class Listener:
                 log.exception("Transcription failed")
                 continue
             took = self.clock() - started
+            self.transcribed += 1
+            self.transcribe_seconds += took
             (log.info if took > 2.5 else log.debug)("Understanding that took %.2f s", took)
             self.handle_text(text, ptt, barge=barge)
 

@@ -1,0 +1,117 @@
+"""Writes down how busy the graphics card is, so "my GPU was maxed while I was away" can be explained from a log instead of guessed at.
+
+Every 30 seconds it asks nvidia-smi (the NVIDIA driver's own tool, already used by the voice installer) for the card's busy percent
+and memory. Every 10 minutes it writes ONE line: the average and the peak, the memory, and how much listening work she did on the
+card in that time. If the card stays above 90% for three readings in a row it writes one extra line (at most one per 10 minutes).
+Nothing leaves the PC; the lines only go into starling.log (and so into a diagnostics ZIP if you make one).
+No NVIDIA card or no nvidia-smi: it quietly stops. The cost is one tiny program run twice a minute."""
+import subprocess
+import threading
+import time
+
+from core.logger import get_logger
+
+log = get_logger("gpu_watch")
+
+SAMPLE_EVERY = 30.0          # seconds between readings
+REPORT_EVERY = 600.0         # seconds between the summary lines
+BUSY_PERCENT = 90            # "busy" means at least this much...
+BUSY_READINGS = 3            # ...for this many readings in a row
+BUSY_REPEAT = 600.0          # one busy line per this many seconds, no more
+QUERY = ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"]
+
+
+def parse(text):
+    """(busy percent, memory used MB, memory total MB) of the first card, or None when the text is not what we expect."""
+    try:
+        line = (text or "").strip().splitlines()[0]
+        busy, used, total = (int(float(part.strip())) for part in line.split(",")[:3])
+        return busy, used, total
+    except Exception:
+        return None
+
+
+def _run(command):
+    return subprocess.run(command, capture_output=True, text=True, timeout=10, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+class GpuWatch:
+    def __init__(self, listener_provider=lambda: None, run=None, clock=time.monotonic):
+        self.listener_provider = listener_provider
+        self.run = run or _run
+        self.clock = clock
+        self.readings = []                       # busy percents since the last summary line
+        self.last = None                         # the newest (busy, used, total)
+        self._streak = 0
+        self._busy_said = -BUSY_REPEAT
+        self._period_start = clock()
+        self._mark = self._listening()           # (sounds, seconds) at the start of the period
+        self._stop = threading.Event()
+        self._thread = None
+
+    # ---- what she herself did on the card ----
+    def _listening(self):
+        listener = self.listener_provider()
+        return (int(getattr(listener, "transcribed", 0)), float(getattr(listener, "transcribe_seconds", 0.0)))
+
+    def _work_text(self):
+        sounds, seconds = self._listening()
+        before_sounds, before_seconds = self._mark
+        return "her listening model worked on %d sounds (%.1f s of work)" % (max(0, sounds - before_sounds), max(0.0, seconds - before_seconds))
+
+    # ---- one reading ----
+    def read(self):
+        try:
+            done = self.run(QUERY)
+            if getattr(done, "returncode", 1) != 0:
+                return None
+            return parse(getattr(done, "stdout", ""))
+        except Exception:
+            return None
+
+    def step(self):
+        """One reading plus any line that is due. Returns False when there is no NVIDIA card to read (the thread then stops)."""
+        reading = self.read()
+        if reading is None:
+            return False
+        self.last = reading
+        busy = reading[0]
+        self.readings.append(busy)
+        now = self.clock()
+        self._streak = self._streak + 1 if busy >= BUSY_PERCENT else 0
+        if self._streak >= BUSY_READINGS and now - self._busy_said >= BUSY_REPEAT:
+            self._busy_said = now
+            log.info("The graphics card has been at %d%% or more for about %.0f s (now %d%%, memory %d of %d MB). In the last period %s.",
+                     BUSY_PERCENT, SAMPLE_EVERY * BUSY_READINGS, busy, reading[1], reading[2], self._work_text())
+        if now - self._period_start >= REPORT_EVERY:
+            self.report()
+        return True
+
+    def report(self):
+        now = self.clock()
+        if self.readings and self.last is not None:
+            average = sum(self.readings) / len(self.readings)
+            log.info("Graphics card, last %.0f min: busy %.0f%% on average, peak %d%%, memory %d of %d MB; %s.",
+                     max(1.0, now - self._period_start) / 60.0, average, max(self.readings), self.last[1], self.last[2], self._work_text())
+        self.readings = []
+        self._period_start = now
+        self._mark = self._listening()
+
+    # ---- the thread ----
+    def start(self):
+        if self._thread is not None:
+            return
+        self._thread = threading.Thread(target=self._loop, name="gpu-watch", daemon=True)
+        self._thread.start()
+
+    def _loop(self):
+        try:
+            if not self.step():
+                return                           # no NVIDIA card (or no nvidia-smi): nothing to watch
+            while not self._stop.wait(SAMPLE_EVERY):
+                self.step()
+        except Exception:
+            log.exception("The graphics-card log failed; it is switched off for this session")
+
+    def stop(self):
+        self._stop.set()
