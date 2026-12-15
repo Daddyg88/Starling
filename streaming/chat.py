@@ -134,6 +134,26 @@ CHIME_MIN_WORDS = 4
 CHIME_MAX_CANDIDATES = 12
 
 
+# "can you plot a course", "take me to Colonia", "open the galaxy map": chat may ASK things but may not make her DO things (0.96.260)
+ACTION_VERBS = ("plot", "set", "take", "navigate", "fly", "go", "head", "open", "close", "deploy", "retract", "toggle", "turn", "switch", "fire",
+                "launch", "dock", "request", "start", "begin", "cancel", "stop", "boost", "jump", "engage", "lower", "raise", "press", "push", "hit",
+                "select", "use", "drop", "eject", "scoop", "land", "lift", "buy", "sell", "save", "bookmark", "mark", "send", "call", "hack", "enable", "disable",
+                "shut", "activate", "charge", "target", "scan", "honk", "mute", "unmute", "quiet", "reboot", "restart", "reset", "delete", "forget", "remember")
+_COURTESY = re.compile(r"^(?:(?:hey|hi|ok|okay|so|and|please|starling|commander|cmdr)[ ,]+)*(?:(?:can|could|would|will) you(?: please)?|i want you to|i need you to|you should|let s|lets|go ahead and|please)?[ ,]*")
+
+
+def is_action_request(text):
+    """True when a chat message is asking her to DO something (plot a course, open a panel, deploy something...). Questions that merely start
+    with a courtesy ("can you tell me ...") are not actions. Used only on the free-text question path; the listed ! actions are separate."""
+    plain = re.sub(r"[^a-z0-9 ]+", " ", str(text or "").lower().replace("'", ""))
+    plain = re.sub(r"\s+", " ", plain).strip()
+    plain = _COURTESY.sub("", plain, count=1).strip()
+    first = plain.split(" ", 1)[0] if plain else ""
+    if first in ("tell", "show", "say", "explain", "describe", "give", "list", "name"):
+        return False
+    return first in ACTION_VERBS
+
+
 def looks_like_question(text):
     """True for a normal chat question she could jump in on without being asked: it ends in a question mark, starts with a question
     word, is a sensible length and is not a command, a mention of another viewer or a link."""

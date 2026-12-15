@@ -381,6 +381,37 @@ class RouteVoice:
             return self.status()
         return None
 
+    def info_only(self, text):
+        """The read-only part of try_handle, for stream chat (0.96.260). Answers questions about places and the route (where a Titan, an
+        engineer or a Guardian site is, where the carrier is, how far the target is, how many jumps are left) and NEVER plots, cancels, saves,
+        copies to the clipboard or presses a key. Returns what she said, or None when the sentence was not one of these questions."""
+        if not self.enabled():
+            return None
+        said = fix_neutron_mishearings(clean(text))
+        if not said or _PLOT_NEXT.search(said):
+            return None
+        asked_titan = titans.parse(self.titans, said)
+        if asked_titan is not None:
+            return self.titan_asked(*asked_titan) if asked_titan[1] in ("story", "where") else None
+        found = _WHERE_ENGINEER.search(said)
+        if found and not _CARRIER_WHERE.match(said) and not _HOME_WHERE.match(said):
+            engineer = self.engineers.find(found.group("who"))
+            if engineer is not None:
+                return self.where_is_engineer(engineer)
+        asked = guardian.parse(said)
+        if asked is not None:
+            return self.guardian_asked(asked[0], asked[1], guardian.wants_alternative(said)) if asked[1] in ("where", "guide") else None
+        if self.settings.get("streaming.share_carrier", True):
+            if _CARRIER_ASK.match(said) or _CARRIER_WHERE.match(said):
+                return self.where_is_carrier("squad" if re.search(r"squad|wing", said) else "fleet")
+            if _HOME_WHERE.match(said) and self.carrier_system("fleet"):
+                return self.where_is_carrier("fleet")
+        if _HOW_FAR_TARGET.match(said) and (not self.follower.active or "target" in said or "destination" in said):
+            return self.distance_to_target()
+        if _STATUS.search(said) and ("route" in said or self.follower.active):
+            return self.status()
+        return None
+
     def _save_bookmark(self, said):
         """'Save this system as bookmark 3' / 'set home to here'. Returns a sentence, or None if it wasn't that."""
         found = _SAVE_SLOT_FIRST.search(said) or _SAVE.search(said)

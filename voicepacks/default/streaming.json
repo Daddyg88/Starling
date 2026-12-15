@@ -566,5 +566,11 @@
  ],
  "StreamEvent_Hype_Close": [
   "The hype train is at level {amount}! I'm so proud of this crowd, and of you, Commander."
+ ],
+ "StreamChat_NoActions": [
+  "I can answer questions from chat, {user}, but only the Commander can ask me to do things.",
+  "Sorry {user}, chat gets information from me, not orders. That one's for the Commander.",
+  "I only share information with chat, {user}. Flying the ship is the Commander's job.",
+  "Nice try, {user}. Chat can ask me anything, but the buttons are the Commander's."
  ]
 }

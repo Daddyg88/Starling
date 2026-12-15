@@ -4,7 +4,7 @@ import time
 
 from core.logger import get_logger
 from streaming.bridge import ChatBridge
-from streaming.chat import spoken_name, FSD_CHARGING, FSD_JUMP, IN_DANGER, ChatDirector, flag
+from streaming.chat import is_action_request, spoken_name, FSD_CHARGING, FSD_JUMP, IN_DANGER, ChatDirector, flag
 
 log = get_logger("streaming")
 FREE_SECONDS = 1.5           # a thank-you or o7 waits only this long after she last spoke (fights do not matter)
@@ -151,7 +151,19 @@ def build(app):
         show_comment(app, user, question, holder.get("bridge"))
         if app.settings.get("streaming.announce", True):
             say("StreamChat_Chime" if chime else asks_key(times, app.settings), {"user": spoken_name(user), "question": question[:90], "times": times + 1})
-        reply = holder["brain"].try_handle(question, deliberate=True)
+        if is_action_request(question):
+            say("StreamChat_NoActions", {"user": spoken_name(user)})          # chat can ask for information, not for her to do things
+            director.asked[user] = times + 1
+            return True
+        reply = None
+        route = getattr(app, "route_voice", None)
+        if route is not None:
+            try:
+                reply = route.info_only(question)              # where a Titan, an engineer or the carrier is, how far the target is (read-only)
+            except Exception:
+                log.exception("The route information answer failed")
+        if reply is None:
+            reply = holder["brain"].try_handle(question, deliberate=True)
         if reply is None:
             say("StreamChat_NoAnswer", {"user": spoken_name(user)})
             return False

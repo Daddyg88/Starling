@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.260 - Chat gets the information, never the controls
+
+`streaming/wiring.py do_ask` now runs, in order: `is_action_request` (streaming/chat.py: an imperative or 'can you + verb' that is not a tell/show/explain request) -> she says `StreamChat_NoActions` and nothing else happens; `RouteVoice.info_only` (navigation/voice.py: Titan where/story, engineer where, Guardian where/guide, carrier location (switch `streaming.share_carrier`), distance to the target, route status; no plotting, cancelling, bookmark saving, clipboard or key presses); then the chat brain as before. Private things (credits, pets and profile in `MemoryRecall`, small talk that changes her mood) are deliberately not connected to chat. Tests: `tests/test_chat_info.py`.
+
 ## 0.96.259 - The squad is the EOC
 
 `personality/eoc.py`: `_COMPANY` now also matches squad, squadron, company (with our/my/your). New `WHO_IN` pattern (checked before `OVERVIEW`) sends 'who are the squad / who is in the EOC / who are the members' to `say_roster()` (count, top rank, second rank, from `config/eoc.json`). `EOCTeller.summary()` is one sentence for the chat model. `Brain.eoc` is set by the app and by `streaming/wiring.make_chat_brain`; `Brain.try_handle` asks it first (deliberate path only), so viewer questions never reach the look-up. `build_messages(company=...)` puts the summary in the model's context. Tests: `tests/test_eoc_chat.py`.

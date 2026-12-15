@@ -523,6 +523,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="When chat passes 50, 100, 250, 500... messages or 5, 10, 25, 50... different people tonight she says so. Counted for this session only"),
             Field("streaming.talk_in_combat", "She talks to chat during fights", "toggle",
                   help="Raids, subs, o7 and a viewer's own !starling question are answered even in combat or danger (she still never talks over herself). Off = she waits for a calm moment, which may be never in a long fight. Her own chime-ins always wait for calm"),
+            Field("streaming.share_carrier", "Chat can ask where my carrier is", "toggle",
+                  help="On by default. A viewer's question is answered with the same information you get: where a Titan, an engineer or a Guardian site is, where your fleet or squadron carrier is and how far, how far the target is. Switch this off to keep your carrier's location to yourself. Chat can never make her DO anything (plot a course, press a key): she says so"),
             Field("streaming.salute", "She salutes back when chat types o7", "toggle",
                   help="A viewer types o7 and she says 'o7' and their name. Only when she is free, and a flood of o7s gets a few replies, not hundreds"),
             Field("streaming.chime_in", "She sometimes answers a chat question by herself", "toggle",
@@ -718,7 +720,7 @@ NEW_PAGES = [
      ("streaming.window", "streaming.pin_")),
     ("streamintro", "streaming", "Stream intro and reactions",
      "The ten minute intro, what she says about subs, raids and o7, and how she answers chat questions by herself.",
-     ("streaming.intro_", "streaming.react", "streaming.talk_in_combat", "streaming.salute", "streaming.chime_")),
+     ("streaming.intro_", "streaming.react", "streaming.talk_in_combat", "streaming.share_", "streaming.salute", "streaming.chime_")),
 ]
 MOVED_TO_OVERLAYS = ("streaming.pin_overlay", "streaming.pin_size", "streaming.pin_obs", "red_alert.banner", "red_alert.size", "hack.overlay", "hack.size")
 SIDEBAR_GROUPS = [
@@ -738,7 +740,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""stt.worker tts.worker personality.tastes personality.judgement personality.law_calls llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""stt.worker tts.worker personality.tastes personality.judgement personality.law_calls streaming.share_carrier llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 
