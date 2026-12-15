@@ -95,3 +95,26 @@ def loaded_cudnn():
         return out
     except Exception:
         return []
+
+
+def torch_lib_folders(base=None):
+    """The folders that hold the NVIDIA libraries (cublas64_12.dll, cudnn64_9.dll...) that come with torch, found WITHOUT importing torch:
+    the graphics-card torch Starling installs itself (data/torch_gpu/torch/lib) first, then the torch in her own Python (site-packages/torch/lib).
+    Importing torch is what normally makes Windows find them, and that is exactly what the listening worker must not do."""
+    import importlib.util
+    import os
+    found = []
+    try:
+        if base is not None:
+            found.append(os.path.join(str(base), "torch", "lib"))
+        spec = importlib.util.find_spec("torch")
+        for place in (list(spec.submodule_search_locations or []) if spec else []):
+            found.append(os.path.join(place, "lib"))
+    except Exception:
+        pass
+    seen, out = set(), []
+    for folder in found:
+        if folder.lower() not in seen and os.path.isdir(folder):
+            seen.add(folder.lower())
+            out.append(folder)
+    return out

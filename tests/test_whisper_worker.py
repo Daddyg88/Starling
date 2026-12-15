@@ -116,6 +116,18 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(stt.transcribe(self.sound(7)), "heard 7 samples")      # ...but the next sound works again with a fresh worker
         self.assertNotEqual(stt._process.pid, first)
 
+    def test_a_hang_on_the_card_means_the_processor_at_once(self):
+        stt = self.make(use_gpu=True, call_seconds=1.0)
+        stt.load()
+        self.assertTrue(stt.on_gpu)
+        stt.hint_words = lambda: ("hang",)
+        with self.assertRaises(RuntimeError):
+            stt.transcribe(self.sound())
+        self.assertFalse(stt.use_gpu)
+        stt.hint_words = None
+        self.assertEqual(stt.transcribe(self.sound(3)), "heard 3 samples")
+        self.assertFalse(stt.on_gpu)
+
     def test_a_hung_worker_is_replaced(self):
         stt = self.make(call_seconds=1.0)
         stt.load()

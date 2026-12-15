@@ -51,17 +51,15 @@ def allowing_download(make):
 
 
 def cuda_ready():
-    """True when listening can run on an NVIDIA card. The CUDA libraries come with the graphics-card voice (data/torch_gpu, installed
-    by 'Run her voice on the graphics card'), so that folder's DLLs are made visible first. Never raises."""
+    """True when listening can run on an NVIDIA card. The CUDA libraries come with torch (the graphics-card voice in data/torch_gpu, or the
+    torch in her own Python), so those folders' DLLs are made visible first, WITHOUT importing torch: in the listening worker nothing else
+    has made Windows look there, and the first sentence then failed with 'cublas64_12.dll is not found' (14 Dec). Never raises."""
     try:
-        import os
+        from core import gpu_init
         from tts import gpu_torch
-        base = gpu_torch.folder()
-        lib = os.path.join(str(base), "torch", "lib")
-        if gpu_torch.installed() and os.path.isdir(lib):
-            if hasattr(os, "add_dll_directory"):
-                os.add_dll_directory(lib)
-            os.environ["PATH"] = lib + os.pathsep + os.environ.get("PATH", "")
+        base = gpu_torch.folder() if gpu_torch.installed() else None
+        for lib in reversed(gpu_init.torch_lib_folders(base)):       # reversed: the first folder ends up FIRST on the path
+            gpu_init.use_folder(lib)
         import ctranslate2
         return ctranslate2.get_cuda_device_count() > 0
     except Exception as error:
@@ -120,13 +118,12 @@ class FasterWhisperSTT(BaseSTT):
 
     def _warm_up(self):
         """One second of silence through the model, so the card's cuDNN code is set up NOW (inside the lock) and not by the first sound
-        you make while her voice is loading. The result is thrown away; a failure here is not fatal (the first real sentence will show it)."""
-        try:
-            import numpy
-            segments, _info = self._model.transcribe(numpy.zeros(16000, dtype="float32"), beam_size=1, language="en")
-            list(segments)
-        except Exception as error:
-            log.info("Listening warm-up on the graphics card did not finish (%s: %s); carrying on.", type(error).__name__, error)
+        you make while her voice is loading. The result is thrown away. A failure is NOT swallowed: if the card cannot do this one second
+        of silence it cannot do your sentences either, and load() then uses the processor straight away (before, a missing library only
+        showed on the first real sentence, and in the worker that sentence hung)."""
+        import numpy
+        segments, _info = self._model.transcribe(numpy.zeros(16000, dtype="float32"), beam_size=1, language="en")
+        list(segments)
 
     def _fall_back_to_cpu(self, error):
         """The card failed while listening (a missing library only shows on the first sentence): switch to the processor for good."""

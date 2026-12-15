@@ -54,15 +54,36 @@ class LockTests(unittest.TestCase):
         self.assertEqual(seen, [("made", True), ("warm", True)])
         self.assertTrue(stt.on_gpu)
 
-    def test_a_failing_warm_up_is_not_fatal(self):
+    def test_a_failing_warm_up_on_the_card_means_the_processor(self):
         from stt import faster_whisper_stt as module
-        stt = module.FasterWhisperSTT("base.en")
-        stt._model = types.SimpleNamespace(transcribe=lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
-        stt._warm_up()
+        made = []
 
+        class Model:
+            def __init__(self, size, device="cpu", **kwargs):
+                made.append(device)
+                self.device = device
 
-if __name__ == "__main__":
-    unittest.main()
+            def transcribe(self, audio, **kwargs):
+                if self.device == "cuda":
+                    raise RuntimeError("Library cublas64_12.dll is not found or cannot be loaded")
+                return iter([]), None
+
+        fake = types.ModuleType("faster_whisper")
+        fake.WhisperModel = Model
+        import sys
+        saved = sys.modules.get("faster_whisper")
+        sys.modules["faster_whisper"] = fake
+        try:
+            stt = module.FasterWhisperSTT("base.en", use_gpu=True, gpu_check=lambda: True)
+            with self.assertLogs("starling.faster_whisper", "WARNING"):
+                stt.load()
+        finally:
+            if saved is None:
+                sys.modules.pop("faster_whisper", None)
+            else:
+                sys.modules["faster_whisper"] = saved
+        self.assertEqual(made, ["cuda", "cpu"])
+        self.assertFalse(stt.on_gpu)
 
 
 class FolderTests(unittest.TestCase):
@@ -99,6 +120,29 @@ class FolderTests(unittest.TestCase):
         import inspect
         from tts import gpu_torch
         self.assertIn("gpu_init.use_folder", inspect.getsource(gpu_torch.activate))
+
+
+class TorchFoldersTests(unittest.TestCase):
+    def test_finds_the_folders_without_importing_torch(self):
+        import os
+        import sys
+        import tempfile
+        before = "torch" in sys.modules
+        with tempfile.TemporaryDirectory() as base:
+            os.makedirs(os.path.join(base, "torch", "lib"))
+            found = gpu_init.torch_lib_folders(base)
+            self.assertEqual(found[0], os.path.join(base, "torch", "lib"))
+        self.assertEqual("torch" in sys.modules, before)
+
+    def test_a_missing_base_is_skipped(self):
+        self.assertEqual([f for f in gpu_init.torch_lib_folders("/no/such") if "no/such" in f], [])
+
+    def test_cuda_ready_makes_the_torch_folders_visible(self):
+        import inspect
+        from stt import faster_whisper_stt
+        source = inspect.getsource(faster_whisper_stt.cuda_ready)
+        self.assertIn("torch_lib_folders", source)
+        self.assertNotIn("import torch", source)
 
 
 class RetiredSettingTests(unittest.TestCase):

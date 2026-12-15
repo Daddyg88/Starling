@@ -2537,6 +2537,14 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.250 - Listening helper finds the card's files
+
+* Cause: the helper never loads torch, so Windows did not know where cublas64_12.dll lives; the card warm-up failed and was swallowed, the first sentence hung twice (60 s each), then the processor helper worked.
+* core/gpu_init.py: torch_lib_folders() lists torch's lib folders without importing torch; stt/faster_whisper_stt.py cuda_ready() adds them.
+* _warm_up() now raises, so a broken card falls back to the processor at once.
+* stt/whisper_worker_client.py: CALL_SECONDS 30; a hang on the card sets use_gpu False for the next helper.
+* Tests: tests/test_gpu_init.py, tests/test_whisper_worker.py. NOT TESTED in the real game.
+
 ## 0.96.249 - Listening worker
 
 stt/whisper_worker.py (the worker: serve() message loop, real_engine() reuses FasterWhisperSTT, --fake for tests), stt/worker_protocol.py (length-prefixed JSON note plus raw bytes over stdin/stdout), stt/whisper_worker_client.py (WhisperWorkerSTT: same interface as the in-process provider; ladder: 3 start tries, card then card then processor, then listening inside Starling; a death or a 60 s hang during a sentence starts a new worker and retries the sound up to 3 times; 2 deaths switch to the processor; atexit close plus core/proc_job.py job). stt/providers.py picks it when stt.worker is true (default). _stop_process() kills the worker BEFORE closing its pipes (closing a pipe the reader thread is blocked on deadlocks). core/diagnostics.py adds logs/whisper_worker.log. Next step: the voice in a worker of its own, then the memory guardian.

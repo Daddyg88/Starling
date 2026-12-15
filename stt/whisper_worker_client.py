@@ -22,13 +22,14 @@ from stt.base_stt import BaseSTT
 log = get_logger("whisper_worker")
 
 LOAD_SECONDS = 1200.0           # the first start may download a big model
-CALL_SECONDS = 60.0             # one sentence should never take this long: the worker is then treated as hung
+CALL_SECONDS = 30.0             # one sentence should never take this long: the worker is then treated as hung
 DEATHS_BEFORE_PROCESSOR = 2
 TRIES = 3                       # worker start-ups per load / per sentence before giving up on the worker
 
 
 class WorkerGone(RuntimeError):
-    """The worker ended, hung or could not answer."""
+    """The worker ended, hung or could not answer. hung=True: it was alive but never answered."""
+    hung = False
 
 
 def worker_command(fake=False):
@@ -127,8 +128,8 @@ class WhisperWorkerSTT(BaseSTT):
                     log.warning("The listening worker stopped while listening (%s). Starting a new one (death number %d).", error, self.deaths)
                     self._tail_of_worker_log()
                     self._stop_process()
-                    if self.deaths >= DEATHS_BEFORE_PROCESSOR:
-                        self.use_gpu = False
+                    if self.deaths >= DEATHS_BEFORE_PROCESSOR or (getattr(error, "hung", False) and self.on_gpu):
+                        self.use_gpu = False                # a hang on the card is a clear sign: the next worker uses the processor at once
         raise RuntimeError("The listening worker keeps stopping (%s)" % last)
 
     def close(self):
@@ -192,7 +193,9 @@ class WhisperWorkerSTT(BaseSTT):
         try:
             message = self._frames.get(timeout=timeout)
         except queue.Empty:
-            raise WorkerGone("no answer for %.0f s (hung)" % timeout)
+            gone = WorkerGone("no answer for %.0f s (hung)" % timeout)
+            gone.hung = True
+            raise gone
         if message is None:
             raise WorkerGone("it ended (exit code %s)" % self._process.poll())
         return message[0]
