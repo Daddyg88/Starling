@@ -703,6 +703,10 @@ class Brain:
                 pets = [("%s the %s" % (p["name"].capitalize(), p["kind"])) if p["name"] else "a %s" % p["kind"]
                         for p in list(getattr(self.profile, "pets", []))[:6]] or None
             from personality.llm import build_messages
+            situation = ""
+            if self.settings.get("llm.situation", True):
+                from personality.situation import situation_line
+                situation = situation_line(state)                  # what is happening in the game, so her answers are grounded
             history = [(h[2], h[3]) for h in self._recent() if h[1] == "Chat"]
             sentences = max(1, min(4, int(self.settings.get("llm.max_sentences", 3) or 3)))
             messages = build_messages(tidy, self.mood(), getattr(state, "system", "") or "", getattr(state, "ship_model", "") or "",
@@ -710,7 +714,7 @@ class Brain:
                                       innuendo=bool(self.settings.get("personality.innuendo", False)), mature=self._allow(),
                                       dark=bool(self.settings.get("personality.dark_humour", True)),
                                       banter=str(self.settings.get("llm.banter", "gentle") or "gentle"),
-                                      glitch=self._dark_level())
+                                      glitch=self._dark_level(), situation=situation)
             on_wait = self._thinking_line if self.settings.get("brain.thinking_lines", True) else None
             self.thinking += 1
             try:

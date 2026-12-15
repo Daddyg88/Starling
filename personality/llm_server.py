@@ -284,7 +284,7 @@ def ensure_runtime_copy(engine_dir, system_dir=None):
 class ServerModel:
     """llama-server.exe running quietly on this PC, with the same create_chat_completion() as llama-cpp-python's Llama."""
 
-    def __init__(self, exe, model, threads=2, ctx=1024, popen=subprocess.Popen, opener=None, sleep=time.sleep,
+    def __init__(self, exe, model, threads=2, ctx=2048, popen=subprocess.Popen, opener=None, sleep=time.sleep,
                  clock=time.monotonic, start_seconds=START_SECONDS, gpu=False):
         self.gpu = bool(gpu)
         self.exe, self.model, self.threads, self.ctx = Path(exe), Path(model), max(1, int(threads)), int(ctx)

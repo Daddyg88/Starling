@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.255 - The chat knows the situation
+
+* personality/situation.py: situation_line(state) gives one sentence (place or mode, then only notable things). Names are cleaned (letters, digits, space, apostrophe, dot, hyphen; 40 characters).
+* personality/llm.py build_messages(situation=...) adds it to her instructions context; the window (llama-server -c and llama-cpp n_ctx) is 2048.
+* personality/brain.py _ai_reply passes it when llm.situation (default on) is set.
+* Tests: tests/test_situation.py. NOT TESTED in the real game.
+
 ## 0.96.254 - Screen-reading timing
 
 * core/timing.py: watch(name) decorator and the shared JobTimer (the event bus sets timing.SHARED). Jobs named screen.* get their own 'Screen reading' line in the 10-minute summary (count, total, longest, thread names) and a lower slow limit (0.15 s).

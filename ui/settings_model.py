@@ -640,6 +640,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="On by default. If the graphics card's memory is nearly full for about a minute and a half (a busy game scene with OBS), her AI chat gives some of it back: first half of its share, then none (it runs on the processor, a little slower). When there has been room again for about five minutes she puts it back. Only does anything when 'AI chat on the graphics card' is on"),
             Field("llm.keep_loaded", "Keep the AI model loaded", "toggle",
                   help="On by default. Loads the AI model when Starling starts and never unloads it, so the first answer after a quiet spell is not 10 seconds slow. Uses the memory all the time (about 0.5 GB for Small, about 2 GB for Better). Only does anything when the AI chat is switched on. Turn it off on a PC with little memory"),
+            Field("llm.situation", "AI chat: tell it what is happening in the game", "toggle",
+                  help="On by default. Gives the AI chat a short true line about the moment (docked or flying, low fuel or hull, cargo, being attacked, jumps left) so 'how are we doing?' gets a real answer instead of a generic one. Only notable things are included. Nothing leaves your PC"),
             Field("llm.fast_start", "AI chat: start on the first few words", "toggle",
                   help="She says the first part of a long sentence (up to its first comma) as soon as it is written, while the rest is still being written, so she starts talking about a second sooner. Off = she waits for the whole first sentence"),
             Field("chitchat.enabled", "Small talk when it is quiet", "toggle",
@@ -730,7 +732,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""stt.worker tts.worker gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""stt.worker tts.worker llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

@@ -192,7 +192,7 @@ def length_text(sentences):
 
 
 def build_messages(user_text, mood="", system_name="", ship="", likes=None, history=(), pets=None, sentences=2,
-                   innuendo=False, mature=False, dark=False, banter="gentle", glitch=0):
+                   innuendo=False, mature=False, dark=False, banter="gentle", glitch=0, situation=""):
     """The chat the model sees: who she is, a little context, the last few exchanges, and what was just said."""
     context = []
     if system_name:
@@ -203,6 +203,8 @@ def build_messages(user_text, mood="", system_name="", ship="", likes=None, hist
         context.append("The Commander has told you they like: %s." % ", ".join(likes[:5]))
     if pets:
         context.append("The Commander has told you about their pets: %s." % ", ".join(pets[:6]))
+    if situation:
+        context.append(str(situation)[:400])             # personality/situation.py: what is happening in the game right now
     if glitch and glitch > 0:
         context.append(GLITCH_TEXT[min(5, int(glitch)) - 1])
     banter = banter if banter in BANTER_STYLE else "gentle"
@@ -351,7 +353,7 @@ class LocalLLM:
                 else:
                     from llama_cpp import Llama
                     log.info("Loading the small chat model (%s)...", self.model_path().name)
-                    self._model = Llama(model_path=str(self.model_path()), n_ctx=1024, n_threads=threads, verbose=False)
+                    self._model = Llama(model_path=str(self.model_path()), n_ctx=2048, n_threads=threads, verbose=False)
                     log.info("Chat model ready.")
                 return True
             except Exception:
