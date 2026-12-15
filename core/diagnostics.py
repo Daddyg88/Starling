@@ -77,9 +77,10 @@ def make_bundle(settings_path, logs_dir, data_dir, version, target_dir, commande
             except OSError:
                 continue
         try:                                                  # the listening worker's own diary (what a crash in it said)
-            worker_log = Path(logs_dir) / "whisper_worker.log"
-            if worker_log.exists():
-                bundle.writestr("logs/whisper_worker.log", _tail(worker_log, MAX_LOG_BYTES))
+            for worker_name in ("whisper_worker.log", "kokoro_worker.log"):
+                worker_log = Path(logs_dir) / worker_name
+                if worker_log.exists():
+                    bundle.writestr("logs/" + worker_name, _tail(worker_log, MAX_LOG_BYTES))
         except OSError:
             pass
         try:                                                  # settlement visits (positions and journal lines only), for working out the maps

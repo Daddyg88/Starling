@@ -2537,6 +2537,14 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.251 - Voice worker
+
+* tts/kokoro_worker.py: the helper program (python -m tts.kokoro_worker). Messages: load, synth (sound comes back piece by piece), ping, quit. It runs KokoroTTS._load itself, so tuning, spaCy repair and warm-up are unchanged.
+* tts/kokoro_worker_client.py: KokoroWorkerTTS(KokoroTTS). Only the "turn a sentence into sound" step crosses the pipe; the cache, beats, lip-sync and playback stay in KokoroTTS. A death or hang loses the line, clears `ready`, and reloads in the background; 2 deaths (or a hang on the card) means the processor; 3 failed starts means the voice inside Starling (old way).
+* tts/gpu_torch.py join(): the helper puts the graphics-card torch first without counting a start.
+* Setting tts.worker (default on) on the Voice page; core/diagnostics.py adds logs/kokoro_worker.log.
+* Tests: tests/test_kokoro_worker.py (protocol, serve loop, real fake-worker spawn, crash, hang, GPU-crash ladder, cut-off mid-sentence, wiring, diagnostics). NOT TESTED in the real game.
+
 ## 0.96.250 - Listening helper finds the card's files
 
 * Cause: the helper never loads torch, so Windows did not know where cublas64_12.dll lives; the card warm-up failed and was swallowed, the first sentence hung twice (60 s each), then the processor helper worked.

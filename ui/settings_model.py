@@ -213,6 +213,8 @@ def build_pages(mic_lister=None, pack_folder=None):
             Field("tts.rate", "Speaking speed", "choice", SPEED),
             Field("tts.warm_cache", "Get new lines ready in the background", "choice", WARM,
                   help="Makes her new sentences ahead of time, only when you are docked or the game is off, so she answers faster"),
+            Field("tts.worker", "Run her voice in a program of its own (safer)", "toggle", restart=True,
+                  help="A crash in her voice part then cannot close Starling: she starts it again by herself, and the voice's graphics-card files can never clash with the listening ones. Switch off to run her voice inside Starling like before"),
             Field("tts.voice", "Voice", "choice", VOICES,
                   help="All free and offline. A new voice downloads once (small) the first time you use it"),
         ]),
@@ -726,7 +728,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""stt.worker gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""stt.worker tts.worker gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

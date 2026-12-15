@@ -123,6 +123,23 @@ def activate(base=None, path=None):
     return restored + "Using the graphics-card torch from %s" % base
 
 
+def join(base=None, path=None):
+    """For the voice worker (a program of its own): put the graphics-card torch folder first, exactly as activate() does, but WITHOUT counting
+    a start (Starling herself already did). Returns True when there is a graphics-card torch to use."""
+    base = Path(base or folder())
+    path = sys.path if path is None else path
+    if not installed(base):
+        return False
+    if str(base) not in path:
+        path.insert(0, str(base))
+    try:
+        from core import gpu_init
+        gpu_init.use_folder(Path(base) / "torch" / "lib")
+    except Exception:
+        pass
+    return True
+
+
 def voice_ok(base=None):
     """The voice engine started: the graphics-card library is fine, forget the failed-start count."""
     base = Path(base or folder())

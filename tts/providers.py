@@ -5,6 +5,7 @@ from pathlib import Path
 from tts.azure_tts import AzureTTS
 from tts.elevenlabs_tts import ElevenLabsTTS
 from tts.kokoro_tts import KokoroTTS
+from tts.kokoro_worker_client import KokoroWorkerTTS
 from tts.piper_tts import PiperTTS
 from tts.prerecorded_tts import PrerecordedTTS
 from tts.windows_tts import WindowsTTS
@@ -45,6 +46,11 @@ def build_providers(settings=None):
                               if settings else "voicepacks/default/clone/Tetko_Issued_Notice.mp3")
     recover_pack(pack)
     providers = {}
-    for provider in (KokoroTTS(pack, reference, cache_dir=paths.DATA_DIR / "voice_cache"), WindowsTTS(), PiperTTS(), ElevenLabsTTS(), AzureTTS(), PrerecordedTTS()):
+    # tts.worker (default on): her Kokoro voice runs as a program of its own, so a crash in it cannot close Starling (tts/kokoro_worker.py)
+    if settings is not None and settings.get("tts.worker", True):
+        kokoro = KokoroWorkerTTS(pack, reference, cache_dir=paths.DATA_DIR / "voice_cache")
+    else:
+        kokoro = KokoroTTS(pack, reference, cache_dir=paths.DATA_DIR / "voice_cache")
+    for provider in (kokoro, WindowsTTS(), PiperTTS(), ElevenLabsTTS(), AzureTTS(), PrerecordedTTS()):
         providers[provider.name] = provider
     return providers

@@ -25,7 +25,7 @@ DEFAULTS = {
     "app": {"log_level": "INFO", "first_run_done": False, "desktop_shortcut": True, "name": "Starling", "smooth_window": True},
     "player": {"sex": "neutral"},
     "journal": {"folder": "", "poll_seconds": 1.0},
-    "tts": {"provider": "kokoro", "voice": "", "volume": 100, "rate": 0, "pitch": 0, "warm_cache": "idle",
+    "tts": {"worker": True, "provider": "kokoro", "voice": "", "volume": 100, "rate": 0, "pitch": 0, "warm_cache": "idle",
             "clone_reference": "voicepacks/default/clone/Tetko_Issued_Notice.mp3",
             "clone_pack": "custom_covas.pt"},
     "stt": {"worker": True, "use_gpu": True, "enabled": False, "provider": "faster_whisper", "model": "base.en", "microphone": "",
