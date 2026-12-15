@@ -224,6 +224,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Bigger understands accents better but uses more memory and CPU (the Best one downloads about 1.5 GB once)"),
             Field("stt.use_gpu", "Listen on the graphics card (NVIDIA)", "toggle", restart=True,
                   help="Needs 'Run her voice on the graphics card' done once (Voice page). If the card cannot do it she uses the processor by herself"),
+            Field("stt.worker", "Listen in a program of its own (safer)", "toggle", restart=True,
+                  help="A crash in the listening part then cannot close Starling: she starts it again by herself. Switch off to listen inside Starling like before"),
             Field("stt.energy_threshold", "Microphone sensitivity", "choice", SENSITIVITY, restart=True),
             Field("stt.wake_phrase", "Wake word", "text", restart=True,
                   placeholder="Leave empty to use her name",
@@ -724,7 +726,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""stt.worker gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.249 - Listening worker
+
+stt/whisper_worker.py (the worker: serve() message loop, real_engine() reuses FasterWhisperSTT, --fake for tests), stt/worker_protocol.py (length-prefixed JSON note plus raw bytes over stdin/stdout), stt/whisper_worker_client.py (WhisperWorkerSTT: same interface as the in-process provider; ladder: 3 start tries, card then card then processor, then listening inside Starling; a death or a 60 s hang during a sentence starts a new worker and retries the sound up to 3 times; 2 deaths switch to the processor; atexit close plus core/proc_job.py job). stt/providers.py picks it when stt.worker is true (default). _stop_process() kills the worker BEFORE closing its pipes (closing a pipe the reader thread is blocked on deadlocks). core/diagnostics.py adds logs/whisper_worker.log. Next step: the voice in a worker of its own, then the memory guardian.
+
 ## 0.96.248 - Engine stops with Starling
 
 core/proc_job.py: tie_to_us(pid) creates a Windows job with JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, assigns llama-server.exe to it and keeps the job handle open for the life of Starling (nested jobs are fine on Windows 8 and later). personality/llm_server.py ServerModel.start() calls it after Popen; every failure is swallowed. The old pid-file clean-up at the next start stays as a second net.
