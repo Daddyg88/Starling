@@ -659,6 +659,10 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Type your own names for you, separated by commas. She mixes them in with her own whenever she uses a pet name"),
             Field("personality.innuendo", "Flirty and naughty", "toggle",
                   help="Cheeky innuendo: flirty when she is Friendly or Close, grumpy-and-rude when she is Sarcastic or Frustrated"),
+            Field("personality.tastes", "She has tastes of her own", "toggle",
+                  help="On by default. She enjoys some things more than others (exploring, a bit of mischief, helping people, your company) and is less keen on others (fighting). What she enjoys counts for more towards her mood, and her tastes drift a little with what you do together. Ask her 'what do you like?' or 'why are you in a mood?'. Switch off for the plain mood rules"),
+            Field("personality.judgement", "She decides what is worth saying", "toggle",
+                  help="On by default. When the same bit of commentary keeps repeating (fuel scooping, buying and selling, mining, bounties...) she chooses how often to say it, from how interesting she has found it. A thank you or a compliment after a line makes her say more like it; 'be quiet' after one makes her say less. She never goes silent about something for good, and safety warnings, navigation, exobiology progress and answers to you are never affected"),
             Field("personality.dark_humour", "Dark humour", "toggle",
                   help="A little gallows humour now and then, in every mood (never during safety warnings)"),
             Field("personality.active_voicepack", "Voice pack", "choice", lambda: voicepack_choices(pack_folder),
@@ -703,7 +707,7 @@ NEW_PAGES = [
     # (new page id, comes from, title, blurb, keys that move there (a trailing dot means "everything that starts with this"))
     ("aichat", "personality", "Her brain and AI chat",
      "How she answers anything you say, and the optional AI model that chats freely. Press the buttons at the bottom to install it, run it on your graphics card and test it.",
-     ("brain.", "llm.", "gpu.")),
+     ("brain.", "llm.", "gpu.", "personality.tastes", "personality.judgement")),
     ("hologram", "personality", "Hologram",
      "Her see-through picture above the cockpit. Where it sits is set by dragging it on the Overlays page.",
      ("hologram.",)),
@@ -732,7 +736,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""stt.worker tts.worker llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""stt.worker tts.worker personality.tastes personality.judgement llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

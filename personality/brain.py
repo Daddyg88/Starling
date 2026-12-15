@@ -104,6 +104,8 @@ class Brain:
         self.lookup = lookup         # personality/lookup.py: optional Wikipedia lookup for questions she cannot answer (off by default)
         self.llm = llm               # personality/llm.py: optional small local AI model for open chat (off by default)
         self.profile = profile       # memory/profile.py: what you have told her about yourself (likes, pets...)
+        self.tastes = None           # personality/tastes.py: what she enjoys (set by the app), for 'what do you like?'
+        self.mood_engine = None      # personality/mood_engine.py: for 'why are you in a mood?' (set by the app)
         self.topics = freechat.load_topics() if intents is None else freechat.Topics({})   # what a chatty sentence is about
         self.ai_until = 0.0          # AI chat mode (the hologram turns purple) until then
         self.chat_until = 0.0        # free chat: until when you can answer her question without saying her name
@@ -1210,6 +1212,46 @@ class Brain:
             if extra:
                 text += "||" + extra
         self.topic = ("Brain_Status", self.clock())
+        return self._say(text)
+
+    def _do_whymood(self, item, found, tidy):
+        """'Why are you in a mood?': what moved her mood the most lately, and whether her tastes made it count for more or less."""
+        engine = self.mood_engine
+        reason = engine.explain() if engine is not None and hasattr(engine, "explain") else None
+        if reason is None:
+            return self._say_pool("Brain_Mood_Why_Nothing", {}, remember=True)
+        text = self._format("Brain_Mood_Why", {"reason": str(reason["label"]).strip().rstrip(".")})
+        if text is None:
+            return None
+        theme = reason.get("theme")
+        if theme and self.tastes is not None and self.settings.get("personality.tastes", True):
+            factor, positive = float(reason.get("factor", 1.0)), float(reason.get("applied", 0)) > 0
+            key = None
+            if abs(factor - 1.0) >= 0.1:
+                key = ("Brain_Mood_Taste_Up" if factor > 1 else "Brain_Mood_Taste_Down") if positive else ("Brain_Mood_Taste_Care" if factor > 1 else None)
+            if key:
+                extra = self._format(key, {"theme": self.tastes.name(theme)})
+                if extra:
+                    text += "||" + extra
+        self.topic = ("Brain_Mood_Why", self.clock())
+        return self._say(text)
+
+    def _do_likes(self, item, found, tidy):
+        """'What do you like?': her real tastes (personality/tastes.py). 'What do you like about me?' keeps the old lines."""
+        tastes = self.tastes
+        likes = tastes.likes()[:2] if tastes is not None and self.settings.get("personality.tastes", True) else []
+        if not likes or "about me" in tidy:
+            return self._say_pool("Brain_GoodAt", {}, remember=True)
+        values = {"likes": " and ".join(tastes.name(t) for t in likes)}
+        text = self._format("Brain_Likes", values)
+        if text is None:
+            return None
+        dislikes = tastes.dislikes()[:1]
+        if dislikes:
+            extra = self._format("Brain_Likes_Not", {"dislikes": tastes.name(dislikes[0])})
+            if extra:
+                text += "||" + extra
+        self.topic = (item["key"], self.clock())
         return self._say(text)
 
     def _do_wanted(self, item, found, tidy):

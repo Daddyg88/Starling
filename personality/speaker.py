@@ -84,6 +84,7 @@ class EventSpeaker:
         self.rng = rng                # None = no little reactions (the tests); the app passes a real generator
         self._times = defaultdict(lambda: deque(maxlen=12))      # event name -> when it was spoken about lately
         self._last_reaction = -REACTION_REST
+        self.interest = None          # personality/interest.py: her judgement about what is worth saying (set by the app)
 
     def attach(self):
         self.bus.subscribe("*", self.on_event)
@@ -107,6 +108,9 @@ class EventSpeaker:
         last = self._last_spoken.get(event.name)
         if last is not None and now - last < self._cooldown_for(event.name):
             return
+
+        if self.interest is not None and self.settings.get("personality.judgement", True) and not self.interest.should_say(event, now):
+            return          # she decided this one is not worth saying again (only commentary that keeps repeating: personality/interest.py)
 
         mood = effective_mood(self.settings)
         if self.settings.get("personality.style", "personality") == "info":
@@ -143,6 +147,8 @@ class EventSpeaker:
         text = self._with_reaction(text, event, line, priority, mood, allow_mature, now)
         after = personalise(self._fill_in(line.after_text, event, use_summary=False), self.settings) if line.after_text else None
         self._last_spoken[event.name] = now
+        if self.interest is not None:
+            self.interest.spoke(event, now)
         self.speech.say(
             text=text,
             audio_path=self.dialogue.audio_path(line) if prefer_recorded else None,

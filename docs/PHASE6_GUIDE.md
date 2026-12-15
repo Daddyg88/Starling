@@ -2537,6 +2537,16 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.256 - Tastes and judgement
+
+Two small, rule-based ideas that make her feel like she has a mind of her own. No AI model decides anything here; it is plain arithmetic you can read.
+
+**Tastes** (`personality/tastes.py`, `config/tastes.json`). Each theme has a number from -1 to +1. When the mood engine applies a change, `Tastes.factor()` scales it: good news in a loved theme counts up to 50% more, in a disliked theme less; bad news hurts more for anything she loves or hates. `Tastes.note()` then nudges the taste a little. Limits: 0.03 an hour, 0.4 from the seed, and a daily pull back toward the seed. The mood engine keeps the last 12 reasons so `explain()` can answer 'why are you in a mood?'.
+
+**Judgement** (`personality/interest.py`, `config/interest.json`). Only the events on the `judge` list can be skipped. `EventSpeaker` asks `Interest.should_say()` after the cooldown check. First mention in 15 minutes: always. Otherwise the chance is (0.3 + 0.7 x interest) x a crowding factor, never below 0.3. Praise (`Thanked`/`Complimented`) nudges the recently spoken topics up; `QuietVoice` nudges them down. Safety, navigation, exobiology progress and replies are never on the list.
+
+Switches: `personality.tastes`, `personality.judgement`. Files: `data/tastes.json`, `data/interest.json` (local only). Tests: `tests/test_tastes.py`.
+
 ## 0.96.255 - The chat knows the situation
 
 * personality/situation.py: situation_line(state) gives one sentence (place or mode, then only notable things). Names are cleaned (letters, digits, space, apostrophe, dot, hyphen; 40 characters).

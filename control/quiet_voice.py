@@ -48,7 +48,8 @@ def minutes_from(match, default):
 
 
 class QuietVoice:
-    def __init__(self, settings, speech_provider, narrator=None):
+    def __init__(self, settings, speech_provider, narrator=None, on_quiet=None):
+        self.on_quiet = on_quiet              # called when you tell her to be quiet (personality/interest.py learns from it)
         self.settings = settings
         self.speech_provider = speech_provider
         self.narrator = narrator
@@ -71,6 +72,11 @@ class QuietVoice:
         found = _QUIET.match(said)
         if found:
             minutes = minutes_from(found, int(self.settings.get("speech.quiet_minutes", DEFAULT_MINUTES) or DEFAULT_MINUTES))
+            if self.on_quiet is not None:
+                try:
+                    self.on_quiet()
+                except Exception:
+                    log.exception("The quiet listener failed")
             speech.be_quiet(0)                       # stop her mid-sentence first...
             self._say("Quiet_Rude" if _RUDE.search(said) else ("Quiet_Polite" if "please" in said else "Quiet_Ok"), {"minutes": minutes})
             speech.be_quiet(minutes * 60)            # ...then the acknowledgement is allowed (replies to you are), and the chatter waits

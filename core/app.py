@@ -67,6 +67,8 @@ class App:
         self.memory_keeper = None
         self.memory_recall = None
         self.chitchat = None
+        self.tastes = None               # personality/tastes.py: what she enjoys (colours her mood)
+        self.interest = None             # personality/interest.py: her judgement about what is worth saying
         self.vram_guard = None           # core/vram_guard.py: steps her AI chat back when the card is nearly full
         self.gpu_watch = None            # core/gpu_watch.py: writes down how busy the graphics card is
         self.red_alert = None            # core/red_alert.py: 'red alert' / 'stand down' (never saved)
@@ -261,6 +263,18 @@ class App:
                                if self.speech is not None else None)
         self.mood.exo_provider = lambda: self.state.exobiology.carried_total() if self.state and self.state.exobiology else 0
         self.mood.attach()
+        try:                                    # her tastes colour her mood; her judgement decides which repeating commentary is worth saying
+            from personality import categories
+            from personality.interest import Interest
+            from personality.tastes import Tastes
+            self.tastes = Tastes(persist=self._record_events)
+            self.interest = Interest(self.tastes, persist=self._record_events, rng=random.Random(), category_of=categories.category_of)
+            self.mood.tastes = self.tastes
+            self.mood.praise_listener = self.interest.praised
+            self.speaker.interest = self.interest
+            self.log.info("Her tastes: %s", self.tastes.describe())
+        except Exception:
+            self.log.exception("Her tastes and judgement could not be set up")
         from journal.crime_watch import CrimeWatch
         self.crime_watch = CrimeWatch(self.bus, self.settings)       # "did you get away with it?" (Law and Disorder)
         self.crime_watch.attach()
@@ -400,6 +414,8 @@ class App:
         self.brain = Brain(self.speech, self.dialogue, self.settings, state_provider=lambda: self.state, chitchat=self.chitchat,
                            facts=getattr(self.ask, "facts", None), mining=self.miner, prices=self.prices, ask=self.ask, merit=self.merit, services=self.services, stats=self.stats,
                            profile=self.profile, llm=self.llm, lookup=self.lookup, unanswered=self.unanswered, people=self.people, ships=ShipInfo())
+        self.brain.tastes = self.tastes
+        self.brain.mood_engine = self.mood
         self.brain.on_cleaned = lambda: self.bus.publish("ShipCleaned", {}, "low")
         return True
 
@@ -586,7 +602,8 @@ class App:
                 from control.quiet_voice import QuietVoice
                 from navigation.voice import Narrator as _Narrator
                 self.commands.extra_helpers.insert(0, QuietVoice(self.settings, lambda: self.speech,
-                                                                _Narrator(lambda: self.speech, lambda: self.dialogue, self.settings)))
+                                                                _Narrator(lambda: self.speech, lambda: self.dialogue, self.settings),
+                                                                on_quiet=lambda: self.interest.silenced() if self.interest is not None else None))
             except Exception:
                 self.log.exception("The quiet voice command could not start")
             try:
@@ -1363,6 +1380,9 @@ class App:
         if self.mood is not None:
             self.mood.stop_timer()
             self.mood.save()
+            for kept in (self.tastes, self.interest):
+                if kept is not None:
+                    kept.save()
         if getattr(self, "gpu_watch", None) is not None:
             self.gpu_watch.stop()
             self.gpu_watch = None

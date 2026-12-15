@@ -211,6 +211,9 @@ class MoodEngine:
         self.clock = clock
         self.persist = persist
         self.good_listener = None          # called with every gain: the favourite-ship counter
+        self.tastes = None                 # personality/tastes.py: what she enjoys (set by the app); colours how much a rule counts
+        self.praise_listener = None        # called when you thank her or pay her a compliment (personality/interest.py learns from it)
+        self.reasons = deque(maxlen=12)    # what moved her mood lately: {"time", "label", "applied", "theme", "factor"} (for "why are you in a mood?")
         self.dark_provider = lambda: False                          # True while the dark side is on (she enjoys being notorious, so no wanted drain)
         self.wanted_provider = wanted_provider or (lambda: False)   # True while the game says you are wanted
 
@@ -671,6 +674,11 @@ class MoodEngine:
     def _handle(self, event):
         now = self.clock()
         name, data = event.name, event.data or {}
+        if name in ("Thanked", "Complimented") and self.praise_listener is not None:
+            try:
+                self.praise_listener()
+            except Exception:
+                log.exception("The praise listener failed")
         exo_lost = False
         if name == "Died":
             data = dict(data)
@@ -796,6 +804,10 @@ class MoodEngine:
         if base == 0:
             return
         category = rule.get("category") or rule.get("id") or "other"
+        factor, theme = 1.0, None
+        if self.tastes is not None and self.settings.get("personality.tastes", True):
+            factor, theme = self.tastes.factor(category, base)          # what she enjoys counts for more, what she does not for less
+            base *= factor
         fatigue = self._fatigue_now(category, now)
         lasting = bool(rule.get("lasting"))               # a big win: the full amount, no soft cap and no hourly cap
         effective = base if lasting else base * (float(self.options["fatigue_factor"]) ** fatigue)    # the soft cap
@@ -805,6 +817,12 @@ class MoodEngine:
         if abs(applied) < 0.05:
             return
         self._window.append((now, applied))
+        self.reasons.appendleft({"time": now, "label": rule.get("label", rule.get("id", "")), "applied": applied, "theme": theme, "factor": factor})
+        if theme is not None and self.tastes is not None:
+            try:
+                self.tastes.note(category, applied)                    # what keeps happening shapes her taste a little
+            except Exception:
+                log.exception("Her tastes could not be updated")
         if applied > 0 and self.good_listener is not None:
             try:
                 self.good_listener(applied)
@@ -827,6 +845,14 @@ class MoodEngine:
             self._publish_level()
             if event is not None:
                 self._react(rule, event, applied, now)
+
+    def explain(self, max_age=1800.0):
+        """What moved her mood the most lately (the last half hour): {"label", "applied", "theme", "factor"}, or None when nothing did."""
+        now = self.clock()
+        recent = [r for r in self.reasons if now - r["time"] <= max_age and abs(r["applied"]) >= 0.3]
+        if not recent:
+            return None
+        return max(recent, key=lambda r: abs(r["applied"]))
 
     # ---- speaking about it ----
     def _can_speak(self):

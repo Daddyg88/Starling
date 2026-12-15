@@ -1418,5 +1418,38 @@
  "Brain_Carriers_Own_More": [
   "I like it when we're docked there and everything goes quiet.",
   "Keep the tritium topped up and I'll love it even more."
+ ],
+ "Brain_Mood_Why": [
+  "It comes down to this: {reason}.",
+  "Mostly this, Commander: {reason}.",
+  "The biggest thing lately: {reason}."
+ ],
+ "Brain_Mood_Why_Nothing": [
+  "Nothing much, honestly. I'm just ticking along.",
+  "Nothing's moved me lately. This is just me.",
+  "No reason at all. Enjoy it while it lasts."
+ ],
+ "Brain_Mood_Taste_Up": [
+  "And I do like {theme}, so it counted for extra.",
+  "I'm fond of {theme}, so that got a bonus.",
+  "Plus {theme} is my thing, so it meant more."
+ ],
+ "Brain_Mood_Taste_Down": [
+  "Though {theme} isn't really my thing, so it counted for less.",
+  "I'm not a fan of {theme}, so it only half counted."
+ ],
+ "Brain_Mood_Taste_Care": [
+  "And {theme} matters to me, so it stung more.",
+  "I care about {theme}, so that one hurt a bit extra."
+ ],
+ "Brain_Likes": [
+  "I like {likes}, mostly.",
+  "Honestly? {likes}. That's what I enjoy.",
+  "I'm happiest with {likes}."
+ ],
+ "Brain_Likes_Not": [
+  "I'm not keen on {dislikes}, though.",
+  "{dislikes}, on the other hand, I could live without.",
+  "And I'll pass on {dislikes}, thanks."
  ]
 }

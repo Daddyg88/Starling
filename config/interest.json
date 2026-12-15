@@ -1,0 +1,7 @@
+{
+  "_help": "The events she may be SELECTIVE about when they keep repeating (personality/interest.py). Everything else is always spoken: safety warnings, navigation and arrival lines, exobiology progress, answers to you. A first mention (nothing said about it for 15 minutes) is always spoken too.",
+  "judge": ["FuelScoop", "FuelScoopComplete", "JetConeBoost", "MaterialCollected", "CollectCargo", "EjectCargo", "LaunchDrone", "BuyDrones",
+            "ProspectedAsteroid", "AsteroidCracked", "MiningRefined", "MarketBuy", "MarketSell", "ModuleBuy", "ShipyardBuy",
+            "Bounty", "FactionKillBond", "CapShipBond", "HardpointsDeployed", "HardpointsRetracted", "FighterDestroyed", "FighterRebuilt",
+            "LaunchFighter", "DockFighter", "CodexEntry", "SellExplorationData", "MultiSellExplorationData"]
+}
