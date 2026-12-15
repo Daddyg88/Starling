@@ -44,6 +44,7 @@ class GpuWatch:
         self.clock = clock
         self.readings = []                       # busy percents since the last summary line
         self.last = None                         # the newest (busy, used, total)
+        self.on_reading = []                     # functions called as f(memory used MB, memory total MB) for every reading (the memory guardian)
         self._streak = 0
         self._busy_said = -BUSY_REPEAT
         self._reported = False
@@ -78,6 +79,11 @@ class GpuWatch:
         if reading is None:
             return False
         self.last = reading
+        for listener in list(self.on_reading):
+            try:
+                listener(reading[1], reading[2])
+            except Exception:
+                log.debug("A graphics-card listener failed", exc_info=True)
         busy = reading[0]
         self.readings.append(busy)
         now = self.clock()

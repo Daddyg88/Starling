@@ -30,6 +30,27 @@ def percent():
     return _percent
 
 
+_chat_level = 0               # the memory guardian (core/vram_guard.py): 0 normal, 1 half of the share on the card, 2 chat on the processor
+
+
+def set_chat_level(level):
+    global _chat_level
+    _chat_level = max(0, min(2, int(level)))
+
+
+def chat_level():
+    return _chat_level
+
+
+def chat_percent():
+    """The share of the AI chat model that goes on the card right now (0 = none): the limit setting, stepped back by the memory guardian."""
+    if _chat_level >= 2:
+        return 0
+    if _chat_level == 1:
+        return max(10, _percent // 2)
+    return _percent
+
+
 # ---------------------------------------------------------------- how many layers does the model have?
 _SIZES = {0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8}       # GGUF value types with a fixed size in bytes
 
@@ -69,7 +90,7 @@ def model_layers(path):
 
 def gpu_layers(model_path=None, percent_now=None):
     """The value for llama-server's -ngl: 99 (everything) with no limit, else that share of the model's layers (at least 1)."""
-    pct = _percent if percent_now is None else max(10, min(100, int(percent_now)))
+    pct = (max(10, chat_percent()) if _chat_level else _percent) if percent_now is None else max(10, min(100, int(percent_now)))
     if pct >= 100:
         return 99
     layers = model_layers(model_path) if model_path else 0

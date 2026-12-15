@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.253 - Memory guardian
+
+* core/vram_guard.py (VramGuard): fed (used MB, total MB) by GpuWatch.on_reading every 30 s. Free < 500 MB for 3 readings = one level down (1 = half the chat's card share, 2 = chat on the processor); room again (measured gave-back, capped at 2000 MB, plus 700 MB) for 10 readings and 15 min = one level up; flapping doubles the wait (max 2 h); never changes anything while the chat is answering.
+* core/gpu_limit.py: set_chat_level/chat_level/chat_percent; gpu_layers() follows the level. personality/llm.py: gpu_possible(), reload_for_memory(); level 2 skips the card engine. core/app.py: _start_vram_guard.
+* Setting gpu.guard (default on) on the graphics-card page.
+* Tests: tests/test_vram_guard.py. NOT TESTED in the real game.
+
 ## 0.96.252 - A pegged card moves listening to the processor
 
 * Cause (tester ZIP 15 Dec, 0.96.251): the card at 90-100% for about 90 s with the galaxy map open; listening took 10.4 s and 7.2 s per sentence (normally 0.2 s).

@@ -266,6 +266,20 @@ class LocalLLM:
         from personality import llm_server
         return (self._gpu_engine_finder or (lambda: llm_server.engine_exe(llm_server.engine_dir(True))))()
 
+    def gpu_possible(self):
+        """True when her chat is set to run on the graphics card (so giving that memory back would mean something)."""
+        return bool(self.settings.get("llm.use_gpu", False)) and not self.settings.get("gpu.gentle", False) and not self._gpu_failed
+
+    def reload_for_memory(self):
+        """The memory guardian changed how much of the chat goes on the card: restart the engine with the new share. False while she is answering."""
+        if self._busy:
+            return False
+        had_model = self._model is not None
+        self.unload()
+        if had_model and self.settings.get("llm.keep_loaded", False):
+            self.warm_up()
+        return True
+
     def warm_up(self):
         """With "Keep the AI model loaded": load it in the background so the first answer is not slow."""
         if not self.settings.get("llm.keep_loaded", False) or not self.enabled() or self._model is not None:
@@ -323,7 +337,8 @@ class LocalLLM:
                     from personality import llm_server
                     log.info("Starting the small chat model (%s)...", self.model_path().name)
                     factory = self._server_factory or llm_server.ServerModel
-                    gpu_engine = self._gpu_engine() if (self.settings.get("llm.use_gpu", False) and not self.settings.get("gpu.gentle", False) and not self._gpu_failed) else None
+                    from core import gpu_limit
+                    gpu_engine = self._gpu_engine() if (self.gpu_possible() and gpu_limit.chat_level() < 2) else None      # level 2 = the memory guardian put her chat on the processor
                     if gpu_engine is not None:
                         try:
                             self._model = factory(gpu_engine, self.model_path(), threads, gpu=True).start()

@@ -67,6 +67,7 @@ class App:
         self.memory_keeper = None
         self.memory_recall = None
         self.chitchat = None
+        self.vram_guard = None           # core/vram_guard.py: steps her AI chat back when the card is nearly full
         self.gpu_watch = None            # core/gpu_watch.py: writes down how busy the graphics card is
         self.red_alert = None            # core/red_alert.py: 'red alert' / 'stand down' (never saved)
         self.warmer = None
@@ -388,6 +389,10 @@ class App:
         from personality.ships_info import ShipInfo
         self.people = People(paths.DATA_DIR / "people.json")
         self.llm = LocalLLM(self.settings)
+        try:
+            self._start_vram_guard()
+        except Exception:
+            self.log.exception("The memory guardian could not be set up")
         try:
             self.llm.warm_up()                  # only does anything when "Keep the AI model loaded" is on
         except Exception:
@@ -1299,6 +1304,23 @@ class App:
         return self.journal_folder
 
     # ---- shutting down ----
+    def _start_vram_guard(self):
+        """core/vram_guard.py: listens to the graphics-card log's readings and steps her AI chat back when the card's memory is nearly full."""
+        from core import gpu_limit
+        from core.vram_guard import VramGuard
+
+        def apply(level):
+            gpu_limit.set_chat_level(level)
+            if self.llm.reload_for_memory():
+                return True
+            gpu_limit.set_chat_level(self.vram_guard.level)         # she is mid-answer: keep the old level and try again at the next reading
+            return False
+
+        self.vram_guard = VramGuard(apply, busy=lambda: self.llm._busy, enabled=lambda: bool(self.settings.get("gpu.guard", True)),
+                                    possible=lambda: self.llm.gpu_possible())
+        if self.gpu_watch is not None:
+            self.gpu_watch.on_reading.append(self.vram_guard.feed)
+
     def stop(self):
         self._stopping = True
         if getattr(self, "scan_watch", None) is not None:
