@@ -88,5 +88,9 @@
  "EOC_RankList": [
   "The {rank} are {names}{more}.",
   "{count} of them: {names}{more}."
+ ],
+ "EOC_Leader": [
+  "At the top is {rank} {top}.",
+  "The {rank} is {top}, and the rest of the company answers to them."
  ]
 }

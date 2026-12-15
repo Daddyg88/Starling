@@ -19,13 +19,16 @@ from personality.mood_engine import effective_mood
 log = get_logger("eoc")
 
 RECENT_SECONDS = 300.0
-_COMPANY = r"(?:east orion(?: company)?|e o c|eoc)"
+_COMPANY = r"(?:(?:our |my |your )?(?:east orion(?: company)?|e o c|eoc|squad(?:ron)?|company))"
 _ASK = r"(?:tell me (?:about|more about)|what(?: is|s| was)|who(?: is|s| are| were| was)|explain|describe|talk about|give me (?:a tour of|an overview of))"
 
 OVERVIEW = re.compile(r"^(?:%s )?(?:the )?%s(?: company)?(?: again)?$|^%s (?:the )?%s$|^(?:give me )?(?:a )?(?:tour|overview) of (?:the )?%s$"
                       % (_ASK, _COMPANY, _ASK, _COMPANY, _COMPANY))
 CEO = re.compile(r"^who(?: is|s) (?:the )?(?:ceo|boss|owner|founder|head|chief)(?: of (?:the )?%s)?$|^who (?:runs|owns|founded|leads|is in charge of) (?:the )?%s$"
                  % (_COMPANY, _COMPANY))
+WHO_IN = re.compile(r"^who(?: is|s| are| were)? (?:all )?(?:in|on|part of|a member of|the members of) (?:the |our |your |my )?%s(?: roster)?$"
+                    r"|^who are (?:the |our |your |my )?(?:%s|members|squad members|squadron members|company members|crew|pilots|commanders in the %s)$"
+                    r"|^(?:list|name|show me) (?:the |all the |our )?(?:members|squad|squadron|roster)$" % (_COMPANY, _COMPANY, _COMPANY))
 MEMBERS = re.compile(r"\bhow many (?:members|people|pilots|commanders|cmdrs)\b.*\b%s\b|\b%s\b.*\bhow many (?:members|people|pilots|commanders|cmdrs)\b|^how many (?:members|people|pilots) (?:do we have|are there|are in the company|are in the squadron|in the squadron)$" % (_COMPANY, _COMPANY))
 RANK_LIST = re.compile(r"^(?:who(?: is|s| are)|list|name|tell me about|show me) (?:all )?(?:the )?(?P<rank>[a-z ]+?)s?(?: in the (?:company|squadron|eoc))?$")
 LISTING = re.compile(r"\b%s\b.*\b(?:systems?|territory|empire|space|places|stations)\b|\b(?:systems?|stations)\b.*\b%s\b" % (_COMPANY, _COMPANY))
@@ -223,6 +226,8 @@ class EOCTeller:
             return None
         if CEO.match(tidy):
             return self.say_ceo()
+        if WHO_IN.match(tidy):
+            return self.say_roster()
         if OVERVIEW.match(tidy):
             return self.say_overview()
         if MEMBERS.search(tidy):
@@ -339,6 +344,43 @@ class EOCTeller:
         top = [p for p in pilots if p.get("rank") == (self.data["ranks"][0] if self.data["ranks"] else None)]
         text = self._pick("EOC_Members", {"count": len(pilots), "ranks": len(self.data["ranks"])})
         return self._say(text) if text else None
+
+    def say_roster(self):
+        """'Who is in the squad / who are the EOC': how many, who leads it and who the next rank down is."""
+        pilots = self.data["pilots"]
+        if not pilots:
+            return None
+        ranks = self.data["ranks"]
+        parts = [self._pick("EOC_Members", {"count": len(pilots), "ranks": len(ranks)})]
+        top = [p for p in pilots if ranks and p.get("rank") == ranks[0]]
+        second = [p for p in pilots if len(ranks) > 1 and p.get("rank") == ranks[1]]
+        if top:
+            names = [self._spoken_name(p) for p in top[:3]]
+            parts.append(self._pick("EOC_Leader", {"top": " and ".join(names), "rank": ranks[0]}))
+        if second:
+            shown = [self._spoken_name(p) for p in second[:6]]
+            joined = ", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else shown[0]
+            extra = len(second) - len(shown)
+            parts.append(self._pick("EOC_RankList", {"rank": ranks[1] + ("" if len(second) == 1 else "s"), "count": len(second), "names": joined,
+                                                    "more": (", and %d more" % extra) if extra > 0 else ""}))
+        text = "||".join(p for p in parts if p)
+        return self._say(text) if text else None
+
+    def summary(self):
+        """One short plain sentence about the company for her AI chat, so it never has to guess what 'the squad' or 'the EOC' is."""
+        if not self.data["systems"] and not self.data["pilots"]:
+            return ""
+        home = self.home()
+        text = "The Commander's Elite Dangerous squadron is the East Orion Company (EOC, also called the squad or the company)"
+        if self.data["pilots"]:
+            text += ", %d members" % len(self.data["pilots"])
+        if self.data["ceo"]:
+            text += ", led by its CEO, Commander %s" % self.data["ceo"][0]
+        if self.data["systems"]:
+            text += ", with %d systems of its own" % len(self.data["systems"])
+            if home:
+                text += " (home: %s)" % home["title"]
+        return text + "."
 
     def say_rank(self, rank, pilots):
         names = [self._spoken_name(p) for p in pilots]

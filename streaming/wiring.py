@@ -22,6 +22,7 @@ def make_chat_brain(app):
                   services=app.services, stats=app.stats, profile=None, llm=app.llm, lookup=app.lookup, unanswered=None,
                   people=None, ships=ShipInfo(), intents=main.intents, meaning=main.meaning, knowledge=main.knowledge)
     brain.topics = main.topics
+    brain.eoc = getattr(main, "eoc", None)          # viewers can ask about the squad too
     return brain
 
 

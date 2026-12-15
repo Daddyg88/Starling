@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.259 - The squad is the EOC
+
+`personality/eoc.py`: `_COMPANY` now also matches squad, squadron, company (with our/my/your). New `WHO_IN` pattern (checked before `OVERVIEW`) sends 'who are the squad / who is in the EOC / who are the members' to `say_roster()` (count, top rank, second rank, from `config/eoc.json`). `EOCTeller.summary()` is one sentence for the chat model. `Brain.eoc` is set by the app and by `streaming/wiring.make_chat_brain`; `Brain.try_handle` asks it first (deliberate path only), so viewer questions never reach the look-up. `build_messages(company=...)` puts the summary in the model's context. Tests: `tests/test_eoc_chat.py`.
+
 ## 0.96.258 - Law warnings and her own view of her mood
 
 **Law** (`events/crime_law.py`, `journal/cargo_law.py`, `voicepacks/default/crime.json`, `config/illegal_cargo.json`). Three made-up events: `WantedHere` (queued by `FSDJump` when its `Wanted` flag is set), `BountyPlaced` (queued by `CommitCrime` when a confirmed crime carries a bounty; `More` is true when you were already wanted) and `IllegalCargoHere` (published by `CargoLaw` on each `FSDJump` after reading `Cargo.json`: stolen cargo first, then the `usually_illegal` list, then the black-market note from `ScanWatch`). `CargoLaw` speaks once per system. `personality/speaker.py` drops the three when `personality.law_calls` is off; they are in no dashboard tab. `MoodEngine._react` stays quiet for a confirmed crime with a bounty so `BountyPlaced` is the only line. Tests: `tests/test_law_calls.py`.

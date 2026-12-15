@@ -53,7 +53,7 @@ class DataTests(Base):
 
     def test_every_pool_line_formats(self):
         pack = json.load(open(paths.VOICEPACKS_DIR / "default" / "eoc.json", encoding="utf-8"))
-        values = {"count": 9, "ceo": "A", "home": "B", "names": "C", "title": "D", "architect": "E", "name": "F", "rank": "G", "titles": "H", "more": "", "ranks": 8}
+        values = {"count": 9, "ceo": "A", "home": "B", "names": "C", "title": "D", "architect": "E", "name": "F", "rank": "G", "titles": "H", "more": "", "ranks": 8, "top": "T"}
         for key, lines in pack.items():
             for item in lines:
                 (item["text"] if isinstance(item, dict) else item).format(**values)

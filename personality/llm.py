@@ -192,7 +192,7 @@ def length_text(sentences):
 
 
 def build_messages(user_text, mood="", system_name="", ship="", likes=None, history=(), pets=None, sentences=2,
-                   innuendo=False, mature=False, dark=False, banter="gentle", glitch=0, situation=""):
+                   innuendo=False, mature=False, dark=False, banter="gentle", glitch=0, situation="", company=""):
     """The chat the model sees: who she is, a little context, the last few exchanges, and what was just said."""
     context = []
     if system_name:
@@ -203,6 +203,8 @@ def build_messages(user_text, mood="", system_name="", ship="", likes=None, hist
         context.append("The Commander has told you they like: %s." % ", ".join(likes[:5]))
     if pets:
         context.append("The Commander has told you about their pets: %s." % ", ".join(pets[:6]))
+    if company:
+        context.append(str(company)[:300])              # personality/eoc.py: what the squad / the EOC is, so she never guesses
     if situation:
         context.append(str(situation)[:400])             # personality/situation.py: what is happening in the game right now
     if glitch and glitch > 0:

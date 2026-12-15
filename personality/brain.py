@@ -104,6 +104,7 @@ class Brain:
         self.lookup = lookup         # personality/lookup.py: optional Wikipedia lookup for questions she cannot answer (off by default)
         self.llm = llm               # personality/llm.py: optional small local AI model for open chat (off by default)
         self.profile = profile       # memory/profile.py: what you have told her about yourself (likes, pets...)
+        self.eoc = None              # personality/eoc.py: the squad / the East Orion Company (set by the app and the chat brain)
         self.tastes = None           # personality/tastes.py: what she enjoys (set by the app), for 'what do you like?'
         self.mood_engine = None      # personality/mood_engine.py: for 'why are you in a mood?' (set by the app)
         self.topics = freechat.load_topics() if intents is None else freechat.Topics({})   # what a chatty sentence is about
@@ -139,6 +140,14 @@ class Brain:
             return None
         if deliberate and freechat.is_crisis(tidy):
             return self._say_pool("Chat_Concern", {})            # someone talking about hurting themselves gets care, never banter
+        if deliberate and self.eoc is not None:
+            try:
+                reply = self.eoc.try_handle(text)               # "tell me about the squad", "who is the EOC": her own facts, never the encyclopedia
+            except Exception:
+                log.exception("The company answer failed")
+                reply = None
+            if reply is not None:
+                return reply
         if deliberate and self.profile is not None and self.settings.get("brain.profile", True):
             reply = self._profile_turn(tidy)
             if reply is not None:
@@ -709,6 +718,12 @@ class Brain:
             if self.settings.get("llm.situation", True):
                 from personality.situation import situation_line
                 situation = situation_line(state)                  # what is happening in the game, so her answers are grounded
+            company = ""
+            if self.eoc is not None:
+                try:
+                    company = self.eoc.summary()
+                except Exception:
+                    log.exception("The company summary failed")
             history = [(h[2], h[3]) for h in self._recent() if h[1] == "Chat"]
             sentences = max(1, min(4, int(self.settings.get("llm.max_sentences", 3) or 3)))
             messages = build_messages(tidy, self.mood(), getattr(state, "system", "") or "", getattr(state, "ship_model", "") or "",
@@ -716,7 +731,7 @@ class Brain:
                                       innuendo=bool(self.settings.get("personality.innuendo", False)), mature=self._allow(),
                                       dark=bool(self.settings.get("personality.dark_humour", True)),
                                       banter=str(self.settings.get("llm.banter", "gentle") or "gentle"),
-                                      glitch=self._dark_level(), situation=situation)
+                                      glitch=self._dark_level(), situation=situation, company=company)
             on_wait = self._thinking_line if self.settings.get("brain.thinking_lines", True) else None
             self.thinking += 1
             try:

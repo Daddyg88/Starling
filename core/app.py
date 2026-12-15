@@ -420,6 +420,7 @@ class App:
                            facts=getattr(self.ask, "facts", None), mining=self.miner, prices=self.prices, ask=self.ask, merit=self.merit, services=self.services, stats=self.stats,
                            profile=self.profile, llm=self.llm, lookup=self.lookup, unanswered=self.unanswered, people=self.people, ships=ShipInfo())
         self.brain.tastes = self.tastes
+        self.brain.eoc = self.eoc
         self.brain.mood_engine = self.mood
         self.brain.on_cleaned = lambda: self.bus.publish("ShipCleaned", {}, "low")
         return True
