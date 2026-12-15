@@ -3,9 +3,10 @@
 JobTimer keeps a running total per named job (how many times, how long in all, the longest). Every ten minutes it writes one
 INFO line with the busiest few and how much processor time she used, and it logs any single job that takes more than half a
 second (at most once a minute per job) because those hold up everything behind them."""
-import time
-
+import functools
 import sys
+import threading
+import time
 
 from core.logger import get_logger
 
@@ -15,6 +16,8 @@ REPORT_EVERY = 600.0          # seconds between the summary lines
 SLOW_SECONDS = 0.5            # one job slower than this is reported on its own
 SLOW_REPEAT = 60.0            # ...but not more than once a minute for the same job
 TOP = 5
+SCREEN_PREFIX = "screen."     # jobs that read the game's screen (panel, role and radar readers); see watch()
+SLOW_SCREEN_SECONDS = 0.15    # a screen read this slow is reported on its own: it is usually done while she is busy with something else
 
 
 def thread_cpu_times():
@@ -111,12 +114,36 @@ def busiest_threads(before, after, names=None, top=3, owner=None):
     return ", ".join(parts)
 
 
+SHARED = None                 # the running app's JobTimer (the event bus sets it), so any part of her can time itself with watch()
+
+
+def watch(name):
+    """Decorator: times every call of a screen-reading function into the shared JobTimer as 'screen.<name>', with the thread it ran on.
+    Costs two clock readings per call; does nothing when there is no timer (tests, tools)."""
+    def wrap(function):
+        @functools.wraps(function)
+        def timed(*args, **kwargs):
+            started = time.perf_counter()
+            try:
+                return function(*args, **kwargs)
+            finally:
+                timer = SHARED
+                if timer is not None:
+                    try:
+                        timer.record(SCREEN_PREFIX + name, time.perf_counter() - started, threading.current_thread().name)
+                    except Exception:
+                        pass
+        return timed
+    return wrap
+
+
 class JobTimer:
     def __init__(self, clock=time.monotonic, cpu=time.process_time):
         self.clock = clock
         self.cpu = cpu
         self.jobs = {}                      # name -> [count, total seconds, longest]
         self._slow_said = {}
+        self._where = {}                    # screen job name -> the thread names it ran on (a read on the speech or event thread holds things up)
         self._period_start = clock()
         self._cpu_start = cpu()
         self._threads_start = thread_cpu_times()
@@ -127,7 +154,10 @@ class JobTimer:
         entry[1] += seconds
         entry[2] = max(entry[2], seconds)
         now = self.clock()
-        if seconds >= SLOW_SECONDS and now - self._slow_said.get(name, -SLOW_REPEAT) >= SLOW_REPEAT:
+        screen = name.startswith(SCREEN_PREFIX)
+        if screen and detail:
+            self._where.setdefault(name, set()).add(detail)
+        if seconds >= (SLOW_SCREEN_SECONDS if screen else SLOW_SECONDS) and now - self._slow_said.get(name, -SLOW_REPEAT) >= SLOW_REPEAT:
             self._slow_said[name] = now
             log.info("Slow job: %s took %.2f s%s", name, seconds, (" (%s)" % detail) if detail else "")
         if now - self._period_start >= REPORT_EVERY:
@@ -142,6 +172,13 @@ class JobTimer:
         now = self.clock()
         elapsed = max(1.0, now - self._period_start)
         used = self.cpu() - self._cpu_start
+        screen = {name: entry for name, entry in self.jobs.items() if name.startswith(SCREEN_PREFIX)}
+        if screen:                              # her screen reading on its own line, so it is never lost among the busiest jobs
+            ranked = sorted(screen.items(), key=lambda item: item[1][1], reverse=True)
+            log.info("Screen reading, last %.0f min: %s", elapsed / 60.0, "; ".join(
+                "%s %d x, %.1f s in all, longest %.2f s (on %s)" % (name[len(SCREEN_PREFIX):], c, total, longest, ", ".join(sorted(self._where.get(name, ()))[:3]) or "?")
+                for name, (c, total, longest) in ranked))
+        self._where = {}
         if self.jobs:
             log.info("Last %.0f min: she used %.1f s of processor time (%.1f%% of one core). Busiest jobs: %s",
                      elapsed / 60.0, used, 100.0 * used / elapsed, self.summary())

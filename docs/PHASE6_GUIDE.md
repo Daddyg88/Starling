@@ -2537,6 +2537,12 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.254 - Screen-reading timing
+
+* core/timing.py: watch(name) decorator and the shared JobTimer (the event bus sets timing.SHARED). Jobs named screen.* get their own 'Screen reading' line in the 10-minute summary (count, total, longest, thread names) and a lower slow limit (0.15 s).
+* Watched: panel_reader.capture_screen / find_tab / find_button / find_list_row; role_reader.lit_button / selected_tab / focus_button; role_walk.read_all; radar_read.find_icons.
+* Tests: tests/test_screen_timing.py. Log lines only; NOT TESTED in the real game.
+
 ## 0.96.253 - Memory guardian
 
 * core/vram_guard.py (VramGuard): fed (used MB, total MB) by GpuWatch.on_reading every 30 s. Free < 500 MB for 3 readings = one level down (1 = half the chat's card share, 2 = chat on the processor); room again (measured gave-back, capped at 2000 MB, plus 700 MB) for 10 readings and 15 min = one level up; flapping doubles the wait (max 2 h); never changes anything while the chat is answering.

@@ -10,6 +10,7 @@ round) and then count forward. The screenshot is thrown away straight away.
 
 The pure parts (find_tab, goto_tab) are tested with made-up pictures and a pretend game; capture_screen only works on Windows."""
 from core.logger import get_logger
+from core import timing
 
 log = get_logger("panel")
 
@@ -52,6 +53,7 @@ def game_box():
         return None
 
 
+@timing.watch("capture")
 def capture_screen():
     """The game window (or, if that cannot be found, the main screen) as a numpy RGB picture (Windows). None if it cannot be
     taken (not Windows, or a black frame)."""
@@ -123,6 +125,7 @@ def _wide_bars(picture):
     return bars, blobs
 
 
+@timing.watch("find_tab")
 def find_tab(picture, near_y=None):
     """The selected tab in a picture: {"cx", "width", "y"} (fractions of the picture), or None.
     Normally that is the top-most wide bright bar. The panel also has a small square icon tab on the far LEFT (one step left of
@@ -152,6 +155,7 @@ def _blobs_shape(picture):
     return None, len(range(0, width, step)), len(range(0, height, step))
 
 
+@timing.watch("find_button")
 def find_button(picture):
     """The big bright bar of the selected button in the right-hand pane (the 'Request Docking' button) when the cursor is on
     it, or None. It must be well below the tab bar and in the right part of the panel."""
@@ -172,6 +176,7 @@ def describe(spot):
     return "%s(x=%.3f, w=%.3f, y=%.3f)" % ("icon" if spot.get("icon") else "tab", spot["cx"], spot["width"], spot["y"])
 
 
+@timing.watch("find_list_row")
 def find_list_row(picture):
     """The lit row in the contact LIST on the left (the cursor is in the list, not on a button), or None."""
     bars, _ = _wide_bars(picture)

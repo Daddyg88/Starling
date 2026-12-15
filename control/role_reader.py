@@ -7,6 +7,8 @@ What she can see there:
   * whether a row has a vessel in it at all (the orange wireframe picture on its left).
 Positions are measured from the centre of the window in units of the window HEIGHT, because the cockpit is drawn by height:
 the same numbers work on 1080p, 1440p, 4K and ultrawide."""
+from core import timing
+
 TABS = ("suit", "launch", "srv", "crew")
 TAB_X = -0.403                       # centre of the tab column, in window heights from the centre
 TAB_HALF_W = 0.030
@@ -90,6 +92,7 @@ def _focus_grey(small):
     return (abs(red - green) <= 6) & (abs(green - blue) <= 6) & (red >= 185) & (red <= 235)
 
 
+@timing.watch("role_focus_button")
 def focus_button(picture):
     """The greyed-out button the cursor is sitting on (light grey), as {"cx","y","width","height","row"}, or None."""
     for bar in _bars(picture, _focus_grey, 0.08):
@@ -98,6 +101,7 @@ def focus_button(picture):
     return None
 
 
+@timing.watch("role_lit_button")
 def lit_button(picture):
     """The lit (cursor-on) amber button of the role panel: {"cx","y","width","height","row"} or None. Only buttons below the title."""
     for bar in _bars(picture, _amber, 0.08):
@@ -111,6 +115,7 @@ def grey_buttons(picture):
     return [bar for bar in _bars(picture, _grey, 0.08) if 0.42 <= bar["y"] <= 0.78 and abs(bar["cx"] - 0.5) < 0.2]
 
 
+@timing.watch("role_selected_tab")
 def selected_tab(picture):
     """0 suit, 1 launch bay, 2 SRV, 3 crew: the tab that is filled brighter than the rest, or None if she cannot tell."""
     if picture is None or getattr(picture, "ndim", 0) != 3:

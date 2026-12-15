@@ -17,6 +17,7 @@ import time
 from dataclasses import dataclass, field
 
 from core.logger import get_logger
+from core import timing
 from core.timing import JobTimer
 
 log = get_logger("event_bus")
@@ -45,6 +46,7 @@ class EventBus:
         self._lock = threading.RLock()
         self.handler_errors = 0  # how many listeners have crashed so far
         self.timer = JobTimer()  # where the time goes (see core/timing.py)
+        timing.SHARED = self.timer           # screen-reading functions time themselves into it (timing.watch)
 
     def subscribe(self, event_name, callback):
         """Ask to be told when event_name happens. callback(event) is called."""

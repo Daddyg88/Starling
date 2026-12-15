@@ -6,6 +6,7 @@ How the role panel works (from the commander's pictures): the four tabs are a VE
 them); Right moves the cursor into the page, where the lit amber button is the one the cursor is on (Deploy / Disembark); Down /
 Up moves between the two rows of a page; Select presses it; Left goes back to the tab list."""
 import time
+from core import timing
 
 from control import role_reader
 
@@ -22,6 +23,7 @@ class PanelClosed(Exception):
     """The role panel is not open any more (Status.json says so): nothing more may be pressed, or the keys land in the cockpit."""
 
 
+@timing.watch("read_all_roles")
 def read_all(picture):
     """What she sees in one picture, as a dict (or None if there is no picture)."""
     if picture is None:

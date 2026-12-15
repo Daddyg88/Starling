@@ -15,6 +15,7 @@ import math
 from pathlib import Path
 
 from core.logger import get_logger
+from core import timing
 
 log = get_logger("radar_read")
 
@@ -116,6 +117,7 @@ def normalise(picture):
     return np.asarray(image)
 
 
+@timing.watch("radar_find_icons")
 def find_icons(crop):
     """Every icon on the radar crop: [{"kind", "x", "y", "score"}] with x, y in the fixed 355 x 308 crop pixels."""
     rgb = normalise(crop)
