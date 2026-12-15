@@ -45,6 +45,7 @@ class Manners:
         self.clock = clock or time.monotonic
         self.last_request = None          # when your last request was heard
         self.thanked = True               # has that request been thanked already?
+        self.on_praise = None             # called when you thank her for nothing in particular (personality/interest.py learns from it)
 
     def attach(self):
         self.bus.subscribe("voice.heard", self.on_heard)
@@ -78,6 +79,11 @@ class Manners:
             if recent and not self.thanked:
                 self.thanked = True
                 self._reward()
+            elif alone and self.on_praise is not None:
+                try:
+                    self.on_praise()                          # a plain thank-you after one of her remarks: she learns it was welcome
+                except Exception:
+                    log.exception("The praise listener failed")
             self._welcome()
         else:
             self.last_request, self.thanked = now, False

@@ -480,6 +480,8 @@ class App:
             self.voice_replies.attach()
             from personality.manners import Manners
             self.manners = Manners(self.bus, self.speech, self.dialogue, self.settings, mood=self.mood)
+            if self.interest is not None:
+                self.manners.on_praise = self.interest.praised
             self.manners.attach()
         self.listener.start()
         return True, ""

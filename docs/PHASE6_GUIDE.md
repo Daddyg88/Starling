@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.257 - A plain thank-you teaches her
+
+`personality/manners.py` only sent a `Thanked` event to the mood engine (whose praise hook feeds `Interest.praised()`) when the thank-you followed a request within 30 seconds. A plain "thank you" after one of her own remarks got "you're welcome" and nothing else. `Manners.on_praise` now fires for a thank-you that is only a thank-you and was not already rewarded as thanks for a request; `core/app.py` points it at `interest.praised`. Test: `PlainThanksTests` in `tests/test_tastes.py`.
+
 ## 0.96.256 - Tastes and judgement
 
 Two small, rule-based ideas that make her feel like she has a mind of her own. No AI model decides anything here; it is plain arithmetic you can read.

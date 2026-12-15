@@ -371,3 +371,38 @@ class WiringTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlainThanksTests(unittest.TestCase):
+    """The stream log showed a plain 'thank you' after her remark never reached the interest scores: only a thank-you for a request did."""
+
+    def setUp(self):
+        from tests.test_manners import Setup
+        self.base = Setup("setUp")
+        self.base.setUp()
+        self.got = []
+        self.base.manners.on_praise = lambda: self.got.append(1)
+        self.base.manners.attach()
+
+    def tearDown(self):
+        self.base.tmp.cleanup()
+
+    def heard(self, text):
+        self.base.bus.publish("voice.heard", {"text": text, "command": text, "wake": True}, "normal")
+
+    def test_a_plain_thank_you_with_no_request_counts_as_praise(self):
+        self.heard("thank you")
+        self.assertEqual(self.got, [1])
+
+    def test_a_thank_you_that_the_mood_engine_rewards_is_not_counted_twice(self):
+        self.heard("plot the route")
+        self.base.clock.t += 5
+        self.heard("thank you")                             # thanks for the request: the mood engine's own Thanked event covers this
+        self.assertEqual(self.got, [])
+        self.base.clock.t += 5
+        self.heard("thank you")                             # a second plain thank-you: now it is praise for what she said
+        self.assertEqual(self.got, [1])
+
+    def test_a_request_that_merely_contains_thanks_is_not_praise(self):
+        self.heard("plot the route thank you")
+        self.assertEqual(self.got, [])
