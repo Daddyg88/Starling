@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.252 - A pegged card moves listening to the processor
+
+* Cause (tester ZIP 15 Dec, 0.96.251): the card at 90-100% for about 90 s with the galaxy map open; listening took 10.4 s and 7.2 s per sentence (normally 0.2 s).
+* stt/whisper_worker_client.py: a sentence that takes SLOW_ON_CARD_SECONDS (5 s) on the card sets use_gpu False, moved_for_speed True and restarts the helper on the processor before the next sentence; the slow sentence is still answered. Not counted as a death.
+* tests/test_whisper_worker.py: a busy card moves her, a quiet card is left alone. NOT TESTED in the real game.
+* The voice worker (0.96.251) was confirmed working in this ZIP: ready in 21 s, on the card, kokoro_worker.log in the ZIP.
+
 ## 0.96.251 - Voice worker
 
 * tts/kokoro_worker.py: the helper program (python -m tts.kokoro_worker). Messages: load, synth (sound comes back piece by piece), ping, quit. It runs KokoroTTS._load itself, so tuning, spaCy repair and warm-up are unchanged.

@@ -13,6 +13,7 @@ import queue
 import subprocess
 import sys
 import threading
+import time
 
 from core import paths, proc_job
 from core.logger import get_logger
@@ -24,6 +25,7 @@ log = get_logger("whisper_worker")
 LOAD_SECONDS = 1200.0           # the first start may download a big model
 CALL_SECONDS = 30.0             # one sentence should never take this long: the worker is then treated as hung
 DEATHS_BEFORE_PROCESSOR = 2
+SLOW_ON_CARD_SECONDS = 5.0      # on the card one sentence takes about 0.2 s; taking this long means the game is using the whole card: she moves to the processor
 TRIES = 3                       # worker start-ups per load / per sentence before giving up on the worker
 
 
@@ -56,12 +58,15 @@ class WhisperWorkerSTT(BaseSTT):
     name = "faster_whisper"
     label = "Faster-Whisper (offline)"
 
-    def __init__(self, model_size="tiny.en", cpu_threads=2, use_gpu=False, fake=False, load_seconds=LOAD_SECONDS, call_seconds=CALL_SECONDS):
+    def __init__(self, model_size="tiny.en", cpu_threads=2, use_gpu=False, fake=False, load_seconds=LOAD_SECONDS, call_seconds=CALL_SECONDS, slow_seconds=SLOW_ON_CARD_SECONDS):
         self.model_size = model_size or "tiny.en"
         self.cpu_threads = cpu_threads
         self.use_gpu = bool(use_gpu)
         self.fake = fake
         self.load_seconds, self.call_seconds = load_seconds, call_seconds
+        self.slow_seconds = slow_seconds
+        self.moved_for_speed = False          # True once the card was too busy to listen on and she moved to the processor
+        self._restart_pending = False
         self.hint_words = None                # set by the app, like the in-process provider
         self.on_gpu = False
         self.deaths = 0
@@ -111,16 +116,23 @@ class WhisperWorkerSTT(BaseSTT):
         last = ""
         for _attempt in range(TRIES):
             with self._lock:
+                if self._restart_pending:
+                    self._restart_pending = False
+                    self._stop_process()                 # the card was too busy last time: the next worker is a processor one
                 if self.inprocess is None and not self._alive():
                     self.load()
                 if self.inprocess is not None:
                     self.inprocess.hint_words = self.hint_words
                     return self.inprocess.transcribe(audio)
                 try:
+                    began = time.monotonic()
                     reply = self._call({"op": "transcribe", "hint": hint}, data, self.call_seconds)
                     if not reply.get("ok"):
                         raise RuntimeError(reply.get("error", "the listening worker said no"))
                     self.on_gpu = bool(reply.get("on_gpu"))
+                    took = time.monotonic() - began
+                    if self.on_gpu and took >= self.slow_seconds:
+                        self._card_too_busy(took)
                     return reply.get("text", "")
                 except WorkerGone as error:
                     last = str(error)
@@ -131,6 +143,15 @@ class WhisperWorkerSTT(BaseSTT):
                     if self.deaths >= DEATHS_BEFORE_PROCESSOR or (getattr(error, "hung", False) and self.on_gpu):
                         self.use_gpu = False                # a hang on the card is a clear sign: the next worker uses the processor at once
         raise RuntimeError("The listening worker keeps stopping (%s)" % last)
+
+    def _card_too_busy(self, took):
+        """A game that uses the whole card (the galaxy map can) makes her listening wait in its queue: 7 to 10 seconds for a sentence that takes
+        0.2 s normally (tester ZIP 15 Dec). The processor is slower on a quiet card but never stalls, so she moves there for the rest of this run."""
+        self.use_gpu = False
+        self.moved_for_speed = True
+        self._restart_pending = True
+        log.warning("Listening on the graphics card took %.1f s for one sentence (the game is probably using the whole card). "
+                    "She listens on the processor from now on this run (the 'Gentle' switch does this for good).", took)
 
     def close(self):
         with self._lock:

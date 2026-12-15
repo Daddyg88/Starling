@@ -128,6 +128,28 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(stt.transcribe(self.sound(3)), "heard 3 samples")
         self.assertFalse(stt.on_gpu)
 
+    def test_a_card_too_busy_to_listen_moves_her_to_the_processor(self):
+        stt = self.make(use_gpu=True, slow_seconds=1.0)
+        stt.load()
+        self.assertTrue(stt.on_gpu)
+        stt.hint_words = lambda: ("slow",)
+        with self.assertLogs("starling.whisper_worker", "WARNING"):
+            self.assertEqual(stt.transcribe(self.sound(6)), "heard 6 samples hint slow")      # this sentence is still answered
+        self.assertTrue(stt.moved_for_speed)
+        self.assertFalse(stt.use_gpu)
+        first = stt._process.pid
+        self.assertEqual(stt.transcribe(self.sound(7)), "heard 7 samples hint slow")          # the next one is heard by a processor worker, quickly
+        self.assertFalse(stt.on_gpu)
+        self.assertNotEqual(stt._process.pid, first)
+        self.assertEqual(stt.deaths, 0)
+
+    def test_a_quiet_card_is_left_alone(self):
+        stt = self.make(use_gpu=True, slow_seconds=1.0)
+        stt.load()
+        stt.transcribe(self.sound(3))
+        self.assertTrue(stt.on_gpu)
+        self.assertFalse(stt.moved_for_speed)
+
     def test_a_hung_worker_is_replaced(self):
         stt = self.make(call_seconds=1.0)
         stt.load()

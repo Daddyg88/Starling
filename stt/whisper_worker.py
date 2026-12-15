@@ -32,6 +32,9 @@ class FakeEngine:
         hint = self.hint_words() if self.hint_words else ()
         if hint and hint[0] == "crash":
             os._exit(3)
+        if hint and hint[0] == "slow" and self.on_gpu:
+            import time
+            time.sleep(1.5)                     # a busy card
         if hint and hint[0] == "hang":
             import time
             time.sleep(3600)
