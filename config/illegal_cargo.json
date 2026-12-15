@@ -1,0 +1,4 @@
+{
+  "_help": "Goods she treats as illegal in most systems when you arrive carrying them (the names are the game's own, lower case, as in Cargo.json). Stolen goods are always flagged. Whether something is illegal really depends on the system, and the journal never says, so she says 'illegal in a lot of places'. Add or remove names here.",
+  "usually_illegal": ["slaves", "imperialslaves", "basicnarcotics", "battleweapons"]
+}

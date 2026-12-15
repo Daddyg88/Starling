@@ -115,6 +115,12 @@ def _keys_for(event):
             return first + (["GlideStarted_Air"] if air else []) + ["GlideStarted_Info", "GlideStarted"]
         return ["GlideStarted"]
 
+    if name == "BountyPlaced":
+        return ["BountyPlaced_More"] if data.get("More") else ["BountyPlaced"]
+
+    if name == "IllegalCargoHere":
+        return ["IllegalCargoHere_%s" % data.get("Kind"), "IllegalCargoHere"]
+
     if name == "JumpsLeft":
         return ["JumpsLeft_Last"] if data.get("last") else ["JumpsLeft"]
 

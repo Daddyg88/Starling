@@ -8,6 +8,7 @@ It also drifts a little with what happens: a good thing in a theme nudges her ta
 seed and never more than 0.03 an hour, and it settles back toward the seed over a few days. It is saved in data/tastes.json (small, yours, never sent anywhere).
 She can say WHY she is in a mood and what she likes (personality/brain.py)."""
 import json
+from collections import deque
 import time
 
 from core import paths
@@ -57,6 +58,7 @@ class Tastes:
         self._last_save = 0.0
         self._dirty = False
         self._said_step = {}                  # theme -> the last tenth she announced in the log
+        self._seen = deque(maxlen=80)         # (time, theme) of her recent mood-moving events, not saved
         self._load()
         self._by_category = {c: name for name, item in self.themes.items() for c in item["categories"]}
         self._by_tab = {t: name for name, item in self.themes.items() for t in item["tabs"]}
@@ -67,6 +69,15 @@ class Tastes:
 
     def theme_of_tab(self, tab):
         return self._by_tab.get(tab)
+
+    def dominant(self, window=1800.0, minimum=6, now=None):
+        """The theme that most of her recent mood-moving events were about: (theme, share) or None. Needs at least `minimum` events in `window` seconds."""
+        now = self.clock() if now is None else now
+        recent = [theme for when, theme in self._seen if now - when <= window]
+        if len(recent) < minimum:
+            return None
+        theme = max(set(recent), key=recent.count)
+        return theme, recent.count(theme) / len(recent)
 
     def taste(self, theme):
         return float(self.values.get(theme, 0.0))
@@ -102,6 +113,7 @@ class Tastes:
         if theme is None or not applied:
             return
         now = self.clock() if now is None else now
+        self._seen.append((now, theme))                      # what she has been doing lately (dominant() below)
         seed = self.themes[theme]["seed"]
         step = DRIFT_UP if applied > 0 else -DRIFT_DOWN
         moves = [(t, a) for t, a in self._moved.get(theme, []) if now - t < 3600.0]

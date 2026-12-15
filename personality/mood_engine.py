@@ -634,6 +634,7 @@ class MoodEngine:
                 try:
                     self.check_swing()
                     self.check_random()
+                    self.check_engagement()
                 except Exception:
                     log.exception("Mood swing timer problem")
         self._timer_stop = threading.Event()
@@ -817,7 +818,8 @@ class MoodEngine:
         if abs(applied) < 0.05:
             return
         self._window.append((now, applied))
-        self.reasons.appendleft({"time": now, "label": rule.get("label", rule.get("id", "")), "applied": applied, "theme": theme, "factor": factor})
+        self.reasons.appendleft({"time": now, "label": rule.get("label", rule.get("id", "")), "applied": applied, "theme": theme, "factor": factor,
+                             "engaged": rule.get("engaged"), "theme_name": rule.get("theme_name")})
         if theme is not None and self.tastes is not None:
             try:
                 self.tastes.note(category, applied)                    # what keeps happening shapes her taste a little
@@ -846,6 +848,38 @@ class MoodEngine:
             if event is not None:
                 self._react(rule, event, applied, now)
 
+    ENGAGE_EVERY = 600.0          # she thinks about how the session is going every ten minutes
+    ENGAGE_SHARE = 0.5            # a theme must be at least half of what has moved her mood lately
+
+    def check_engagement(self, now=None):
+        """Her own view of the session (0.96.258): if most of what you have been doing lately is something she LOVES she gets a little happier;
+        if it is something she dislikes she gets a little more fed up. Small (about one point), at most every ten minutes, only in Automatic,
+        and her tastes decide, not a rule. Returns "up", "down" or None."""
+        now = self.clock() if now is None else now
+        if self.tastes is None or not self.settings.get("personality.tastes", True) or self._frozen():
+            return None
+        if getattr(self, "_engage_next", 0.0) > now:
+            return None
+        self._engage_next = now + self.ENGAGE_EVERY
+        found = self.tastes.dominant(now=now)
+        if found is None or found[1] < self.ENGAGE_SHARE:
+            return None
+        theme, _share = found
+        taste = self.tastes.taste(theme)
+        name = self.tastes.name(theme)
+        if taste >= 0.25:
+            rule = {"id": "engaged", "label": "Enjoying %s" % name, "delta": 1.0, "engaged": "up", "category": "engagement"}
+            direction = "up"
+        elif taste <= -0.15:
+            rule = {"id": "engaged_not", "label": "Tired of %s" % name, "delta": -0.8, "engaged": "down", "category": "engagement"}
+            direction = "down"
+        else:
+            return None
+        rule["theme_name"] = name
+        log.info("She thinks about the session: mostly %s, which she %s (taste %+.2f)", name, "loves" if direction == "up" else "does not enjoy", taste)
+        self._apply(rule, None, now)
+        return direction
+
     def explain(self, max_age=1800.0):
         """What moved her mood the most lately (the last half hour): {"label", "applied", "theme", "factor"}, or None when nothing did."""
         now = self.clock()
@@ -871,6 +905,9 @@ class MoodEngine:
             return
         if abs(applied) < float(self.options["react_min_effect"]):
             return                                        # she has stopped fussing about this one
+        if event.name == "CommitCrime" and (event.data or {}).get("confirmed", True) and (event.data or {}).get("Bounty"):
+            if self.settings.get("personality.law_calls", True):
+                return                                    # "a bounty is on you" (BountyPlaced) is the line for this one: not two lines in a row
         if self._last_react is not None and now - self._last_react < float(self.options["react_cooldown_seconds"]):
             return
         text = self._line(key, effective_mood(self.settings))
@@ -884,4 +921,33 @@ class MoodEngine:
         text = self._line("MoodShift_" + self.band)
         if text:
             self._last_react = self.clock()
-            self.speak(text)
+            self.speak(text + self._why_afterwards())
+
+    def _why_afterwards(self):
+        """Her mood just changed: when HER OWN TASTES played a part she says so in a few words, else nothing (0.96.258)."""
+        if self.tastes is None or not self.settings.get("personality.tastes", True):
+            return ""
+        reason = self.explain(max_age=120.0)
+        if reason is None:
+            return ""
+        applied, factor, theme = reason["applied"], reason["factor"], reason.get("theme")
+        if reason.get("engaged"):
+            key = "MoodShift_Why_Engaged_" + ("Up" if reason["engaged"] == "up" else "Down")
+            fields = {"reason": reason["label"], "theme": reason.get("theme_name") or "this"}
+        elif theme is None or abs(factor - 1.0) < 0.1:
+            return ""
+        else:
+            fields = {"reason": reason["label"], "theme": self.tastes.name(theme)}
+            if applied > 0:
+                key = "MoodShift_Why_Love" if factor > 1 else "MoodShift_Why_Meh"
+            elif factor > 1:
+                key = "MoodShift_Why_Stung"
+            else:
+                return ""
+        line = self._line(key, effective_mood(self.settings))
+        if not line:
+            return ""
+        try:
+            return " " + line.format(**fields)
+        except (KeyError, IndexError, ValueError):
+            return ""

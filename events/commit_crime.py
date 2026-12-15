@@ -53,7 +53,9 @@ class CommitCrime(BaseEvent):
         credits = sum(_whole(p.get("Bounty")) + _whole(p.get("Fine")) for p in _places(entry)) or _whole(entry.get("Bounty")) + _whole(entry.get("Fine"))
         mark_current_ship(state, credits)        # notoriety belongs to the ship the crime was done in
         bounty = entry.get("Bounty", 0)
-        if isinstance(bounty, (int, float)) and bounty > 0:
-            state.wanted = True          # you now have a bounty (notoriety)
-        elif any(_whole(p.get("Bounty")) for p in _places(entry)):
-            state.wanted = True          # the new law system: the bounty is inside Jurisdictions
+        was_wanted = bool(getattr(state, "wanted", False))
+        amount = _whole(bounty) or sum(_whole(p.get("Bounty")) for p in _places(entry))
+        if amount > 0:
+            state.wanted = True          # you now have a bounty (notoriety); the new law system keeps it inside Jurisdictions
+            state.pending_events = list(getattr(state, "pending_events", None) or []) + [("BountyPlaced", {"Bounty": amount, "BountyText": "{:,} credits".format(amount), "More": was_wanted,
+                                                          "CrimeType": str(entry.get("CrimeType") or ""), "StarSystem": getattr(state, "system", "") or ""})]

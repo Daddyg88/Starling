@@ -2537,6 +2537,12 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.258 - Law warnings and her own view of her mood
+
+**Law** (`events/crime_law.py`, `journal/cargo_law.py`, `voicepacks/default/crime.json`, `config/illegal_cargo.json`). Three made-up events: `WantedHere` (queued by `FSDJump` when its `Wanted` flag is set), `BountyPlaced` (queued by `CommitCrime` when a confirmed crime carries a bounty; `More` is true when you were already wanted) and `IllegalCargoHere` (published by `CargoLaw` on each `FSDJump` after reading `Cargo.json`: stolen cargo first, then the `usually_illegal` list, then the black-market note from `ScanWatch`). `CargoLaw` speaks once per system. `personality/speaker.py` drops the three when `personality.law_calls` is off; they are in no dashboard tab. `MoodEngine._react` stays quiet for a confirmed crime with a bounty so `BountyPlaced` is the only line. Tests: `tests/test_law_calls.py`.
+
+**Mood** (`personality/mood_engine.py`, `voicepacks/default/moodvoice.json`). `_announce_shift` now adds `_why_afterwards()`: when `explain()` finds a recent reason whose taste factor was not 1 she says why (`MoodShift_Why_Love`, `_Stung`, `_Meh`). `check_engagement()` runs on the 5-second timer but acts at most every 10 minutes: `Tastes.dominant()` (the theme behind at least half of the last 30 minutes of mood-moving events, minimum 6) above +0.25 gives +1.0, below -0.15 gives -0.8, through the normal `_apply` so the caps still hold. Tests: `tests/test_mood_voice.py`.
+
 ## 0.96.257 - A plain thank-you teaches her
 
 `personality/manners.py` only sent a `Thanked` event to the mood engine (whose praise hook feeds `Interest.praised()`) when the thank-you followed a request within 30 seconds. A plain "thank you" after one of her own remarks got "you're welcome" and nothing else. `Manners.on_praise` now fires for a thank-you that is only a thank-you and was not already rewarded as thanks for a request; `core/app.py` points it at `interest.praised`. Test: `PlainThanksTests` in `tests/test_tastes.py`.

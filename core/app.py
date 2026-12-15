@@ -285,6 +285,11 @@ class App:
         from journal.crime_watch import ScanWatch
         self.scan_watch = ScanWatch(self.bus, self.settings, modules_provider=lambda: getattr(self.state, "modules", None))
         self.scan_watch.attach()
+        from journal.cargo_law import CargoLaw
+        self.cargo_law = CargoLaw(self.bus, self.settings,
+                                  lambda: getattr(self, "journal_folder", None) or find_journal_folder(self.settings.get("journal.folder", "")),
+                                  contraband_provider=lambda: self.scan_watch.illegal_aboard)          # "you are carrying stolen goods into this system"
+        self.cargo_law.attach()
         self.mood.start_timer()                 # ends her temporary moods on time
         from personality.favourite_ship import FavouriteShip
         self.favourite_ship = FavouriteShip(

@@ -21,6 +21,8 @@ class FSDJump(BaseEvent):
         state.system = entry.get("StarSystem") or state.system
         state.bio.set_system(state.system)          # forget the last system's planets
         state.wanted = bool(entry.get("Wanted", False))
+        if state.wanted:
+            state.pending_events.append(("WantedHere", {"StarSystem": entry.get("StarSystem") or ""}))      # she tells you (events/crime_law.py)
         remember_system_facts(entry, state)
         state.docked = False
         state.station = None

@@ -1,0 +1,26 @@
+{
+ "MoodShift_Why_Love": [
+  "That one's down to {reason}, and I do love {theme}.",
+  "{reason}. You know I can't resist {theme}.",
+  "I'll admit it was {reason}. {theme} gets me every time."
+ ],
+ "MoodShift_Why_Stung": [
+  "That stung more than most, because {theme} matters to me. It was {reason}.",
+  "{reason}. I care about {theme}, so that one hurt.",
+  "I take {theme} to heart. {reason} didn't help."
+ ],
+ "MoodShift_Why_Meh": [
+  "It was {reason}, though {theme} isn't really my thing.",
+  "{reason}. Not that I'm bothered about {theme}, but I'll take it."
+ ],
+ "MoodShift_Why_Engaged_Up": [
+  "I've been enjoying {theme} tonight. It shows.",
+  "Hours of {theme}. I'm in my element.",
+  "This is my favourite kind of flying: {theme}."
+ ],
+ "MoodShift_Why_Engaged_Down": [
+  "Honestly, I've had my fill of {theme}.",
+  "It's been {theme} for a while now. I'm getting a bit tired of it.",
+  "Can we do something other than {theme} for a bit?"
+ ]
+}

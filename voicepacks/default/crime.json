@@ -1,0 +1,79 @@
+{
+ "WantedHere": [
+  "Careful, Commander. You're wanted in {StarSystem}. Security will be looking for us.",
+  "We're wanted here in {StarSystem}. Keep your head down and your hands off the weapons.",
+  "Heads up. {StarSystem} has a bounty on you. Expect company if you stay.",
+  "Warning, Commander: you're wanted in {StarSystem}. I'd not hang around."
+ ],
+ "WantedHere_Close": [
+  "Love, you're wanted in {StarSystem}. Let's not stay long. I'd hate for them to catch you.",
+  "They know your name in {StarSystem}, and not in a good way. Stay close to me and keep moving."
+ ],
+ "WantedHere_Sarcastic": [
+  "Oh, lovely. You're wanted in {StarSystem}. The locals must be thrilled to see you.",
+  "{StarSystem}. Where you're wanted. Not in the fun way."
+ ],
+ "WantedHere_Frustrated": [
+  "You're wanted in {StarSystem}. Try not to make it worse."
+ ],
+ "BountyPlaced": [
+  "There's a bounty on you now, Commander: {BountyText}. You're wanted.",
+  "That's done it. {BountyText} on your head. You're officially wanted.",
+  "Bounty issued against you: {BountyText}. We should find somewhere quiet.",
+  "Commander, you've gone and got yourself a bounty. {BountyText}."
+ ],
+ "BountyPlaced_Close": [
+  "Oh, love. {BountyText} on your head now. Don't worry, I've got your back.",
+  "They've put {BountyText} on you. We'll sort it out together."
+ ],
+ "BountyPlaced_Sarcastic": [
+  "Congratulations, Commander. {BountyText}. You're a wanted man. Very exciting.",
+  "A bounty of {BountyText}. I do admire your ambition."
+ ],
+ "BountyPlaced_Frustrated": [
+  "{BountyText} on you now. Wonderful."
+ ],
+ "BountyPlaced_More": [
+  "The bounty just went up. More trouble, Commander.",
+  "Another crime on the record. You're only making it worse.",
+  "That's the bounty higher again. I'd stop there, if I were you."
+ ],
+ "BountyPlaced_More_Close": [
+  "Love, it's getting worse. Let's stop before it's more than we can pay off."
+ ],
+ "BountyPlaced_More_Sarcastic": [
+  "Oh good, more bounty. You're really committing to this."
+ ],
+ "IllegalCargoHere": [
+  "Commander, we're carrying something we shouldn't into {StarSystem}. Keep an eye out for scans."
+ ],
+ "IllegalCargoHere_stolen": [
+  "Heads up. We have stolen goods aboard, and we're in {StarSystem}. A cargo scan could cost us.",
+  "Careful in {StarSystem}, Commander. There's stolen cargo in the hold, and security can scan us for it.",
+  "Stolen cargo aboard and a new system. Let's not meet any patrols in {StarSystem}."
+ ],
+ "IllegalCargoHere_stolen_Close": [
+  "Love, we've got stolen goods aboard in {StarSystem}. Let's keep out of sight."
+ ],
+ "IllegalCargoHere_stolen_Sarcastic": [
+  "Stolen cargo in the hold, in {StarSystem}. What could possibly go wrong?"
+ ],
+ "IllegalCargoHere_illegal": [
+  "We're carrying {Item} into {StarSystem}, and that's illegal in a lot of places. It may be here too. Mind the scanners.",
+  "{Item} aboard. Illegal in many systems, Commander. I'd avoid security in {StarSystem}.",
+  "Just so you know, {Item} is illegal in a lot of systems, and we're in {StarSystem}. Stay clear of patrols."
+ ],
+ "IllegalCargoHere_illegal_Close": [
+  "Love, we've got {Item} aboard. That can land us in trouble in {StarSystem}. Stay careful."
+ ],
+ "IllegalCargoHere_illegal_Sarcastic": [
+  "{Item} in the hold, and we've just arrived in {StarSystem}. I'm sure the law will understand."
+ ],
+ "IllegalCargoHere_contraband": [
+  "I think we still have black market goods aboard, Commander. Keep an eye out for scanners in {StarSystem}.",
+  "Contraband in the hold, I believe, and we're in {StarSystem}. Quiet and careful."
+ ],
+ "IllegalCargoHere_contraband_Sarcastic": [
+  "Black market goods in the hold. In {StarSystem}. I'm sure it'll be fine."
+ ]
+}

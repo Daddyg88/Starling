@@ -29,6 +29,7 @@ REACTION_CHANCE = 0.12             # how often a small 'Hm.' / 'Oh.' comes befor
 REPEAT_CHANCE = 0.30               # ... and how often 'Again.' comes before a line about something that keeps happening
 REPEAT_AFTER = 4                   # this many of the same event within REPEAT_WINDOW seconds counts as 'keeps happening'
 REPEAT_WINDOW = 600.0
+LAW_EVENTS = ("WantedHere", "BountyPlaced", "IllegalCargoHere")
 COMPLETION_MAX_AGE = 45.0          # "that's all three: you carry X credits" is worth waiting for behind the long third-sample line (normal lines go stale after 8 s)
 REACTION_REST = 90.0               # at least this long between two reactions
 
@@ -101,6 +102,9 @@ class EventSpeaker:
             return          # she has just told you she did this herself
         if not categories.allowed(event, self.settings):
             return          # that dashboard tab's "She comments on ..." switch is off (safety warnings are never affected)
+
+        if event.name in LAW_EVENTS and not self.settings.get("personality.law_calls", True):
+            return          # 'She warns me about the law' is off (events/crime_law.py)
 
         if event.name == "LoadGame" and self.settings.get("personality.login_greeting", True):
             return          # the login greeting (personality/greeter.py) says hello instead
