@@ -21,6 +21,8 @@ class GameState:
     in_supercruise: bool = False
     slot_fit: Optional[dict] = None          # what is fitted, counted from the Loadout event: weapons by size, utility mounts, internals
     max_jump_range: Optional[float] = None  # ly, from the Loadout event (used for neutron routes)
+    balance: Optional[int] = None           # your credits (Status.json Balance, LoadGame Credits)
+    ranks: dict = field(default_factory=dict)   # {"Combat": 5, "Trade": 3, ...} from the Rank and Promotion lines
     fuel_capacity: Optional[float] = None   # main tank size in tonnes
     hull_health: float = 1.0                # 1.0 = 100 percent
     shields_up: bool = True

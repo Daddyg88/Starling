@@ -104,6 +104,7 @@ class Brain:
         self.lookup = lookup         # personality/lookup.py: optional Wikipedia lookup for questions she cannot answer (off by default)
         self.llm = llm               # personality/llm.py: optional small local AI model for open chat (off by default)
         self.profile = profile       # memory/profile.py: what you have told her about yourself (likes, pets...)
+        self.share_money = True      # False for the stream-chat brain: a viewer is never told the Commander's credits
         self.eoc = None              # personality/eoc.py: the squad / the East Orion Company (set by the app and the chat brain)
         self.tastes = None           # personality/tastes.py: what she enjoys (set by the app), for 'what do you like?'
         self.mood_engine = None      # personality/mood_engine.py: for 'why are you in a mood?' (set by the app)
@@ -162,6 +163,9 @@ class Brain:
                 return reply
         if not deliberate:
             return None
+        reply = self._self_turn(tidy)
+        if reply is not None:
+            return reply
         reply = self._know_first(tidy)
         if reply is not None:
             return reply
@@ -284,6 +288,56 @@ class Brain:
         except Exception:
             log.exception("Ship notes failed; carrying on")
             return None
+
+    MONEY_WORDS = frozenset({"balance", "credits", "money", "cash", "rich", "wealth", "wealthy", "funds", "broke", "bank"})
+    MONEY_NOT = frozenset({"price", "prices", "cost", "costs", "worth", "pays", "pay", "paid", "sell", "sells", "buy", "buys", "payout", "payouts", "per",
+                           "each", "tonne", "ton", "tonnes", "value", "afford", "earn", "earned", "make", "made", "enough"})
+    SELF_WORDS = frozenset({"my", "our", "i", "we", "me", "us", "am", "commander"})
+    SQUAD_WORDS = frozenset({"squad", "squadron", "eoc", "company", "wing"})
+    RANK_NOT = frozenset({"engineer", "engineers", "merits", "merit", "power", "powerplay", "pledge", "pledged", "bio", "species", "planet", "star"})
+
+    def _self_turn(self, tidy):
+        """'What is my rank?' and 'how many credits do I have?': her notes of YOU (0.96.261). They used to fall through to the ship and chat
+        answers ('what is my balance' got a Fer-de-Lance). Credits are never told to stream chat (share_money)."""
+        try:
+            words = set(tidy.split())
+            if not (words & self.SELF_WORDS):
+                return None
+            state = self._state()
+            if "rank" in words or "ranks" in words:
+                if words & self.RANK_NOT:
+                    return None
+                if words & self.SQUAD_WORDS:
+                    if self.eoc is None:
+                        return None
+                    rank = self.eoc.rank_of(getattr(state, "commander", None)) if getattr(state, "commander", None) else None
+                    return self._say_pool("Brain_Rank_Company" if rank else "Brain_Rank_Company_Unknown", {"rank": rank or ""}, remember=True)
+                from personality import ranks as rank_names
+                ranks = getattr(state, "ranks", None) or {}
+                asked = next((rank_names.WORDS[w] for w in tidy.split() if w in rank_names.WORDS), None)
+                if asked:
+                    name = rank_names.one(ranks, asked)
+                    if name is None:
+                        return self._say_pool("Brain_Rank_Unknown", {}, remember=True)
+                    which = {"Explore": "exploration", "Soldier": "on-foot", "Exobiologist": "exobiology"}.get(asked, asked.lower() if asked != "CQC" else "CQC")
+                    return self._say_pool("Brain_Rank_One", {"which": which, "rank": name}, remember=True)
+                combat, trade, explore = rank_names.main_three(ranks)
+                parts = [text for text in (combat and "%s in combat" % combat, trade and "%s in trade" % trade, explore and "%s in exploration" % explore) if text]
+                if not parts:
+                    return self._say_pool("Brain_Rank_Unknown", {}, remember=True)
+                summary = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+                return self._say_pool("Brain_Rank", {"summary": summary}, remember=True)
+            if (words & self.MONEY_WORDS) and not (words & self.MONEY_NOT) and (words & {"how", "what", "whats", "do", "have", "got", "am", "check", "tell", "show"}):
+                if not self.share_money:
+                    return self._say_pool("Brain_Balance_Private", {}, remember=True)
+                balance = getattr(state, "balance", None)
+                if not isinstance(balance, (int, float)):
+                    return self._say_pool("Brain_Balance_Unknown", {}, remember=True)
+                from personality.ships_info import say_credits
+                return self._say_pool("Brain_Balance", {"credits": say_credits(int(balance))}, remember=True)
+        except Exception:
+            log.exception("The answer about you failed; carrying on")
+        return None
 
     def _live_turn(self, tidy):
         """'How much fuel do I have left?', 'what's the highest exobiology payout?' (personality/live_answers.py)."""

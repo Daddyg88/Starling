@@ -26,6 +26,8 @@
     "ColonisationSystemClaim":     { "enabled": true, "priority": "low", "source": "journal" },
     "ColonisationSystemClaimRelease": { "enabled": true, "priority": "low", "source": "journal" },
     "OwnSystemArrival":            { "enabled": true, "priority": "normal", "source": "status" },
+    "Rank":                        { "enabled": true, "priority": "low", "source": "journal" },
+    "Promotion":                   { "enabled": true, "priority": "low", "source": "journal" },
     "WantedHere":                  { "enabled": true, "priority": "normal", "source": "status" },
     "BountyPlaced":                { "enabled": true, "priority": "normal", "source": "status" },
     "IllegalCargoHere":            { "enabled": true, "priority": "normal", "source": "app" },

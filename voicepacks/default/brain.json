@@ -1451,5 +1451,40 @@
   "I'm not keen on {dislikes}, though.",
   "{dislikes}, on the other hand, I could live without.",
   "And I'll pass on {dislikes}, thanks."
+ ],
+ "Brain_Rank": [
+  "You're {summary}, Commander.",
+  "That's {summary}. Not bad at all.",
+  "Your ranks: {summary}."
+ ],
+ "Brain_Rank_One": [
+  "Your {which} rank is {rank}.",
+  "Your {which} rank? {rank}, Commander."
+ ],
+ "Brain_Rank_Unknown": [
+  "The game hasn't told me your ranks yet. Log back in and I'll know.",
+  "I haven't seen your ranks this session. A fresh login will fix that."
+ ],
+ "Brain_Rank_Company": [
+  "In the company you're {rank}, Commander.",
+  "Your rank in the East Orion Company is {rank}."
+ ],
+ "Brain_Rank_Company_Unknown": [
+  "I don't have you on the company roster yet.",
+  "I can't find you on the company list."
+ ],
+ "Brain_Balance": [
+  "You have {credits} in the bank, Commander.",
+  "Your balance is {credits}.",
+  "We're sitting on {credits}."
+ ],
+ "Brain_Balance_Unknown": [
+  "The game hasn't told me your balance yet. Give it a moment.",
+  "I haven't seen your balance yet. Fly a little and ask again."
+ ],
+ "Brain_Balance_Private": [
+  "The Commander's credits are their own business.",
+  "I keep the Commander's money private, I'm afraid.",
+  "That one's between the Commander and their bank."
  ]
 }

@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.261 - Her notes of you: ranks and credits
+
+`events/ranks.py` (`Rank`, `Promotion`) fill `state.ranks`; `LoadGame` (Credits) and `StatusReader` (Balance) fill `state.balance`. `personality/ranks.py` holds the game's rank names. `Brain._self_turn` runs before the knowledge, ship and intent steps (that is why 'my balance' no longer reaches the ship card) and answers rank questions (all three main ranks, a named rank, or the company rank via `EOCTeller.rank_of`) and credit questions. `Brain.share_money` is False for the chat brain (`streaming/wiring.make_chat_brain`): chat gets `Brain_Balance_Private`. Price/cost/worth wording is excluded so 'how many credits does X pay' still goes to prices. Tests: `tests/test_self_answers.py`.
+
 ## 0.96.260 - Chat gets the information, never the controls
 
 `streaming/wiring.py do_ask` now runs, in order: `is_action_request` (streaming/chat.py: an imperative or 'can you + verb' that is not a tell/show/explain request) -> she says `StreamChat_NoActions` and nothing else happens; `RouteVoice.info_only` (navigation/voice.py: Titan where/story, engineer where, Guardian where/guide, carrier location (switch `streaming.share_carrier`), distance to the target, route status; no plotting, cancelling, bookmark saving, clipboard or key presses); then the chat brain as before. Private things (credits, pets and profile in `MemoryRecall`, small talk that changes her mood) are deliberately not connected to chat. Tests: `tests/test_chat_info.py`.
