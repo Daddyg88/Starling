@@ -105,7 +105,7 @@ def _target_update(self, entry, state):
     flags = getattr(state, "status_flags", None)
     fighting = bool(flags is not None and (flags >> 6) & 1)               # hardpoints out
     if not _same_target(self._seen, ship, pilot):
-        self._seen, self._bounty_told = (ship, pilot), None
+        self._seen, self._bounty_told, self._clean_told = (ship, pilot), None, None
         if _is_thargoid(entry):
             pending = "thargoid"                                         # always worth a word, hardpoints or not
         elif fighting:
@@ -113,6 +113,16 @@ def _target_update(self, entry, state):
     elif pilot and not self._seen[1]:
         self._seen = (ship, pilot)                                       # now we know who it is
     wanted = "wanted" in str(entry.get("LegalStatus", "")).lower()
+    alert = fighting
+    try:
+        provider = getattr(state, "red_alert_provider", None)
+        alert = alert or bool(provider and provider())                   # red alert counts like hardpoints out
+    except Exception:
+        pass
+    if (stage >= 2 and alert and not wanted and not pending and str(entry.get("LegalStatus", "")).strip().lower() == "clean"
+            and not _is_thargoid(entry) and self._clean_told != (ship, pilot)):
+        self._clean_told = (ship, pilot)
+        pending = "clean"                                                # a clean ship: shooting it would be a crime
     if stage >= 3 and not self._bounty_told and (wanted or entry.get("Bounty")) and pending != "thargoid":
         self._bounty_told = True
         told = self.__dict__.setdefault("_told_at", {})
@@ -140,7 +150,7 @@ EVENT_CLASSES = [
     _make("PVPKill", "You destroyed another commander.", summary="Destroyed {Victim}", on_foot=True, extra={"handle": _handle_pvp}),
     _make("Interdiction", "You tried to pull a ship out of supercruise.", summary="Interdiction", extra={"handle": _handle_interdiction}),
     _make("ShipTargeted", "You locked a ship (spoken only for wanted targets).", summary="Target locked", extra={"handle": _handle_target, "update_state": _target_update,
-                                                                                                   "_seen": None, "_bounty_told": None, "_pending": ""}),
+                                                                                                   "_seen": None, "_bounty_told": None, "_clean_told": None, "_pending": ""}),
     _make("CapShipBond", "A combat bond from a capital ship fight.", keep=("Reward", "VictimFaction"),
           summary="Capital ship bond: {Reward:,} credits", on_foot=True),
     _make("SwitchSuitLoadout", "You switched your suit loadout.", keep=("LoadoutName", "SuitName_Localised"),

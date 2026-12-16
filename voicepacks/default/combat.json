@@ -240,5 +240,14 @@
  "CrimeBountyPayoff_Frustrated": [
   "{total_text} credits gone to {where}. Wonderful.",
   "Paid. Don't do it again."
+ ],
+ "ShipTargeted_Clean": [
+  "Clean target. Shooting that one would be a crime.",
+  "That one's clean, Commander. No bounty, no reason to shoot.",
+  "Not wanted. Keep your finger off the trigger.",
+  "Clean record on that ship. Careful where you point the guns."
+ ],
+ "ShipTargeted_Clean_Sarcastic": [
+  "Clean. Not wanted. Try not to shoot it anyway."
  ]
 }

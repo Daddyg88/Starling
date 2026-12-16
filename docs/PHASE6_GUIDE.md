@@ -2537,6 +2537,15 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.266 - Her red side, cleaning the ship, and clean targets
+
+Three fixes from Ben's stream log.
+
+- **Why she went white, not red.** Her picture is cyan. To turn her red the old code mixed a bit of red into the cyan, but red and cyan are opposites: halfway between them is grey, and bright grey looks white. Now the colour is *turned round the colour wheel* instead (like moving along a rainbow), so she goes blue, violet, pink and then red, never grey. The top level is a deep red.
+- **Why cleaning the ship did nothing.** She does listen for 'I've cleaned my ship', but her phrase list expected the words 'i ve' and the microphone text is 'ive' (the apostrophe is dropped, no space), so the phrase never matched and the chat model answered instead. Fixed, and the phrase list now also takes 'the ship has a clean record', 'my notoriety is cleared' and 'I got my ship cleaned'. The game does not write anything when a ship is cleaned, so telling her is the only way she can know.
+- **Red alert call-outs.** In red alert (or with hardpoints out) she says when a target is CLEAN, because shooting a clean ship is a crime. The bounty call for wanted targets already read out the amount; if the game's scan line carries no amount she says only 'Wanted'.
+- Files: `ui/hologram.py` (`dark_tint`), `config/brain_intents.json`, `events/combat_events.py`, `voicepacks/default/combat.json`.
+
 ## 0.96.265 - Powerplay
 
 Powerplay is the game's galaxy-wide politics: you pledge to a Power and earn merits by doing its work (reinforcing systems it holds, undermining rivals', helping it take new ones). Starling used to know only *which* Power you serve. Now she follows the whole thing.

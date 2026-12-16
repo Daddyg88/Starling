@@ -77,7 +77,7 @@ def _keys_for(event):
         if said is None:                                  # older style data: only a wanted ship is worth a word
             return ["ShipTargeted_Wanted"] if "wanted" in str(data.get("LegalStatus", "")).lower() else []
         return {"thargoid": ["ShipTargeted_Thargoid"], "ship": ["ShipTargeted_Ship"], "bounty": ["ShipTargeted_Bounty", "ShipTargeted_Wanted"],
-                "wanted": ["ShipTargeted_Wanted"]}.get(said, [])
+                "wanted": ["ShipTargeted_Wanted"], "clean": ["ShipTargeted_Clean"]}.get(said, [])
 
     if name == "JetConeBoost":
         said = data.get("Announce")

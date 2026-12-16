@@ -142,6 +142,16 @@ def tint_matrix(mix):
     return out
 
 
+def dark_tint(amount):
+    """Her dark side (0 = none, 1 = the most notorious): the colour matrix that turns her red.
+    Turning the colour round (a hue rotation) instead of mixing in red: cyan and red are opposites, so a straight mix passes through grey and
+    white (she looked washed out at the middle levels and only orange at the top). Rotating goes cyan, violet, pink, red, with the green and blue
+    taken down at the end so the top level is a proper red."""
+    amount = max(0.0, min(1.0, float(amount)))
+    squeeze = 1.0 - 0.62 * max(0.0, (amount - 0.4) / 0.6)
+    return (np.diag([1.0, squeeze, squeeze]).astype(np.float32) @ hue_matrix(152.0 * amount)).astype(np.float32)
+
+
 # ---- the mouth ----
 def build_track(text, cps=DEFAULT_CPS):
     """What her mouth does while she says this text: a list of (start, end, picture or None) in seconds from the start of the line."""
@@ -994,8 +1004,7 @@ class Hologram:
         level = max(0.0, min(1.0, level))
         tint_base = tint_matrix(self.mix)
         if self.dark_mix > 0.01:
-            weight = min(0.92, self.dark_mix * 0.95)                             # level 1 is a faint red, level 5 is nearly all red
-            tint_base = tint_base * (1.0 - weight) + hue_matrix(180.0) * weight
+            tint_base = dark_tint(self.dark_mix) @ tint_base
         tint = tint_base.T
         sweep = int((now * 70.0) % (a.height * 1.6)) - int(a.height * 0.2)
 
