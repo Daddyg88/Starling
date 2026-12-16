@@ -1501,5 +1501,13 @@
  "Brain_Activity_Noto": [
   "And she has a name for herself with the law, so be careful.",
   "That ship's notorious, so I'm not ruling out a little mischief."
+ ],
+ "Brain_NotCleaned": [
+  "Sorry, I got that wrong. I've put the ship's record back.",
+  "My mistake. The ship's marked again."
+ ],
+ "Brain_NotCleaned_Fresh": [
+  "Right, I'll treat the ship as notorious again.",
+  "Understood. I'll mark it as notorious."
  ]
 }

@@ -196,7 +196,7 @@ class SayingTests(unittest.TestCase):
 
     def test_every_line_formats_with_the_fields_it_gets(self):
         data = json.loads(Path("voicepacks/default/crime.json").read_text(encoding="utf-8"))
-        fields = {"StarSystem": "Wolf 359", "BountyText": "400 credits", "Item": "Gold"}
+        fields = {"StarSystem": "Wolf 359", "BountyText": "400 credits", "Item": "Gold", "CostText": "10000 credits"}
         for key, lines in data.items():
             self.assertTrue(lines, key)
             for text in lines:

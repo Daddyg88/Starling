@@ -14,6 +14,7 @@
     "ActivityGuess": 600,
     "SystemFactions": 120,
     "PowerSystem": 120,
+    "CleanGuess": 60,
     "PowerplayMerits": 60,
     "PowerplayCollect": 20,
     "PowerplayDeliver": 20,

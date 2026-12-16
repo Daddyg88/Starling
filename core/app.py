@@ -68,6 +68,7 @@ class App:
         self.memory_recall = None
         self.chitchat = None
         self.activity = None             # personality/activity.py: her guess at what you are doing
+        self.clean_watch = None          # journal/clean_watch.py: she notices a Record Cleaner herself
         self.tastes = None               # personality/tastes.py: what she enjoys (colours her mood)
         self.interest = None             # personality/interest.py: her judgement about what is worth saying
         self.vram_guard = None           # core/vram_guard.py: steps her AI chat back when the card is nearly full
@@ -303,8 +304,12 @@ class App:
         self.activity = ActivityGuess(self.bus, self.settings, lambda: self.state, history=ShipHistory(persist=self._record_events),
                                       notoriety_provider=lambda: getattr(self.state, "notoriety", None), favourite=self.favourite_ship, tastes=self.tastes)
         self.activity.attach()                                        # counts kills, rocks, scans and sales per ship
+        from journal.clean_watch import CleanWatch
+        self.clean_watch = CleanWatch(lambda: self.state, lambda name, data: self.bus.publish(name, data, "normal" if name == "CleanGuess" else "low"),
+                                      enabled=lambda: self.settings.get("personality.clean_guess", True))
         if getattr(self, "processor", None) is not None:
             self.processor.raw_listeners.append(self.activity.on_entry)       # a new ship = her guess
+            self.processor.raw_listeners.append(self.clean_watch.on_entry)    # every journal line, so a silent spend can be told from a purchase
 
         # Questions she asks out loud (facts, valuable planets, life) and the yes/no answers.
         from personality.ask import AskManager
@@ -1331,6 +1336,8 @@ class App:
             self.monitor.status.listeners.append(self.settlement_recorder.on_status)
         if getattr(self, "settlement_tracker", None) is not None:
             self.monitor.status.listeners.append(self.settlement_tracker.on_status)
+        if getattr(self, "clean_watch", None) is not None:
+            self.monitor.status.listeners.append(self.clean_watch.on_status)       # credits dropping silently in a notorious ship = Record Cleaner
         self.ensure_bio_distance()
         self.start_bio_codex_scan()
         self.start_stats_history()

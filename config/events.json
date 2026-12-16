@@ -118,6 +118,7 @@
     "CargoScanTense": { "enabled": true, "priority": "low", "source": "app" },
     "CargoScanPassed": { "enabled": true, "priority": "low", "source": "app" },
     "ShipCleaned": { "enabled": true, "priority": "low", "source": "app" },
+    "CleanGuess": { "enabled": true, "priority": "normal", "source": "app" },
     "PowerplayMerits": { "enabled": true, "priority": "low", "source": "journal" },
     "PowerplayRank": { "enabled": true, "priority": "normal", "source": "journal" },
     "PowerSystem": { "enabled": true, "priority": "normal", "source": "status" },

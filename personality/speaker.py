@@ -108,6 +108,8 @@ class EventSpeaker:
             return          # 'She warns me about the law' is off (events/crime_law.py)
         if event.name in POWER_EVENTS and not self.settings.get("personality.powerplay_calls", True):
             return          # 'She reacts to Powerplay' is off (events/powerplay.py)
+        if event.name == "CleanGuess" and not self.settings.get("personality.clean_guess", True):
+            return          # 'She notices a Record Cleaner herself' is off (journal/clean_watch.py)
         if event.name == "SystemFactions" and not self.settings.get("personality.bgs_calls", True):
             return          # 'She tells me about the factions' is off (journal/bgs.py)
         if event.name == "ActivityGuess" and not self.settings.get("personality.activity_guess", True):

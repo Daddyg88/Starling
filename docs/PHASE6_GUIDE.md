@@ -2537,6 +2537,15 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.267 - She notices a Record Cleaner herself
+
+When you use a Record Cleaner the game writes *nothing* to the journal and no file holds a ship's notoriety, so she had to be told. Now she works it out like a detective: what does a Record Cleaner leave behind? It costs credits, and she can see your credits (Status.json), but every normal purchase also writes a journal line. So **credits drop + no journal line + you are docked + the ship was notorious** means the Record Cleaner.
+
+- At a station that lists a Record Cleaner she believes a drop of 1,000 or more; elsewhere it must be 5,000 or more.
+- She clears the ship, goes back to blue, and says it as a guess. 'My ship is not clean' undoes it (she remembers the old mark for half an hour). 'I cleaned my ship' still works.
+- It cannot see a squadron Crime Decay perk working over time.
+- Files: `journal/clean_watch.py`, `events/clean_guess.py`, `journal/notoriety.py` (undo), `config/brain_intents.json`, switch `personality.clean_guess`.
+
 ## 0.96.266 - Her red side, cleaning the ship, and clean targets
 
 Three fixes from Ben's stream log.

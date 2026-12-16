@@ -75,5 +75,10 @@
  ],
  "IllegalCargoHere_contraband_Sarcastic": [
   "Black market goods in the hold. In {StarSystem}. I'm sure it'll be fine."
+ ],
+ "CleanGuess": [
+  "That looks like the Record Cleaner. {CostText} credits and the ship's clean. Tell me if I've got it wrong.",
+  "{CostText} credits gone and nothing to show for it. I'm guessing that was the Record Cleaner, so I've marked the ship clean.",
+  "Quiet spend, {CostText} credits. I'll take it the ship's clean now. Correct me if not."
  ]
 }

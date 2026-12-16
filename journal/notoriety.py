@@ -6,6 +6,7 @@ when a crime is committed in it, and the mark goes when you pay off a bounty or 
 restart does not forget them. Her hourly 'being wanted' mood drain only runs while you fly a marked ship."""
 import json
 import logging
+import time
 
 log = logging.getLogger("starling.notoriety")
 
@@ -29,6 +30,7 @@ class NotoriousShips:
     def __init__(self, path=None):
         self.path = path
         self.points = {}
+        self.cleared = {}                  # ship id -> (points, when): what a clean wiped, so 'it is not clean' can put it back
         self._load()
 
     @property
@@ -61,10 +63,23 @@ class NotoriousShips:
             self.points[ship_id] = self.points.get(ship_id, 0) + add
             self._save()
 
-    def clear(self, ship_id):
+    def clear(self, ship_id, now=None):
         if ship_id in self.points:
+            self.cleared[ship_id] = (self.points[ship_id], time.time() if now is None else now)
             del self.points[ship_id]
             self._save()
+
+    def undo(self, ship_id, now=None, within=1800.0):
+        """Put back what the last clean wiped (within half an hour); else mark the ship at level 1. Returns True when it was the old number."""
+        now = time.time() if now is None else now
+        old = self.cleared.pop(ship_id, None)
+        if old is not None and now - old[1] <= within:
+            self.points[ship_id] = old[0]
+            self._save()
+            return True
+        if ship_id not in self.points and isinstance(ship_id, int):
+            self.mark(ship_id, 1)
+        return False
 
     def has(self, ship_id):
         return ship_id in self.points
@@ -84,6 +99,13 @@ def clear_current_ship(state):
     book = getattr(state, "notoriety", None)
     if book is not None:
         book.clear(getattr(state, "ship_id", None))
+
+
+def undo_clean_current_ship(state):
+    book = getattr(state, "notoriety", None)
+    if book is not None and getattr(state, "ship_id", None) is not None:
+        return book.undo(state.ship_id)
+    return False
 
 
 def ship_level(state):

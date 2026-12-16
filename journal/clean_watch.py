@@ -1,0 +1,83 @@
+"""She notices a Record Cleaner herself (0.96.267).
+
+Using a Record Cleaner writes NOTHING to the journal, and Status.json has no notoriety. But it does cost credits, and the credits are in Status.json
+(Balance). Every normal purchase (fuel, repairs, ammo, cargo, modules) also writes a journal line within a second or two. So this is the sign she
+looks for: you are DOCKED in a ship she thinks is notorious, your credits DROP, and NO journal line appears around it. A silent spend like that is the
+Record Cleaner. At a station that lists a Record Cleaner the drop can be small (1,000 credits or more); at any other station it has to be bigger
+(5,000 or more) before she believes it. When she decides, she clears the ship, says so, and the usual relief follows (event ShipCleaned). She says
+it as a guess ('tell me if I'm wrong'), and 'my ship is not clean' puts the mark back (journal/notoriety.py keeps the old number for half an hour).
+
+What she cannot see: a squadron Crime Decay perk lowering notoriety by waiting, or a cleaner used while she was not running."""
+import logging
+import threading
+import time
+from collections import deque
+
+from journal.notoriety import ship_is_wanted
+
+log = logging.getLogger("starling.cleanwatch")
+
+MIN_DROP_AT_CLEANER = 1_000
+MIN_DROP_ELSEWHERE = 5_000
+QUIET_SECONDS = 4.0              # how long she waits for a journal line to explain the spend
+BEFORE_SECONDS = 3.0             # a line this long BEFORE the drop also explains it (the game writes lines and Status.json at slightly different times)
+
+
+class CleanWatch:
+    def __init__(self, state_provider, publish, clock=time.time, timer_factory=threading.Timer, enabled=None):
+        self.state_provider = state_provider
+        self.publish = publish                       # publish(name, data): onto the bus
+        self.clock = clock
+        self.timer_factory = timer_factory
+        self.enabled = enabled or (lambda: True)
+        self._balance = None
+        self._lines = deque(maxlen=40)               # when the last journal lines arrived
+        self._pending = None                         # (when, drop, ship_id, cleaner_here)
+        self._timer = None
+
+    # ---- feeds ----
+    def on_entry(self, entry, silent=False):
+        """Every journal line that has an event file (the processor's raw listener)."""
+        if not silent:
+            self._lines.append(self.clock())
+
+    def on_status(self, state):
+        """After every Status.json read."""
+        balance = getattr(state, "balance", None)
+        if not isinstance(balance, int):
+            return
+        before, self._balance = self._balance, balance
+        if before is None or balance >= before or self._pending is not None:
+            return
+        drop = before - balance
+        if not (self.enabled() and getattr(state, "docked", False) and ship_is_wanted(state)):
+            return
+        cleaner = bool(getattr(state, "cleaner_here", False))
+        if drop < (MIN_DROP_AT_CLEANER if cleaner else MIN_DROP_ELSEWHERE):
+            return
+        self._pending = (self.clock(), drop, getattr(state, "ship_id", None), cleaner)
+        try:
+            self._timer = self.timer_factory(QUIET_SECONDS + 0.5, self.check)
+            self._timer.daemon = True
+            self._timer.start()
+        except Exception:
+            log.debug("Could not start the clean-ship timer", exc_info=True)
+
+    # ---- deciding ----
+    def check(self, now=None):
+        """Called once the wait is over. Returns True when she decided the ship was cleaned."""
+        pending, self._pending = self._pending, None
+        if pending is None:
+            return False
+        when, drop, ship_id, cleaner = pending
+        state = self.state_provider()
+        if state is None or getattr(state, "ship_id", None) != ship_id or not ship_is_wanted(state):
+            return False                               # you left, swapped ship, or it was cleaned another way meanwhile
+        if any(when - BEFORE_SECONDS <= t <= when + QUIET_SECONDS for t in self._lines):
+            return False                               # a journal line explains it: an ordinary purchase
+        from journal.notoriety import clear_current_ship
+        clear_current_ship(state)
+        log.info("Record Cleaner guessed: %d credits left silently while docked in a notorious ship%s", drop, " at a Record Cleaner station" if cleaner else "")
+        self.publish("ShipCleaned", {"guessed": True, "Cost": drop})
+        self.publish("CleanGuess", {"Cost": drop, "CostText": "{:,}".format(drop)})
+        return True

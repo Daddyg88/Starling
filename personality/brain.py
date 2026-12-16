@@ -1087,6 +1087,18 @@ class Brain:
         except Exception:
             return 0
 
+    def _do_notcleaned(self, item, found, tidy):
+        """'My ship is not clean': she guessed a Record Cleaner wrongly (journal/clean_watch.py), or you never cleaned it. The mark goes back."""
+        from journal.notoriety import undo_clean_current_ship
+        restored = undo_clean_current_ship(self._state())
+        callback = getattr(self, "on_not_cleaned", None)
+        if callback is not None:
+            try:
+                callback()
+            except Exception:
+                pass
+        return self._say_pool("Brain_NotCleaned" if restored else "Brain_NotCleaned_Fresh", {}, remember=False)
+
     def _do_cleaned(self, item, found, tidy):
         """'I cleaned my ship': the game writes nothing to the journal when a Record Cleaner works, so this is how she finds out. It ends the
         'being wanted' mood drain for the ship you are flying (journal/notoriety.py)."""

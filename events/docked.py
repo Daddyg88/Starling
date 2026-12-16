@@ -27,6 +27,8 @@ class Docked(BaseEvent):
         cleaners = getattr(state, "record_cleaners", None)
         if cleaners is not None:
             try:
-                cleaners.learn(entry)                    # a station with a Record Cleaner (Law and Disorder): she remembers where
+                state.cleaner_here = bool(cleaners.learn(entry))      # a station with a Record Cleaner (Law and Disorder): she remembers where
             except Exception:
-                pass
+                state.cleaner_here = False
+        else:
+            state.cleaner_here = False
