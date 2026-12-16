@@ -9,6 +9,12 @@ def remember_system_facts(entry, state):
     allegiance = entry.get("SystemAllegiance")
     state.system_allegiance = allegiance if isinstance(allegiance, str) and allegiance else (
         "Independent" if "SystemAllegiance" in entry else state.system_allegiance)
+    try:
+        from journal.bgs import remember_factions, remember_station_faction
+        remember_factions(entry, state)
+        remember_station_faction(entry, state)
+    except Exception:
+        pass                                     # a strange faction list must never stop a jump from being read
     population = entry.get("Population")
     if isinstance(population, (int, float)):
         state.system_population = int(population)

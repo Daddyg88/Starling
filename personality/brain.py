@@ -1306,6 +1306,64 @@ class Brain:
         self.topic = ("Brain_Mood_Why", self.clock())
         return self._say(text)
 
+    def _do_bgs(self, item, found, tidy):
+        """Questions about the factions of the system you are in (journal/bgs.py): who leads, who is here, wars, and how to help or hurt one."""
+        from journal import bgs
+        state = self._state()
+        key, system = item["key"], str(getattr(state, "system", "") or "this system")
+        stand = bgs.standing(state)
+        if stand is None:
+            return self._say_pool("Brain_BGS_None", {}, remember=True)
+        leader, second = stand["leader"], stand["second"]
+        base = {"system": system, "leader": leader["name"], "pct": bgs.percent(leader["influence"]),
+                "second": second["name"] if second else "", "secondpct": bgs.percent(second["influence"]) if second else 0}
+        if key == "Brain_BGS_Leader":
+            control = stand["controlling"]
+            if control and control.lower() != leader["name"].lower():
+                return self._say_pool("Brain_BGS_Leader_Differs", dict(base, faction=control), remember=True)
+            if second is not None and stand["gap"] < bgs.CLOSE_GAP:
+                return self._say_pool("Brain_BGS_Leader_Close", dict(base, faction=leader["name"]), remember=True)
+            return self._say_pool("Brain_BGS_Leader", dict(base, faction=leader["name"]), remember=True)
+        if key == "Brain_BGS_List":
+            top = (getattr(state, "factions", None) or [])[:4]
+            parts = ["%s at %d percent" % (f["name"], bgs.percent(f["influence"])) for f in top]
+            listing = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+            return self._say_pool("Brain_BGS_List", dict(base, list=listing), remember=True)
+        if key == "Brain_BGS_Conflict":
+            war = bgs.conflict_of(state)
+            if war is None:
+                return self._say_pool("Brain_BGS_Conflict_None", {}, remember=True)
+            return self._say_pool("Brain_BGS_Conflict", dict(base, war=bgs.war_phrase(war["type"]), a=war["a"], b=war["b"]), remember=True)
+        if key == "Brain_BGS_Flip":
+            if second is None:
+                return self._say_pool("Brain_BGS_Flip_None", {}, remember=True)
+            return self._say_pool("Brain_BGS_Flip", base, remember=True)
+        # help and hurt: which faction? 'my' = yours, else the one that owns the station you are docked at, else yours, else the leader
+        words = set(tidy.split())
+        mine = stand["mine"]
+        docked_at = bgs.find(state, getattr(state, "station_faction", None)) if getattr(state, "docked", False) else None
+        target = mine if (mine is not None and words & {"my", "our", "mine"}) else (docked_at or mine or leader)
+        values = dict(base, faction=target["name"], pct=bgs.percent(target["influence"]))
+        if key == "Brain_BGS_Hurt":
+            return self._say_pool("Brain_BGS_Hurt", values, remember=True)
+        text = self._format("Brain_BGS_Help", values)
+        if text is None:
+            return None
+        states = {s.replace(" ", "").lower() for s in [target["state"]] + target["active"]}
+        extra = None
+        if target["influence"] < bgs.DANGER:
+            extra = "Brain_BGS_Help_Low"
+        elif states & {"war", "civilwar"}:
+            extra = "Brain_BGS_Help_War"
+        elif "election" in states:
+            extra = "Brain_BGS_Help_Election"
+        if extra:
+            more = self._format(extra, values)
+            if more:
+                text += "||" + more
+        self.topic = (key, self.clock())
+        return self._say(text)
+
     def _do_activity(self, item, found, tidy):
         """'What do you think we're doing?': her guess from the ship, its fittings and what you have done in it (personality/activity.py)."""
         guess = self.activity.guess() if self.activity is not None and self.settings.get("personality.activity_guess", True) else None

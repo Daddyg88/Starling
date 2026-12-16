@@ -2537,6 +2537,16 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.264 - The BGS: she reads the factions
+
+The BGS (background simulation) is the game quietly deciding which minor faction runs each system. Every jump and login the journal lists the factions in a system with their influence. She now keeps that list.
+
+- **What she says on arrival** (only when it matters, at most once per system per half hour): a war or election, a close race between the top two, and anything about *your* faction (type its name into 'My own minor faction'): leading, behind, at war, or so low it could be forced out.
+- **What you can ask:** who controls the system, what factions are here, is there a war here, how do I help my faction (or this faction: the owner of the station you are docked at), how do I hurt a faction, how do I take over a system.
+- **The advice** comes from the game's rules as I found them: missions, trading, exploration data and bounty vouchers lift a faction at its own stations (mixing them works better than one alone); destroying its ships or crime where it controls hurt it; influence is shared out, so lifting a rival also lowers it; a war is won in the conflict zones; a faction below about 2.5% can be forced out.
+- Files: `journal/bgs.py` (reading and working it out), `events/bgs_calls.py`, `voicepacks/default/bgs.json` (all the words), switch `personality.bgs_calls`, setting `bgs.my_faction`.
+- The numbers are from the moment you arrived, so they can lag the game a little.
+
 ## 0.96.263 - More professions
 
 Elite has more jobs than the first six she knew, so the guess now covers eleven: mining, exploring, **exobiology**, bounty hunting, **Thargoid hunting**, trading, **colonising**, **passengers**, **helping** (search and rescue and salvage), **Powerplay** and mischief.

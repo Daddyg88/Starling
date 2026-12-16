@@ -663,6 +663,10 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Cheeky innuendo: flirty when she is Friendly or Close, grumpy-and-rude when she is Sarcastic or Frustrated"),
             Field("personality.law_calls", "She warns me about the law", "toggle",
                   help="On by default. She tells you when you arrive in a system where you are wanted, when a bounty is put on you, and when you arrive carrying stolen goods or contraband. The game never says what is illegal where, so the cargo warning is a heads-up: stolen goods always, and the goods listed in config/illegal_cargo.json (slaves and so on)"),
+            Field("personality.bgs_calls", "She tells me about the factions", "toggle",
+                  help="On by default. When you arrive in a system she says so if it matters: a war or election between factions, your own faction's standing, or a close race for the lead. Ask her 'who controls this system?', 'what are the factions here?' or 'how do I help this faction?' whenever you like"),
+            Field("bgs.my_faction", "My own minor faction", "text", placeholder="e.g. East Orion Company",
+                  help="Optional. The name of your own minor faction, exactly as the game spells it. When she arrives in a system with it she tells you how it is doing, and 'how do I help my faction?' uses it. The journal does not say which faction is yours"),
             Field("personality.activity_guess", "She guesses what I am doing", "toggle",
                   help="On by default. When you take a ship out she guesses the job from the ship, what is fitted and what you have done in it (a Type-11 is mining, a ship with lots of kills is hunting bounties) and says so. A job she loves lifts her mood a little, a job she dislikes lowers it. Ask her 'what do you think we're doing?'"),
             Field("personality.tastes", "She has tastes of her own", "toggle",
@@ -713,7 +717,7 @@ NEW_PAGES = [
     # (new page id, comes from, title, blurb, keys that move there (a trailing dot means "everything that starts with this"))
     ("aichat", "personality", "Her brain and AI chat",
      "How she answers anything you say, and the optional AI model that chats freely. Press the buttons at the bottom to install it, run it on your graphics card and test it.",
-     ("brain.", "llm.", "gpu.", "personality.tastes", "personality.judgement", "personality.law_calls", "personality.activity_guess")),
+     ("brain.", "llm.", "gpu.", "personality.tastes", "personality.judgement", "personality.law_calls", "personality.activity_guess", "personality.bgs_calls", "bgs.")),
     ("hologram", "personality", "Hologram",
      "Her see-through picture above the cockpit. Where it sits is set by dragging it on the Overlays page.",
      ("hologram.",)),
@@ -742,7 +746,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""stt.worker tts.worker personality.tastes personality.judgement personality.law_calls personality.activity_guess streaming.share_carrier llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""stt.worker tts.worker personality.tastes personality.judgement personality.law_calls personality.activity_guess personality.bgs_calls bgs.my_faction streaming.share_carrier llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

@@ -4,6 +4,7 @@ from events.base_event import BaseEvent
 from events.system_facts import remember_star_pos, remember_system_facts
 import random
 
+from journal import bgs
 from journal.hge_states import likely_materials, spoken_list
 
 from core.event_bus import NORMAL
@@ -24,6 +25,9 @@ class FSDJump(BaseEvent):
         if state.wanted:
             state.pending_events.append(("WantedHere", {"StarSystem": entry.get("StarSystem") or ""}))      # she tells you (events/crime_law.py)
         remember_system_facts(entry, state)
+        arrival = bgs.arrival_event(state)
+        if arrival:
+            state.pending_events.append(arrival)          # who leads here, a war, your own faction (journal/bgs.py)
         state.docked = False
         state.station = None
         state.in_supercruise = True

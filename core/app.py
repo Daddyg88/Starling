@@ -175,6 +175,7 @@ class App:
 
         # Game knowledge and event handling
         self.state = GameState()
+        self.state.my_faction_provider = lambda: self.settings.get("bgs.my_faction", "")        # journal/bgs.py: which minor faction is yours
         self.state.exobiology = ExobiologyTracker(paths.CONFIG_DIR / "exobiology_values.json", paths.DATA_DIR)
         self.state.owned = OwnedSystems(paths.DATA_DIR / "owned_systems.json")
         self.state.milestones = GameMilestones(paths.DATA_DIR / "game_milestones.json")

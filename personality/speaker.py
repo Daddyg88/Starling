@@ -105,6 +105,8 @@ class EventSpeaker:
 
         if event.name in LAW_EVENTS and not self.settings.get("personality.law_calls", True):
             return          # 'She warns me about the law' is off (events/crime_law.py)
+        if event.name == "SystemFactions" and not self.settings.get("personality.bgs_calls", True):
+            return          # 'She tells me about the factions' is off (journal/bgs.py)
         if event.name == "ActivityGuess" and not self.settings.get("personality.activity_guess", True):
             return          # 'She guesses what I am doing' is off (personality/activity.py)
 

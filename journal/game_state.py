@@ -37,6 +37,11 @@ class GameState:
     modules: list = field(default_factory=list)   # item names of the ship you fly now (Loadout event), for the limpet reminder
     system_security: Optional[str] = None   # "Low Security" ... from FSDJump / Location
     system_allegiance: Optional[str] = None
+    factions: list = field(default_factory=list)        # the minor factions here, strongest first (journal/bgs.py)
+    controlling_faction: Optional[str] = None           # SystemFaction: who controls the system
+    conflicts: list = field(default_factory=list)       # wars and elections going on here
+    station_faction: Optional[str] = None               # the faction that owns the station you last docked at
+    my_faction_provider: object = None                  # () -> your own minor faction's name (the 'bgs.my_faction' setting), set by the app
     system_population: Optional[int] = None
     exobiology: ExobiologyTracker = field(default_factory=ExobiologyTracker)   # replaced by a saving one in app.py
     bio: BioPredictor = field(default_factory=BioPredictor)   # guesses what lives on planets with biological signals (replaced in app.py)

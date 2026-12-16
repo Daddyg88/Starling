@@ -12,6 +12,7 @@
     "BioRefined": 3,
     "OwnSystemArrival": 120,
     "ActivityGuess": 600,
+    "SystemFactions": 120,
     "WantedHere": 120,
     "BountyPlaced": 45,
     "IllegalCargoHere": 120,

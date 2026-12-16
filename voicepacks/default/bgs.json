@@ -1,0 +1,78 @@
+{
+ "SystemFactions_Conflict": [
+  "{StarSystem} has {WarType} going on between {A} and {B}. Mind where you point your guns.",
+  "There's {WarType} in {StarSystem}, {A} against {B}. Combat bonds are on offer if you fancy it.",
+  "Heads up, {StarSystem} is in {WarType}: {A} and {B} are at it."
+ ],
+ "SystemFactions_Mine_Conflict": [
+  "{StarSystem} has {WarType} between {A} and {B}, and one of them is your faction. Time to fight for it, Commander.",
+  "Your faction is in {WarType} here in {StarSystem}, against the other side. Every conflict zone win counts."
+ ],
+ "SystemFactions_Mine_Leading": [
+  "{Mine} leads {StarSystem} on {MinePct}%. Your faction is doing nicely here, Commander.",
+  "{StarSystem}: {Mine} is on top at {MinePct}%. That's your lot doing well."
+ ],
+ "SystemFactions_Mine_Behind": [
+  "{Mine} is on {MinePct}% in {StarSystem}, behind {Leader} on {LeaderPct}%. There's work to do here.",
+  "Your faction {Mine} is only on {MinePct}% in {StarSystem}, with {Leader} ahead at {LeaderPct}%. Want to push it up?"
+ ],
+ "SystemFactions_Mine_Danger": [
+  "{Mine} is down to {MinePct}% in {StarSystem}. That's dangerously low. A faction can be forced out of a system, so it needs help.",
+  "Careful, {Mine} is on just {MinePct}% here in {StarSystem}. Any lower and it could be pushed out. It needs your help."
+ ],
+ "SystemFactions_Close": [
+  "{StarSystem} is a close race. {Leader} leads on {LeaderPct}%, with {Second} right behind on {SecondPct}%.",
+  "It's tight in {StarSystem}: {Leader} on {LeaderPct}%, {Second} on {SecondPct}%. A bit of work could swing it."
+ ],
+ "SystemFactions_Close_Sarcastic": [
+  "{StarSystem} is a close race between {Leader} and {Second}. Do pick a side, Commander."
+ ],
+ "Brain_BGS_Leader": [
+  "{faction} leads {system}, on about {pct} percent influence.",
+  "In {system} it's {faction} out in front, around {pct} percent."
+ ],
+ "Brain_BGS_Leader_Close": [
+  "{faction} leads {system} on about {pct} percent, but {second} is close behind on {secondpct}. A bit of work could swing it."
+ ],
+ "Brain_BGS_Leader_Differs": [
+  "{faction} controls {system}, though {leader} has the most influence at about {pct} percent. It can change when the next conflict is decided."
+ ],
+ "Brain_BGS_List": [
+  "The factions in {system} are {list}."
+ ],
+ "Brain_BGS_None": [
+  "I've no faction details for here. Either nobody lives in this system, or I haven't seen a jump or login line from it yet."
+ ],
+ "Brain_BGS_Conflict": [
+  "{system} has {war} on: {a} against {b}."
+ ],
+ "Brain_BGS_Conflict_None": [
+  "I can't see any wars or elections here at the moment."
+ ],
+ "Brain_BGS_Help": [
+  "To lift {faction}, which is on {pct} percent, work for it. Take its missions, trade at its stations, sell your exploration data at its stations and hand in the bounty vouchers it issued. Mix those up, because doing too much of one thing gets less effective.",
+  "To help {faction}, on {pct} percent: missions for it, trading at its stations, exploration data sold at its stations and its bounty vouchers handed in. A bit of each works better than a lot of one."
+ ],
+ "Brain_BGS_Help_War": [
+  "{faction} is at war, so fight for it in the conflict zones too."
+ ],
+ "Brain_BGS_Help_Election": [
+  "{faction} is in an election, so missions and trade for it matter right now."
+ ],
+ "Brain_BGS_Help_Low": [
+  "It's very low. A faction can be forced out of a system if it stays that low, so it needs help soon."
+ ],
+ "Brain_BGS_Hurt": [
+  "To bring {faction} down, hit it directly: destroy its ships, or commit crimes against it where it holds control, though expect bounties and angry locals. Or lift a rival, because influence is shared out between factions, so what one gains the others lose.",
+  "Two ways to push {faction} down. Attack it, by destroying its ships or committing crimes where it controls the system. Or build up a rival with missions and trade, since every point a rival gains comes off somebody else."
+ ],
+ "Brain_BGS_Flip": [
+  "To change who leads {system}, lift {second} on {secondpct} percent towards {leader} on {pct}. Missions, trade, vouchers and exploration data all count. When they're close, the two can go to war and the winner can take over a station, so fight for {second} in the conflict zones."
+ ],
+ "Brain_BGS_Flip_None": [
+  "There's only one faction here, so there's nothing to flip."
+ ],
+ "Brain_BGS_NoTarget": [
+  "I don't know which faction you mean. Dock somewhere or tell me yours in the settings, and I'll help."
+ ]
+}

@@ -53,6 +53,10 @@ def _keys_for(event):
     name = event.name
     data = event.data
 
+    if name == "SystemFactions":
+        kind = str(data.get("Kind") or "")
+        return ["SystemFactions_" + kind] if kind else []
+
     if name == "ActivityGuess":
         job = str(data.get("Activity") or "").capitalize()
         if not job:

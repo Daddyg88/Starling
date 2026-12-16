@@ -18,6 +18,11 @@ class Docked(BaseEvent):
         state.station = spoken_station(entry, state)
         state.system = entry.get("StarSystem") or state.system
         state.in_supercruise = False
+        try:
+            from journal.bgs import remember_station_faction
+            remember_station_faction(entry, state)
+        except Exception:
+            pass
         remember_carrier_visit(entry, state)
         cleaners = getattr(state, "record_cleaners", None)
         if cleaners is not None:
