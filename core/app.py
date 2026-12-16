@@ -67,6 +67,7 @@ class App:
         self.memory_keeper = None
         self.memory_recall = None
         self.chitchat = None
+        self.activity = None             # personality/activity.py: her guess at what you are doing
         self.tastes = None               # personality/tastes.py: what she enjoys (colours her mood)
         self.interest = None             # personality/interest.py: her judgement about what is worth saying
         self.vram_guard = None           # core/vram_guard.py: steps her AI chat back when the card is nearly full
@@ -296,6 +297,12 @@ class App:
             lambda: self.state, self.settings, persist=self._record_events,
             say=lambda key, fields: self._say_line(key, fields))
         self.mood.good_listener = self.favourite_ship.add
+        from personality.activity import ActivityGuess, ShipHistory
+        self.activity = ActivityGuess(self.bus, self.settings, lambda: self.state, history=ShipHistory(persist=self._record_events),
+                                      notoriety_provider=lambda: getattr(self.state, "notoriety", None), favourite=self.favourite_ship, tastes=self.tastes)
+        self.activity.attach()                                        # counts kills, rocks, scans and sales per ship
+        if getattr(self, "processor", None) is not None:
+            self.processor.raw_listeners.append(self.activity.on_entry)       # a new ship = her guess
 
         # Questions she asks out loud (facts, valuable planets, life) and the yes/no answers.
         from personality.ask import AskManager
@@ -421,6 +428,7 @@ class App:
                            profile=self.profile, llm=self.llm, lookup=self.lookup, unanswered=self.unanswered, people=self.people, ships=ShipInfo())
         self.brain.tastes = self.tastes
         self.brain.eoc = self.eoc
+        self.brain.activity = self.activity
         self.brain.mood_engine = self.mood
         self.brain.on_cleaned = lambda: self.bus.publish("ShipCleaned", {}, "low")
         return True
@@ -1388,7 +1396,7 @@ class App:
         if self.mood is not None:
             self.mood.stop_timer()
             self.mood.save()
-            for kept in (self.tastes, self.interest):
+            for kept in (self.tastes, self.interest, getattr(getattr(self, "activity", None), "history", None)):
                 if kept is not None:
                     kept.save()
         if getattr(self, "gpu_watch", None) is not None:

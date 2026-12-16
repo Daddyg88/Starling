@@ -53,6 +53,12 @@ def _keys_for(event):
     name = event.name
     data = event.data
 
+    if name == "ActivityGuess":
+        job = str(data.get("Activity") or "").capitalize()
+        if not job:
+            return []
+        return (["ActivityGuess_Favourite_" + job] if data.get("Favourite") else []) + ["ActivityGuess_" + job]
+
     if name == "ShipTargeted":
         said = data.get("Announce")
         if said is None:                                  # older style data: only a wanted ship is worth a word

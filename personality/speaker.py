@@ -105,6 +105,8 @@ class EventSpeaker:
 
         if event.name in LAW_EVENTS and not self.settings.get("personality.law_calls", True):
             return          # 'She warns me about the law' is off (events/crime_law.py)
+        if event.name == "ActivityGuess" and not self.settings.get("personality.activity_guess", True):
+            return          # 'She guesses what I am doing' is off (personality/activity.py)
 
         if event.name == "LoadGame" and self.settings.get("personality.login_greeting", True):
             return          # the login greeting (personality/greeter.py) says hello instead

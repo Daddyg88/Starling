@@ -106,6 +106,7 @@ class Brain:
         self.profile = profile       # memory/profile.py: what you have told her about yourself (likes, pets...)
         self.share_money = True      # False for the stream-chat brain: a viewer is never told the Commander's credits
         self.eoc = None              # personality/eoc.py: the squad / the East Orion Company (set by the app and the chat brain)
+        self.activity = None         # personality/activity.py: her guess at what you are doing (set by the app and the chat brain)
         self.tastes = None           # personality/tastes.py: what she enjoys (set by the app), for 'what do you like?'
         self.mood_engine = None      # personality/mood_engine.py: for 'why are you in a mood?' (set by the app)
         self.topics = freechat.load_topics() if intents is None else freechat.Topics({})   # what a chatty sentence is about
@@ -1303,6 +1304,21 @@ class Brain:
                 if extra:
                     text += "||" + extra
         self.topic = ("Brain_Mood_Why", self.clock())
+        return self._say(text)
+
+    def _do_activity(self, item, found, tidy):
+        """'What do you think we're doing?': her guess from the ship, its fittings and what you have done in it (personality/activity.py)."""
+        guess = self.activity.guess() if self.activity is not None and self.settings.get("personality.activity_guess", True) else None
+        if guess is None:
+            return self._say_pool("Brain_Activity_Unsure", {}, remember=True)
+        text = self._format("Brain_Activity", {"doing": guess["doing"], "ship": guess["ship"]})
+        if text is None:
+            return None
+        if guess["notoriety"] >= 2:
+            extra = self._format("Brain_Activity_Noto", {})
+            if extra:
+                text += "||" + extra
+        self.topic = (item["key"], self.clock())
         return self._say(text)
 
     def _do_likes(self, item, found, tidy):

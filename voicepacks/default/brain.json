@@ -1486,5 +1486,20 @@
   "The Commander's credits are their own business.",
   "I keep the Commander's money private, I'm afraid.",
   "That one's between the Commander and their bank."
+ ],
+ "Brain_Activity": [
+  "I'd say we're {doing}. It's the {ship}, and it's what you do in her.",
+  "In the {ship}? I'm guessing {doing}.",
+  "My guess is we're {doing}. The {ship} tells me.",
+  "Going by the {ship} and what we've done in her, I'd say we're {doing}."
+ ],
+ "Brain_Activity_Unsure": [
+  "I can't tell yet. Nothing about this ship says one thing. Surprise me.",
+  "Honestly, no idea. The ship could do anything. What are we doing?",
+  "You've got me. It could be anything. Tell me and I'll pretend I knew."
+ ],
+ "Brain_Activity_Noto": [
+  "And she has a name for herself with the law, so be careful.",
+  "That ship's notorious, so I'm not ruling out a little mischief."
  ]
 }

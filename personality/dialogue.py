@@ -175,6 +175,7 @@ class DialogueManager:
             self._merge(_read_json(self.pack_dir / "planets.json"))       # green gas giants, gas giants with life, rare giants
             self._merge(_read_json(self.pack_dir / "dssa.json"))          # "plot me a route to the nearest DSSA"
             self._merge(_read_json(self.pack_dir / "moodvoice.json"))     # why her mood changed, in her own tastes' words
+            self._merge(_read_json(self.pack_dir / "activity.json"))      # what she guesses you are doing in this ship
             self._merge(_read_json(self.pack_dir / "crime.json"))         # wanted here, a bounty on you, illegal cargo aboard
             self._merge(_read_json(self.pack_dir / "colony.json"))        # welcome home to systems you own
             self._merge(_read_json(self.pack_dir / "nsp.json"))           # notable stellar phenomena (Lagrange clouds, molluscs, crystals...)

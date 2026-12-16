@@ -118,6 +118,7 @@
     "CargoScanTense": { "enabled": true, "priority": "low", "source": "app" },
     "CargoScanPassed": { "enabled": true, "priority": "low", "source": "app" },
     "ShipCleaned": { "enabled": true, "priority": "low", "source": "app" },
+    "ActivityGuess": { "enabled": true, "priority": "low", "source": "app" },
     "NotorietyUp": { "enabled": true, "priority": "low", "source": "app" },
     "NotorietyDark": { "enabled": true, "priority": "low", "source": "app" },
     "NotorietyClean": { "enabled": true, "priority": "low", "source": "app" },

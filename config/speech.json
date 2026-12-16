@@ -11,6 +11,7 @@
     "BioTopHint": 20,
     "BioRefined": 3,
     "OwnSystemArrival": 120,
+    "ActivityGuess": 600,
     "WantedHere": 120,
     "BountyPlaced": 45,
     "IllegalCargoHere": 120,

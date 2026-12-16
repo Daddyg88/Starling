@@ -2537,6 +2537,17 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.262 - She guesses what you are doing
+
+She now has a guess at what you are up to. Think of a builder looking at your van: a ladder on the roof says a painter, a cement mixer says a bricklayer. She does the same with your ship.
+
+- **The ship's usual job** is a small table, `config/ship_roles.json` (a Type-11 Prospector is a miner, a Vulture fights). You can add ships.
+- **What is fitted** counts more: mining lasers and a refinery, a detailed surface scanner, a row of guns, cargo racks, passenger cabins.
+- **What you have done in that ship** counts most: kills, rocks refined, bodies scanned and sales are counted for each ship (`data/ship_history.json`, only on your PC). A Cobra you have killed 20 ships in becomes a bounty hunter in her eyes. A notorious ship (her per-ship notoriety note) points at mischief.
+- She only speaks when one job clearly leads, so a ship that could do anything gets no guess. When you swap ships (or load in) she says it; asking "what do you think we're doing?" gets the same answer (in stream chat too).
+- Her tastes decide how she feels about it: a job she loves lifts her mood a little, one she dislikes lowers it a little. Because good moods are credited to the ship you fly, the ships you do her favourite jobs in drift toward being her favourite.
+- Files: `personality/activity.py`, `events/activity_guess.py`, `config/ship_roles.json`, `voicepacks/default/activity.json`, switch `personality.activity_guess`.
+
 ## 0.96.261 - Her notes of you: ranks and credits
 
 `events/ranks.py` (`Rank`, `Promotion`) fill `state.ranks`; `LoadGame` (Credits) and `StatusReader` (Balance) fill `state.balance`. `personality/ranks.py` holds the game's rank names. `Brain._self_turn` runs before the knowledge, ship and intent steps (that is why 'my balance' no longer reaches the ship card) and answers rank questions (all three main ranks, a named rank, or the company rank via `EOCTeller.rank_of`) and credit questions. `Brain.share_money` is False for the chat brain (`streaming/wiring.make_chat_brain`): chat gets `Brain_Balance_Private`. Price/cost/worth wording is excluded so 'how many credits does X pay' still goes to prices. Tests: `tests/test_self_answers.py`.

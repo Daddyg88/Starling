@@ -24,6 +24,7 @@ def make_chat_brain(app):
     brain.topics = main.topics
     brain.share_money = False                       # a viewer is never told the Commander's credits
     brain.eoc = getattr(main, "eoc", None)          # viewers can ask about the squad too
+    brain.activity = getattr(main, "activity", None)   # and what she guesses you are doing
     return brain
 
 

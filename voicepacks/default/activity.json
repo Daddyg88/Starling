@@ -1,0 +1,62 @@
+{
+ "ActivityGuess_Mining": [
+  "The {Ship}. I'm guessing we're mining today. Dust on the hull and credits in the hold.",
+  "Taking the {Ship} out? Rocks, then. I'll keep an eye on the prospectors.",
+  "A {Ship} means mining, if I know you. Go and find us something shiny."
+ ],
+ "ActivityGuess_Exploring": [
+  "The {Ship}. That says exploring to me. Somewhere quiet, with a view.",
+  "Out in the {Ship}? I'm guessing we're off to see what nobody's seen.",
+  "The {Ship} again. Exploring, I think. Lovely."
+ ],
+ "ActivityGuess_Fighting": [
+  "The {Ship}. I'm guessing bounty hunting. Shall I keep the scanner busy?",
+  "That's a {Ship} that's seen some kills. Hunting tonight, am I right?",
+  "{Ship}, guns first. I'll say we're going looking for trouble."
+ ],
+ "ActivityGuess_Trading": [
+  "The {Ship}. Hauling cargo, I'd guess. Honest work, for once.",
+  "A {Ship} with that much hold? We're trading. I'll watch the prices.",
+  "I'd say a trading run in the {Ship}. Where to?"
+ ],
+ "ActivityGuess_Mischief": [
+  "The {Ship}. That one has a reputation. I'm guessing we're up to no good.",
+  "That {Ship} has a record, Commander. I'm guessing we're being naughty tonight.",
+  "The {Ship} with that notoriety? Mischief. I'm in."
+ ],
+ "ActivityGuess_Helping": [
+  "The {Ship}. I'm guessing we're helping people out today. I like that.",
+  "A {Ship} says passengers or rescues to me. Good on you.",
+  "Helping out in the {Ship}, I think. Lovely."
+ ],
+ "ActivityGuess_Favourite_Mining": [
+  "My favourite, the {Ship}, and we're mining. A happy combination.",
+  "The {Ship}! And rocks to crack. I couldn't ask for more."
+ ],
+ "ActivityGuess_Favourite_Exploring": [
+  "My favourite {Ship}, and I'd say exploring. Perfect.",
+  "The {Ship}, out exploring. This is why she's my favourite."
+ ],
+ "ActivityGuess_Favourite_Fighting": [
+  "My favourite {Ship}, and it looks like hunting. Do be careful with her.",
+  "The {Ship} going hunting. She's my favourite, so bring her home in one piece."
+ ],
+ "ActivityGuess_Favourite_Trading": [
+  "My favourite {Ship}, hauling cargo. Slow, but I do love her.",
+  "The {Ship} on a trading run. I'll enjoy the ride."
+ ],
+ "ActivityGuess_Favourite_Mischief": [
+  "My favourite {Ship}, and we're up to no good. Even better.",
+  "The {Ship} and a bit of mischief. You do know how to please me."
+ ],
+ "ActivityGuess_Favourite_Helping": [
+  "My favourite {Ship}, helping people out. That's a good day.",
+  "The {Ship} on a helpful run. I'm very happy."
+ ],
+ "ActivityGuess_Mining_Sarcastic": [
+  "The {Ship}. Mining, obviously. Try not to hit the rocks."
+ ],
+ "ActivityGuess_Fighting_Sarcastic": [
+  "The {Ship}. Hunting, I assume. Do try to miss the cheap shots."
+ ]
+}
