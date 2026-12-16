@@ -1,0 +1,93 @@
+{
+ "PowerplayMerits": [
+  "{MeritsGained} merits for {Power}. That's {SessionMerits} this session, {TotalMerits} in all.",
+  "Another {MeritsGained} merits for {Power}. {TotalMerits} in total now.",
+  "{MeritsGained} more merits. You're on {SessionMerits} for the session and {TotalMerits} overall."
+ ],
+ "PowerplayMerits_NoTotal": [
+  "{MeritsGained} merits for {Power}. {SessionMerits} this session so far.",
+  "Another {MeritsGained} merits for {Power}, {SessionMerits} this session."
+ ],
+ "PowerplayMerits_Big": [
+  "That's {MeritsGained} merits for {Power} in one go. {TotalMerits} in all. Lovely work, Commander.",
+  "{MeritsGained} merits at once! {Power} will be pleased. {TotalMerits} in total."
+ ],
+ "PowerplayRank": [
+  "Promotion, Commander. You're now rank {Rank} with {Power}.",
+  "{Power} has promoted you to rank {Rank}. Well earned."
+ ],
+ "PowerplayCollect": [
+  "Picked up {Count} {Type} for {Power}. Now get them where they're needed.",
+  "{Count} {Type} aboard for {Power}. Off we go."
+ ],
+ "PowerplayDeliver": [
+  "{Count} {Type} delivered for {Power}. Good work.",
+  "Delivered {Count} {Type} for {Power}. The merits should follow."
+ ],
+ "PowerplayJoin": [
+  "You've pledged to {Power}. I hope they know what they're getting.",
+  "Welcome to {Power}'s service, Commander. I'll keep count of your merits."
+ ],
+ "PowerplayDefect": [
+  "Switching from {FromPower} to {ToPower}. Should I be worried about your loyalty?",
+  "From {FromPower} to {ToPower}. Bold. Your merits start from scratch, mind."
+ ],
+ "PowerplayLeave": [
+  "You've left {Power}. Free agent again, Commander.",
+  "No more {Power} for you. Freedom, I suppose."
+ ],
+ "PowerSystem_Home": [
+  "{StarSystem} is {ControllingPower} space. Your Power's patch, Commander.",
+  "Home turf: {StarSystem} belongs to {ControllingPower}, and that's us."
+ ],
+ "PowerSystem_Home_Pressure": [
+  "{StarSystem} is ours, but it's being undermined. {Power} could use some reinforcement here.",
+  "Careful, {StarSystem} is under pressure. More is being done against {Power} here than for it."
+ ],
+ "PowerSystem_Hostile": [
+  "{StarSystem} is {ControllingPower} space, and you serve {Power}. Doing your Power's work here would undermine them.",
+  "This is {ControllingPower} territory, and you're {Power}. Rival space, Commander."
+ ],
+ "PowerSystem_Contested": [
+  "{StarSystem} isn't held by anyone yet, but {Power} has a stake. It's up for grabs.",
+  "{StarSystem} is contested, and {Power} is in the fight."
+ ],
+ "Brain_PP_Which": [
+  "You're pledged to {power}, rank {rank}, with {merits} merits.",
+  "I have you with {power}, at rank {rank}. {merits} merits."
+ ],
+ "Brain_PP_Which_Plain": [
+  "You're pledged to {power}. I haven't seen your rank yet. It shows when you load in."
+ ],
+ "Brain_PP_None": [
+  "As far as I know you're not pledged to any Power. I only learn it when you load in or change it."
+ ],
+ "Brain_PP_Merits": [
+  "{merits} merits with {power}, and {session} this session.",
+  "You're on {merits} merits for {power}. {session} of those came today."
+ ],
+ "Brain_PP_Merits_Unknown": [
+  "I haven't seen your merit total yet. It shows when you load in or earn some."
+ ],
+ "Brain_PP_Merits_Session": [
+  "You've earned {session} merits this session, but I don't know your overall total yet."
+ ],
+ "Brain_PP_Rank": [
+  "Rank {rank} with {power}.",
+  "You're rank {rank} in {power}."
+ ],
+ "Brain_PP_Rank_Unknown": [
+  "I don't know your Powerplay rank yet. It shows when you load in."
+ ],
+ "Brain_PP_Here": [
+  "{system} belongs to {controlling}, and it's {pstate}.",
+  "{system} is {controlling} space ({pstate})."
+ ],
+ "Brain_PP_Here_None": [
+  "No Power holds {system} as far as I can see."
+ ],
+ "Brain_PP_How": [
+  "You earn merits by doing work for your Power. Collect its goods and deliver them where they're wanted, take its missions, and fight or trade in the right systems. Reinforcing means helping a system your Power holds, undermining means working against a rival's, and acquiring pushes into new systems. Your Power's screen in the game lists what it wants right now. I can also find a good place to mine merits: just ask.",
+  "Merits come from your Power's work. Reinforce the systems it holds, undermine rivals' systems, or help it take new ones. Delivering its goods, its missions and combat in the right place all count. Check the Powerplay screen in the game for what it needs, and ask me to go merit mining if you like rocks."
+ ]
+}

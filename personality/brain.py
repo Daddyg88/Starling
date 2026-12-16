@@ -1306,6 +1306,34 @@ class Brain:
         self.topic = ("Brain_Mood_Why", self.clock())
         return self._say(text)
 
+    def _do_power(self, item, found, tidy):
+        """Powerplay questions: which Power, your merits and rank, whose space this is, how merits are earned (events/powerplay.py)."""
+        state = self._state()
+        key = item["key"]
+        power = getattr(state, "power", None)
+        if key == "Brain_PP_How":
+            return self._say_pool("Brain_PP_How", {}, remember=True)
+        if key == "Brain_PP_Here":
+            here = getattr(state, "system_power", None)
+            system = str(getattr(state, "system", "") or "this system")
+            if not here or not here.get("power"):
+                return self._say_pool("Brain_PP_Here_None", {"system": system}, remember=True)
+            return self._say_pool("Brain_PP_Here", {"system": system, "controlling": here["power"], "pstate": (here.get("state") or "controlled").lower()}, remember=True)
+        if not power:
+            return self._say_pool("Brain_PP_None", {}, remember=True)
+        rank, merits, session = getattr(state, "power_rank", None), getattr(state, "power_merits", None), int(getattr(state, "merits_session", 0) or 0)
+        if key == "Brain_PP_Which":
+            if rank is None or merits is None:
+                return self._say_pool("Brain_PP_Which_Plain", {"power": power}, remember=True)
+            return self._say_pool("Brain_PP_Which", {"power": power, "rank": rank, "merits": "{:,}".format(merits)}, remember=True)
+        if key == "Brain_PP_Rank":
+            if rank is None:
+                return self._say_pool("Brain_PP_Rank_Unknown", {}, remember=True)
+            return self._say_pool("Brain_PP_Rank", {"power": power, "rank": rank}, remember=True)
+        if merits is None:                                              # Brain_PP_Merits
+            return self._say_pool("Brain_PP_Merits_Session" if session else "Brain_PP_Merits_Unknown", {"session": session}, remember=True)
+        return self._say_pool("Brain_PP_Merits", {"power": power, "merits": "{:,}".format(merits), "session": session}, remember=True)
+
     def _do_bgs(self, item, found, tidy):
         """Questions about the factions of the system you are in (journal/bgs.py): who leads, who is here, wars, and how to help or hurt one."""
         from journal import bgs

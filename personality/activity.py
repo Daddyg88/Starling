@@ -19,7 +19,7 @@ log = get_logger("activity")
 
 JOBS = ("mining", "exploring", "exobiology", "fighting", "thargoid", "trading", "colonising", "passengers", "helping", "powerplay", "mischief")
 THEME = {"mining": "mining", "exploring": "exploring", "exobiology": "exploring", "fighting": "fighting", "thargoid": "fighting", "trading": "trading",
-         "colonising": "building", "passengers": "helping", "helping": "helping", "powerplay": None, "mischief": "mischief"}      # which of her tastes (config/tastes.json) colours each job
+         "colonising": "building", "passengers": "helping", "helping": "helping", "powerplay": "powerplay", "mischief": "mischief"}      # which of her tastes (config/tastes.json) colours each job
 DOING = {"mining": "mining", "exploring": "exploring", "exobiology": "hunting for life on planets", "fighting": "hunting bounties",
          "thargoid": "hunting Thargoids", "trading": "hauling cargo", "colonising": "hauling for a colony build", "passengers": "carrying passengers",
          "helping": "helping people out", "powerplay": "working for your Power", "mischief": "up to no good"}
@@ -30,7 +30,7 @@ _MINING_PARTS = ("mininglaser", "abrblstr", "subsurfdisp", "mrascanner", "dronec
 COUNTERS = ("kills", "mined", "scans", "sold", "bio", "thargoid", "build", "passengers", "rescued", "merits")
 _COUNTERS = {"Bounty": "kills", "FactionKillBond": "kills", "MiningRefined": "mined", "FSSDiscoveryScan": "scans", "SAAScanComplete": "scans",
              "MarketSell": "sold", "ScanOrganic": "bio"}                       # bus events counted for the ship you are flying
-_JOURNAL = {"ColonisationContribution": ("build", 2), "SearchAndRescue": ("rescued", 2), "PowerplayCollect": ("merits", 1), "PowerplayDeliver": ("merits", 1)}
+_JOURNAL = {"ColonisationContribution": ("build", 2), "SearchAndRescue": ("rescued", 2), "PowerplayCollect": ("merits", 1), "PowerplayDeliver": ("merits", 1), "PowerplayMerits": ("merits", 1)}
 _MISSION_WORDS = (("passenger", "passengers"), ("sightseeing", "passengers"), ("massacre", "kills"), ("assassinat", "kills"), ("mining", "mined"),
                   ("salvage", "rescued"), ("rescue", "rescued"))                  # a word in the mission's name -> what it counts as
 

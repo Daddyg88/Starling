@@ -4,6 +4,9 @@
   "settings": {"start_score": 0, "close_at": 30, "friendly_at": 10, "sarcastic_at": -10, "frustrated_at": -35, "infatuated_at": 60, "upset_at": -60, "hysteresis": 4, "scale": 5, "hourly_cap": 15, "fatigue_factor": 0.6, "recovery_minutes": 10, "calm_minutes_per_point": 20, "offline_calm_hours": 0, "react_cooldown_seconds": 90, "react_min_effect": 0.9, "time_together_minutes": 25, "combat_grace_seconds": 45, "notoriety_points_per_hour": 6, "notoriety_floor": -25},
 
   "rules": [
+    {"id": "power_merits", "label": "You earned merits for your Power", "event": "PowerplayMerits", "category": "powerplay", "amount_field": "MeritsGained", "tiers": [[1, 0.3], [50, 0.6], [200, 1.0], [1000, 2.0]]},
+    {"id": "power_rank", "label": "You were promoted in your Power", "event": "PowerplayRank", "delta": 2.0, "category": "powerplay"},
+    {"id": "power_deliver", "label": "You delivered goods for your Power", "event": "PowerplayDeliver", "delta": 0.3, "category": "powerplay"},
     {"id": "colony_delivery", "label": "You delivered to a colony build", "event": "ColonisationContribution", "delta": 0.8, "category": "building"},
     {"id": "guess_loved", "label": "You are out doing something she loves", "event": "ActivityGuess", "delta": 0.8, "category": "engagement", "when": {"field": "Taste", "equals": "love"}},
     {"id": "guess_disliked", "label": "You are out doing something she does not enjoy", "event": "ActivityGuess", "delta": -0.5, "category": "engagement", "when": {"field": "Taste", "equals": "dislike"}},

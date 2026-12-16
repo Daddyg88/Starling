@@ -2,8 +2,7 @@
 
 ColonisationContribution   you delivered goods to a colony construction site
 SearchAndRescue            you handed in rescue or salvage items
-PowerplayCollect           you picked up Powerplay goods
-PowerplayDeliver           you delivered Powerplay goods"""
+(The Powerplay lines are in events/powerplay.py now.)"""
 
 from events.base_event import BaseEvent
 from core.event_bus import LOW
@@ -19,17 +18,5 @@ class ColonisationContribution(BaseEvent):
 
 class SearchAndRescue(BaseEvent):
     name = "SearchAndRescue"
-    priority = LOW
-    announce = False
-
-
-class PowerplayCollect(BaseEvent):
-    name = "PowerplayCollect"
-    priority = LOW
-    announce = False
-
-
-class PowerplayDeliver(BaseEvent):
-    name = "PowerplayDeliver"
     priority = LOW
     announce = False

@@ -13,6 +13,8 @@ def remember_system_facts(entry, state):
         from journal.bgs import remember_factions, remember_station_faction
         remember_factions(entry, state)
         remember_station_faction(entry, state)
+        from journal.power_here import remember_power_state
+        remember_power_state(entry, state)
     except Exception:
         pass                                     # a strange faction list must never stop a jump from being read
     population = entry.get("Population")

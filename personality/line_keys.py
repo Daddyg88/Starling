@@ -53,6 +53,15 @@ def _keys_for(event):
     name = event.name
     data = event.data
 
+    if name == "PowerSystem":
+        kind = str(data.get("Kind") or "")
+        return ["PowerSystem_" + kind] if kind else []
+
+    if name == "PowerplayMerits":
+        gained = data.get("MeritsGained")
+        big = ["PowerplayMerits_Big"] if isinstance(gained, int) and gained >= 100 else []
+        return big + (["PowerplayMerits"] if data.get("TotalMerits") is not None else ["PowerplayMerits_NoTotal"])
+
     if name == "SystemFactions":
         kind = str(data.get("Kind") or "")
         return ["SystemFactions_" + kind] if kind else []

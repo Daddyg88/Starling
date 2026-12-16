@@ -111,6 +111,16 @@
         "building"
       ],
       "tabs": []
+    },
+    "powerplay": {
+      "seed": 0.1,
+      "name": "Powerplay",
+      "enjoy": "serving your Power",
+      "avoid": "a wasted trip",
+      "categories": [
+        "powerplay"
+      ],
+      "tabs": []
     }
   }
 }

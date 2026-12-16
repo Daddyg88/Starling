@@ -79,6 +79,10 @@ class GameState:
     carrier_names: dict = field(default_factory=dict)  # callsign -> name, for other carriers when the journal tells us
     fleet_carrier_pos: Optional[tuple] = None      # galaxy coordinates of that system when the journal gave them (for 'how far is my carrier')
     fleet_carrier_system: Optional[str] = None     # where it is now (CarrierLocation, CarrierJump, or docking at it)
+    power_rank: Optional[int] = None               # your rank in it (Powerplay, PowerplayRank)
+    power_merits: Optional[int] = None             # your merit total (Powerplay, PowerplayMerits)
+    merits_session: int = 0                        # merits earned since you loaded in
+    system_power: Optional[dict] = None            # whose space this system is (journal/power_here.py)
     power: Optional[str] = None                    # the Power you are pledged to (Powerplay events)
     squadron: Optional[str] = None                 # your squadron's name, if you are in one (SquadronStartup)
     hge_system: object = None       # the system she last called out High Grade Emissions in (once per system)

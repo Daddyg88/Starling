@@ -2537,6 +2537,17 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.265 - Powerplay
+
+Powerplay is the game's galaxy-wide politics: you pledge to a Power and earn merits by doing its work (reinforcing systems it holds, undermining rivals', helping it take new ones). Starling used to know only *which* Power you serve. Now she follows the whole thing.
+
+- **Remembered:** your Power, your rank and your merit total (the login line, then every merit you earn), plus a running total for the session.
+- **Spoken:** merits (at most one call a minute; a big haul gets its own lines), promotions, goods collected and delivered, joining, defecting and leaving, and arriving in your Power's space (and if it is being undermined harder than it is reinforced), a rival's space, or a contested system.
+- **Mood:** merits, promotions and deliveries lift her mood. She has a new taste, 'Powerplay', so it also feeds her favourite ship.
+- **You can ask:** which Power am I with, how many merits, what is my Powerplay rank, whose space is this, how do I earn merits. She never invents a number she hasn't seen.
+- Files: `events/powerplay.py`, `events/power_system.py`, `journal/power_here.py`, `voicepacks/default/powerplay.json`, switch `personality.powerplay_calls`.
+- The Powerplay journal lines are only partly documented, so every field is read carefully and anything missing is simply left out of what she says.
+
 ## 0.96.264 - The BGS: she reads the factions
 
 The BGS (background simulation) is the game quietly deciding which minor faction runs each system. Every jump and login the journal lists the factions in a system with their influence. She now keeps that list.

@@ -5,7 +5,7 @@ It is not spoken by itself; the login greeting uses it to say where you are.
 
 from events.base_event import BaseEvent
 from events.system_facts import remember_star_pos, remember_system_facts
-from journal import bgs
+from journal import bgs, power_here
 from events.carriers import remember_carrier_visit, spoken_station
 from core.event_bus import LOW
 
@@ -34,6 +34,9 @@ class Location(BaseEvent):
         arrival = bgs.arrival_event(state)
         if arrival:
             state.pending_events.append(arrival)          # (journal/bgs.py)
+        power_call = power_here.arrival_event(state)
+        if power_call:
+            state.pending_events.append(power_call)       # (journal/power_here.py)
         remember_star_pos(entry, state)
         state.docked = bool(entry.get("Docked", False))
         state.station = spoken_station(entry, state) if state.docked else None
