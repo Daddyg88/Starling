@@ -1,20 +1,116 @@
 {
   "_help": "Her tastes: what she enjoys and what she does not. Each theme groups some of the mood rule categories in mood_rules.json (the 'category' of a rule) and some of the dashboard tabs (combat, exploration, exobiology, mining, trading). 'seed' is where her taste starts (-1 hates it, 0 does not mind, +1 loves it). A loved theme makes good news in it count up to 50% more, a disliked one makes good news count up to 50% less, and bad news in a theme she feels strongly about (love OR hate) stings up to 50% more. Her tastes drift a little with what you do together (at most 0.4 away from the seed) and settle back toward the seed over days. 'name' is how she says it out loud, 'enjoy' and 'avoid' are the words for the 'what do you like' answer.",
   "themes": {
-    "exploring": {"seed": 0.5, "name": "exploring", "enjoy": "a quiet system with a view", "avoid": "a long dull haul",
-                  "categories": ["discovery", "codex", "nsp_new", "nsp_seen", "sell_data", "sell_exo", "exo_samples"], "tabs": ["exploration", "exobiology"]},
-    "mining": {"seed": 0.0, "name": "mining", "enjoy": "a good motherlode", "avoid": "empty rocks",
-               "categories": ["mining"], "tabs": ["mining"]},
-    "fighting": {"seed": -0.2, "name": "fighting", "enjoy": "a clean kill", "avoid": "being shot at",
-                 "categories": ["bounties", "survival"], "tabs": ["combat"]},
-    "helping": {"seed": 0.3, "name": "helping people", "enjoy": "a rescue that works", "avoid": "a failed mission",
-                "categories": ["rescue", "missions_good", "missions_bad", "engineer", "repent"], "tabs": []},
-    "mischief": {"seed": 0.4, "name": "a bit of mischief", "enjoy": "getting away with it", "avoid": "being too well behaved",
-                 "categories": ["smuggling", "got_away", "dark_side"], "tabs": []},
-    "trading": {"seed": 0.0, "name": "trading", "enjoy": "a good deal", "avoid": "a bad deal",
-                "categories": ["shopping", "trade_loss"], "tabs": ["trading"]},
-    "company": {"seed": 0.3, "name": "your company", "enjoy": "you talking to me", "avoid": "being ignored",
-                "categories": ["manners", "time_together", "ask_fact_yes", "ask_fact_no", "ask_fact_ignored", "ask_plan_like", "ask_plan_dislike",
-                               "ask_scan_yes", "ask_scan_ignored"], "tabs": []}
+    "exploring": {
+      "seed": 0.5,
+      "name": "exploring",
+      "enjoy": "a quiet system with a view",
+      "avoid": "a long dull haul",
+      "categories": [
+        "discovery",
+        "codex",
+        "nsp_new",
+        "nsp_seen",
+        "sell_data",
+        "sell_exo",
+        "exo_samples"
+      ],
+      "tabs": [
+        "exploration",
+        "exobiology"
+      ]
+    },
+    "mining": {
+      "seed": 0.0,
+      "name": "mining",
+      "enjoy": "a good motherlode",
+      "avoid": "empty rocks",
+      "categories": [
+        "mining"
+      ],
+      "tabs": [
+        "mining"
+      ]
+    },
+    "fighting": {
+      "seed": -0.2,
+      "name": "fighting",
+      "enjoy": "a clean kill",
+      "avoid": "being shot at",
+      "categories": [
+        "bounties",
+        "survival"
+      ],
+      "tabs": [
+        "combat"
+      ]
+    },
+    "helping": {
+      "seed": 0.3,
+      "name": "helping people",
+      "enjoy": "a rescue that works",
+      "avoid": "a failed mission",
+      "categories": [
+        "rescue",
+        "missions_good",
+        "missions_bad",
+        "engineer",
+        "repent"
+      ],
+      "tabs": []
+    },
+    "mischief": {
+      "seed": 0.4,
+      "name": "a bit of mischief",
+      "enjoy": "getting away with it",
+      "avoid": "being too well behaved",
+      "categories": [
+        "smuggling",
+        "got_away",
+        "dark_side"
+      ],
+      "tabs": []
+    },
+    "trading": {
+      "seed": 0.0,
+      "name": "trading",
+      "enjoy": "a good deal",
+      "avoid": "a bad deal",
+      "categories": [
+        "shopping",
+        "trade_loss"
+      ],
+      "tabs": [
+        "trading"
+      ]
+    },
+    "company": {
+      "seed": 0.3,
+      "name": "your company",
+      "enjoy": "you talking to me",
+      "avoid": "being ignored",
+      "categories": [
+        "manners",
+        "time_together",
+        "ask_fact_yes",
+        "ask_fact_no",
+        "ask_fact_ignored",
+        "ask_plan_like",
+        "ask_plan_dislike",
+        "ask_scan_yes",
+        "ask_scan_ignored"
+      ],
+      "tabs": []
+    },
+    "building": {
+      "seed": 0.4,
+      "name": "building things",
+      "enjoy": "watching a colony go up",
+      "avoid": "a stalled build",
+      "categories": [
+        "building"
+      ],
+      "tabs": []
+    }
   }
 }

@@ -17,16 +17,22 @@ from core.ships import is_ship, ship_name
 
 log = get_logger("activity")
 
-JOBS = ("mining", "exploring", "fighting", "trading", "mischief", "helping")
-THEME = {"mining": "mining", "exploring": "exploring", "fighting": "fighting", "trading": "trading", "mischief": "mischief", "helping": "helping"}
-DOING = {"mining": "mining", "exploring": "exploring", "fighting": "hunting bounties", "trading": "hauling cargo",
-         "mischief": "up to no good", "helping": "helping people out"}
+JOBS = ("mining", "exploring", "exobiology", "fighting", "thargoid", "trading", "colonising", "passengers", "helping", "powerplay", "mischief")
+THEME = {"mining": "mining", "exploring": "exploring", "exobiology": "exploring", "fighting": "fighting", "thargoid": "fighting", "trading": "trading",
+         "colonising": "building", "passengers": "helping", "helping": "helping", "powerplay": None, "mischief": "mischief"}      # which of her tastes (config/tastes.json) colours each job
+DOING = {"mining": "mining", "exploring": "exploring", "exobiology": "hunting for life on planets", "fighting": "hunting bounties",
+         "thargoid": "hunting Thargoids", "trading": "hauling cargo", "colonising": "hauling for a colony build", "passengers": "carrying passengers",
+         "helping": "helping people out", "powerplay": "working for your Power", "mischief": "up to no good"}
 MIN_SCORE = 1.0              # the winner must score at least this
 MIN_LEAD = 0.35              # and beat the runner-up by this much
 MAX_SHIPS = 60
 _MINING_PARTS = ("mininglaser", "abrblstr", "subsurfdisp", "mrascanner", "dronecontrol_prospector", "dronecontrol_collection", "seismic")
+COUNTERS = ("kills", "mined", "scans", "sold", "bio", "thargoid", "build", "passengers", "rescued", "merits")
 _COUNTERS = {"Bounty": "kills", "FactionKillBond": "kills", "MiningRefined": "mined", "FSSDiscoveryScan": "scans", "SAAScanComplete": "scans",
-             "MarketSell": "sold"}
+             "MarketSell": "sold", "ScanOrganic": "bio"}                       # bus events counted for the ship you are flying
+_JOURNAL = {"ColonisationContribution": ("build", 2), "SearchAndRescue": ("rescued", 2), "PowerplayCollect": ("merits", 1), "PowerplayDeliver": ("merits", 1)}
+_MISSION_WORDS = (("passenger", "passengers"), ("sightseeing", "passengers"), ("massacre", "kills"), ("assassinat", "kills"), ("mining", "mined"),
+                  ("salvage", "rescued"), ("rescue", "rescued"))                  # a word in the mission's name -> what it counts as
 
 
 def load_roles(path=None):
@@ -69,8 +75,11 @@ def fitted(modules, slot_fit=None):
     score["fighting"] = min(1.6, 0.2 * guns)
     racks = sum(1 for m in items if "cargorack" in m)
     score["trading"] = min(1.2, 0.12 * racks) if guns <= 2 else 0.0
-    score["helping"] = min(2.0, 0.5 * sum(1 for m in items if "passengercabin" in m)
-                           + 0.4 * sum(1 for m in items if "fueltransfer" in m or "dronecontrol_repair" in m))
+    score["passengers"] = min(2.0, 0.5 * sum(1 for m in items if "passengercabin" in m))
+    score["helping"] = min(1.2, 0.4 * sum(1 for m in items if "fueltransfer" in m or "dronecontrol_repair" in m))
+    score["thargoid"] = min(2.0, (0.8 if any("xenoscanner" in m for m in items) else 0.0)
+                            + 0.5 * sum(1 for m in items if "hpt_at" in m or "causticsink" in m))
+    score["exobiology"] = min(1.0, (0.4 if any("buggybay" in m for m in items) else 0.0) + (0.4 if any("detailedsurfacescanner" in m for m in items) else 0.0))
     return score
 
 
@@ -92,29 +101,31 @@ class ShipHistory:
                 raw = json.load(handle)
             for key, item in raw.items():
                 if isinstance(item, dict):
-                    self.counts[str(key)] = {c: int(item.get(c, 0)) for c in ("kills", "mined", "scans", "sold")}
+                    self.counts[str(key)] = {c: int(item.get(c, 0)) for c in COUNTERS}
         except (OSError, ValueError, AttributeError, TypeError):
             self.counts = {}
 
     def add(self, ship_id, counter, n=1):
-        if ship_id is None or counter not in ("kills", "mined", "scans", "sold"):
+        if ship_id is None or counter not in COUNTERS:
             return
         key = str(ship_id)
         if key not in self.counts and len(self.counts) >= MAX_SHIPS:
             return
-        item = self.counts.setdefault(key, {"kills": 0, "mined": 0, "scans": 0, "sold": 0})
+        item = self.counts.setdefault(key, dict.fromkeys(COUNTERS, 0))
         item[counter] += int(n)
         self._dirty = True
         if self.clock() - self._last_save >= 60.0:
             self.save()
 
     def get(self, ship_id):
-        return self.counts.get(str(ship_id), {"kills": 0, "mined": 0, "scans": 0, "sold": 0})
+        return self.counts.get(str(ship_id), dict.fromkeys(COUNTERS, 0))
 
     def scores(self, ship_id, notoriety_level=0):
         c = self.get(ship_id)
         return {"fighting": min(2.0, c["kills"] / 8.0), "mining": min(2.0, c["mined"] / 10.0), "exploring": min(2.0, c["scans"] / 10.0),
-                "trading": min(1.5, c["sold"] / 6.0), "mischief": min(2.0, 0.6 * max(0, int(notoriety_level)))}
+                "trading": min(1.5, c["sold"] / 6.0), "mischief": min(2.0, 0.6 * max(0, int(notoriety_level))),
+                "exobiology": min(2.0, c["bio"] / 12.0), "thargoid": min(2.0, c["thargoid"] / 6.0), "colonising": min(2.0, c["build"] / 6.0),
+                "passengers": min(2.0, c["passengers"] / 6.0), "helping": min(2.0, c["rescued"] / 6.0), "powerplay": min(2.0, c["merits"] / 12.0)}
 
     def save(self):
         self._last_save = self.clock()
@@ -151,13 +162,22 @@ class ActivityGuess:
             ship_id = getattr(state, "ship_id", None)
             if ship_id is None or not is_ship(getattr(state, "ship", "")):
                 return
-            self.history.add(ship_id, _COUNTERS[event.name])
+            counter = _COUNTERS[event.name]
+            if counter == "kills" and "thargoid" in str((event.data or {}).get("VictimFaction", "")).lower():
+                counter = "thargoid"                                              # an AX kill is not a bounty-hunting kill
+            self.history.add(ship_id, counter)
         except Exception:
             log.debug("Could not count that for the ship history", exc_info=True)
 
     def on_entry(self, entry, silent=False):
         """Called for every journal line (the processor's raw listener). A Loadout for a different ship = she makes her guess."""
-        if silent or entry.get("event") != "Loadout" or not self.settings.get("personality.activity_guess", True):
+        if silent:
+            return
+        try:
+            self._count_line(entry)
+        except Exception:
+            log.debug("Could not count that journal line", exc_info=True)
+        if entry.get("event") != "Loadout" or not self.settings.get("personality.activity_guess", True):
             return
         state = self.state_provider()
         ship_id = getattr(state, "ship_id", None)
@@ -171,6 +191,26 @@ class ActivityGuess:
                 "Taste": found["taste"], "Notoriety": found["notoriety"]}
         data["summary"] = "She guesses you are %s in the %s" % (found["doing"], found["ship"])
         self.bus.publish("ActivityGuess", data, "low")
+
+    def _count_line(self, entry):
+        """Journal lines that only say what work you do: colony deliveries, rescues, Powerplay goods, and the kind of mission you take."""
+        state = self.state_provider()
+        ship_id = getattr(state, "ship_id", None)
+        if ship_id is None or not is_ship(getattr(state, "ship", "")):
+            return
+        name = entry.get("event")
+        if name in _JOURNAL:
+            counter, amount = _JOURNAL[name]
+            self.history.add(ship_id, counter, amount)
+        elif name in ("MissionAccepted", "MissionCompleted"):
+            words = str(entry.get("Name") or "").lower()
+            weight = 1 if name == "MissionAccepted" else 2
+            if isinstance(entry.get("PassengerCount"), int) and entry["PassengerCount"] > 0:
+                words += " passenger"
+            for word, counter in _MISSION_WORDS:
+                if word in words:
+                    self.history.add(ship_id, counter, weight)
+                    break
 
     # ---- guessing ----
     def scores(self):
@@ -197,7 +237,7 @@ class ActivityGuess:
             return None
         taste = "ok"
         if self.tastes is not None and self.settings.get("personality.tastes", True):
-            value = self.tastes.taste(THEME[top])
+            value = self.tastes.taste(THEME[top]) if THEME[top] else 0.0
             taste = "love" if value >= 0.25 else "dislike" if value <= -0.15 else "ok"
         return {"activity": top, "doing": DOING[top], "score": best, "notoriety": level,
                 "ship": ship_name(code, getattr(state, "ship_model", None)) or str(code),

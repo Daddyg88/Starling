@@ -122,6 +122,87 @@ class GuessTests(unittest.TestCase):
         self.assertLessEqual(len(self.history.counts), activity.MAX_SHIPS)
 
 
+class ProfessionTests(GuessTests):
+    """Colonising, passengers, rescue, Thargoids, exobiology and Powerplay (0.96.263)."""
+
+    def setUp(self):
+        super().setUp()
+        self.state = state("cobramkiii", 4)
+
+    def test_colony_deliveries_mean_colonising(self):
+        for _ in range(4):
+            self.guesser.on_entry({"event": "ColonisationContribution", "Contributions": []})
+        self.assertEqual(self.guesser.guess()["activity"], "colonising")
+        self.assertEqual(self.guesser.guess()["doing"], "hauling for a colony build")
+
+    def test_passenger_missions_mean_passengers(self):
+        for _ in range(4):
+            self.guesser.on_entry({"event": "MissionAccepted", "Name": "Mission_PassengerBulk_name", "PassengerCount": 12})
+        for _ in range(2):
+            self.guesser.on_entry({"event": "MissionCompleted", "Name": "Mission_PassengerBulk_name"})
+        self.assertEqual(self.guesser.guess()["activity"], "passengers")
+
+    def test_a_passenger_count_alone_is_enough(self):
+        for _ in range(4):
+            self.guesser.on_entry({"event": "MissionCompleted", "Name": "Mission_Something", "PassengerCount": 5})
+        self.assertEqual(self.guesser.guess()["activity"], "passengers")
+
+    def test_a_beluga_with_cabins_is_passengers_with_no_history(self):
+        self.state = state("belugaliner", 6, modules=["int_passengercabin_size6_class3"] * 3)
+        self.assertEqual(self.guesser.guess()["activity"], "passengers")
+
+    def test_rescue_and_salvage_mean_helping(self):
+        for _ in range(3):
+            self.guesser.on_entry({"event": "SearchAndRescue", "Name": "occupiedcryopod", "Count": 2})
+        self.assertEqual(self.guesser.guess()["activity"], "helping")
+
+    def test_a_massacre_mission_counts_as_fighting(self):
+        for _ in range(3):
+            self.guesser.on_entry({"event": "MissionCompleted", "Name": "Mission_Massacre_Illegal"})
+        self.assertEqual(self.guesser.guess()["activity"], "fighting")
+
+    def test_thargoid_kills_are_not_bounty_hunting(self):
+        for _ in range(8):
+            self.bus.publish("Bounty", {"VictimFaction": "$faction_Thargoid;"}, "normal")
+        self.assertEqual(self.history.get(4)["kills"], 0)
+        self.assertEqual(self.guesser.guess()["activity"], "thargoid")
+
+    def test_an_anti_xeno_fit_means_thargoids(self):
+        self.state = state("python", 2, modules=["hpt_xenoscanner_basic_tiny", "hpt_atmulticannon_gimbal_large", "hpt_atdumbfiremissile_fixed_large"])
+        self.assertEqual(self.guesser.guess()["activity"], "thargoid")
+
+    def test_organic_scans_mean_exobiology(self):
+        for _ in range(36):
+            self.bus.publish("ScanOrganic", {}, "normal")
+        self.assertEqual(self.guesser.guess()["activity"], "exobiology")
+
+    def test_powerplay_goods_mean_powerplay_and_it_has_no_taste(self):
+        for _ in range(12):
+            self.guesser.on_entry({"event": "PowerplayDeliver", "Power": "x"})
+        found = self.guesser.guess()
+        self.assertEqual(found["activity"], "powerplay")
+        self.assertEqual(found["taste"], "ok")
+
+    def test_old_history_files_without_the_new_counters_still_load(self):
+        path = Path(self.tmp.name) / "old.json"
+        path.write_text('{"4": {"kills": 3, "mined": 0, "scans": 0, "sold": 1}}', encoding="utf-8")
+        old = ShipHistory(path)
+        self.assertEqual(old.get(4)["kills"], 3)
+        self.assertEqual(old.get(4)["build"], 0)
+
+    def test_silent_replay_is_not_counted(self):
+        self.guesser.on_entry({"event": "ColonisationContribution"}, silent=True)
+        self.assertEqual(self.history.get(4)["build"], 0)
+
+    def test_building_is_a_taste_she_likes(self):
+        self.assertGreater(Tastes(persist=False).taste("building"), 0)
+
+    def test_every_job_has_a_theme_a_phrase_and_a_line(self):
+        for job in activity.JOBS:
+            self.assertIn(job, activity.THEME)
+            self.assertIn(job, activity.DOING)
+
+
 class SpeakingTests(GuessTests):
     def setUp(self):
         super().setUp()

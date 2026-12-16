@@ -1,45 +1,164 @@
 {
-  "_help": "What each ship is usually used for, so she can guess what you are doing (personality/activity.py). The key is a piece of the ship's code name from the journal (the longest matching key wins). The numbers say how well the ship suits each job: 0 = not at all, 1 = well, 2 = it is the job. Jobs: mining, exploring, fighting, trading, mischief, helping. What the ship is FITTED with and what you have actually DONE in it count for more than this table. Add your own ships freely.",
+  "_help": "What each ship is usually used for, so she can guess what you are doing (personality/activity.py). The key is a piece of the ship's code name from the journal (the longest matching key wins). The numbers say how well the ship suits each job: 0 = not at all, 1 = well, 2 = it is the job. Jobs: mining, exploring, exobiology, fighting, thargoid (Thargoid hunting), trading, colonising (hauling to colony build sites), passengers, helping (rescue and salvage), powerplay, mischief. What the ship is FITTED with and what you have actually DONE in it count for more than this table. Add your own ships freely.",
   "ships": {
-    "lakonminer":          {"mining": 2.0},
-    "type9_military":      {"fighting": 1.0},
-    "type9":               {"trading": 1.3},
-    "type7":               {"trading": 1.2},
-    "type6":               {"trading": 0.9},
-    "type8":               {"trading": 1.0},
-    "cutter":              {"trading": 0.8, "fighting": 0.4},
-    "anaconda":            {"exploring": 0.6, "fighting": 0.6, "trading": 0.3, "mining": 0.3},
-    "python_nx":           {"fighting": 0.5, "trading": 0.5},
-    "python":              {"fighting": 0.7, "trading": 0.6},
-    "mamba":               {"fighting": 1.0},
-    "ferdelance":          {"fighting": 0.9, "exploring": 0.3},
-    "vulture":             {"fighting": 1.2},
-    "federation_gunship":  {"fighting": 1.1},
-    "federation_corvette": {"fighting": 0.9, "trading": 0.4},
-    "federation_dropship": {"fighting": 0.8},
-    "typex":               {"fighting": 1.0},
-    "krait_mkii":          {"fighting": 0.7, "exploring": 0.5},
-    "krait_light":         {"fighting": 0.8},
-    "asp":                 {"exploring": 1.0},
-    "explorer_nx":         {"exploring": 1.4},
-    "mandalay":            {"exploring": 1.0},
-    "corsair":             {"exploring": 0.6, "mining": 0.5},
-    "diamondbackxl":       {"exploring": 0.9, "fighting": 0.3},
-    "diamondback":         {"exploring": 0.6, "fighting": 0.2},
-    "dolphin":             {"helping": 0.6, "trading": 0.4},
-    "belugaliner":         {"helping": 1.0},
-    "orca":                {"helping": 0.8, "trading": 0.3},
-    "cobramkiii":          {"fighting": 0.4, "trading": 0.3, "mischief": 0.3, "exploring": 0.3},
-    "cobramkiv":           {"fighting": 0.4, "trading": 0.3, "exploring": 0.3},
-    "adder":               {"trading": 0.4, "fighting": 0.3, "exploring": 0.3},
-    "viper_mkiv":          {"fighting": 0.7},
-    "viper":               {"fighting": 0.6},
-    "eagle":               {"fighting": 0.5},
-    "sidewinder":          {"fighting": 0.3},
-    "hauler":              {"trading": 0.8, "exploring": 0.3},
-    "empire_trader":       {"trading": 1.0},
-    "independant_trader":  {"trading": 1.0},
-    "empire_courier":      {"mischief": 0.3, "fighting": 0.3},
-    "panthermkii":         {"trading": 1.0}
+    "lakonminer": {
+      "mining": 2.0
+    },
+    "type9_military": {
+      "fighting": 1.0
+    },
+    "type9": {
+      "trading": 1.3,
+      "colonising": 0.6
+    },
+    "type7": {
+      "trading": 1.2,
+      "colonising": 0.5
+    },
+    "type6": {
+      "trading": 0.9
+    },
+    "type8": {
+      "trading": 1.0,
+      "colonising": 0.4
+    },
+    "cutter": {
+      "trading": 0.8,
+      "fighting": 0.4,
+      "colonising": 0.4,
+      "passengers": 0.3,
+      "thargoid": 0.2
+    },
+    "anaconda": {
+      "exploring": 0.6,
+      "fighting": 0.6,
+      "trading": 0.3,
+      "mining": 0.3,
+      "passengers": 0.3
+    },
+    "python_nx": {
+      "fighting": 0.5,
+      "trading": 0.5
+    },
+    "python": {
+      "fighting": 0.7,
+      "trading": 0.6,
+      "colonising": 0.2
+    },
+    "mamba": {
+      "fighting": 1.0
+    },
+    "ferdelance": {
+      "fighting": 0.9,
+      "exploring": 0.3
+    },
+    "vulture": {
+      "fighting": 1.2
+    },
+    "federation_gunship": {
+      "fighting": 1.1
+    },
+    "federation_corvette": {
+      "fighting": 0.9,
+      "trading": 0.4,
+      "thargoid": 0.3
+    },
+    "federation_dropship": {
+      "fighting": 0.8
+    },
+    "typex": {
+      "fighting": 1.0,
+      "thargoid": 0.3
+    },
+    "krait_mkii": {
+      "fighting": 0.7,
+      "exploring": 0.5,
+      "exobiology": 0.3,
+      "thargoid": 0.2
+    },
+    "krait_light": {
+      "fighting": 0.8
+    },
+    "asp": {
+      "exploring": 1.0,
+      "exobiology": 0.4
+    },
+    "explorer_nx": {
+      "exploring": 1.4,
+      "exobiology": 0.5
+    },
+    "mandalay": {
+      "exploring": 1.0,
+      "exobiology": 0.5
+    },
+    "corsair": {
+      "exploring": 0.6,
+      "mining": 0.5
+    },
+    "diamondbackxl": {
+      "exploring": 0.9,
+      "fighting": 0.3,
+      "exobiology": 0.3
+    },
+    "diamondback": {
+      "exploring": 0.6,
+      "fighting": 0.2
+    },
+    "dolphin": {
+      "passengers": 1.0,
+      "trading": 0.3
+    },
+    "belugaliner": {
+      "passengers": 1.5
+    },
+    "orca": {
+      "passengers": 1.2,
+      "trading": 0.2
+    },
+    "cobramkiii": {
+      "fighting": 0.4,
+      "trading": 0.3,
+      "mischief": 0.3,
+      "exploring": 0.3
+    },
+    "cobramkiv": {
+      "fighting": 0.4,
+      "trading": 0.3,
+      "exploring": 0.3
+    },
+    "adder": {
+      "trading": 0.4,
+      "fighting": 0.3,
+      "exploring": 0.3
+    },
+    "viper_mkiv": {
+      "fighting": 0.7
+    },
+    "viper": {
+      "fighting": 0.6
+    },
+    "eagle": {
+      "fighting": 0.5
+    },
+    "sidewinder": {
+      "fighting": 0.3
+    },
+    "hauler": {
+      "trading": 0.8,
+      "exploring": 0.3
+    },
+    "empire_trader": {
+      "trading": 1.0
+    },
+    "independant_trader": {
+      "trading": 1.0
+    },
+    "empire_courier": {
+      "mischief": 0.3,
+      "fighting": 0.3
+    },
+    "panthermkii": {
+      "trading": 1.0
+    }
   }
 }

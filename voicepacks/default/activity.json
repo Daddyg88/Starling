@@ -58,5 +58,48 @@
  ],
  "ActivityGuess_Fighting_Sarcastic": [
   "The {Ship}. Hunting, I assume. Do try to miss the cheap shots."
+ ],
+ "ActivityGuess_Exobiology": [
+  "The {Ship}. Hunting for life on planets, I'd say. I do love a good sample.",
+  "Out in the {Ship} looking for life? I'll keep the biology notes ready.",
+  "I'd say we're after exobiology in the {Ship}. Mind the distance between samples."
+ ],
+ "ActivityGuess_Thargoid": [
+  "The {Ship}, and it's fitted for Thargoids. Please tell me we're not going where I think we're going.",
+  "That's an anti-xeno loadout in the {Ship}. Thargoid hunting, then. Be careful out there.",
+  "The {Ship} is set up for the Thargoids. Brave, Commander. Very brave."
+ ],
+ "ActivityGuess_Colonising": [
+  "The {Ship}. Hauling for a colony build, I'd guess. I do like watching things go up.",
+  "A {Ship} full of building supplies? We're helping a colony grow. Lovely.",
+  "I'd say we're building something in the {Ship}. Construction supplies, off we go."
+ ],
+ "ActivityGuess_Passengers": [
+  "The {Ship}. Passengers, I'd say. Do try to give them a smooth ride.",
+  "A {Ship} with cabins? We're carrying passengers. Smile and be polite.",
+  "Passenger run in the {Ship}, I think. I'll mind my manners."
+ ],
+ "ActivityGuess_Powerplay": [
+  "The {Ship}, and you've been working for your Power. Merits, I assume.",
+  "I'd say we're doing Powerplay in the {Ship}. Let's earn some merits."
+ ],
+ "ActivityGuess_Favourite_Exobiology": [
+  "My favourite {Ship}, and we're after life on planets. Perfect.",
+  "The {Ship} sampling alien life. This is my kind of day."
+ ],
+ "ActivityGuess_Favourite_Thargoid": [
+  "My favourite {Ship} going after Thargoids? Bring her back in one piece, please.",
+  "The {Ship} against the Thargoids. I'll be nervous the whole way."
+ ],
+ "ActivityGuess_Favourite_Colonising": [
+  "My favourite {Ship}, building a colony. I couldn't be happier.",
+  "The {Ship}, hauling for a new colony. This is why she's my favourite."
+ ],
+ "ActivityGuess_Favourite_Passengers": [
+  "My favourite {Ship}, carrying passengers. I'll be at my most charming.",
+  "The {Ship} with passengers aboard. I'll behave. Mostly."
+ ],
+ "ActivityGuess_Favourite_Powerplay": [
+  "My favourite {Ship}, working for your Power. Let's make her proud."
  ]
 }

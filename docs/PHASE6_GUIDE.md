@@ -2537,6 +2537,14 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.263 - More professions
+
+Elite has more jobs than the first six she knew, so the guess now covers eleven: mining, exploring, **exobiology**, bounty hunting, **Thargoid hunting**, trading, **colonising**, **passengers**, **helping** (search and rescue and salvage), **Powerplay** and mischief.
+
+How she tells them apart: each job has its own signs. A colony delivery line, a passenger mission, a rescue hand-in, Powerplay goods and an organic scan each add to that ship's tally (`data/ship_history.json`). Anti-xeno guns and a xeno scanner point to Thargoids, passenger cabins to passengers. Mission names help too: a massacre mission counts as fighting, a mining mission as mining. Old history files still load.
+
+She also has a new taste, 'building things' (she likes it), so delivering to a colony lifts her mood and the ship you do it in can become her favourite. Files: `events/profession_lines.py`, `personality/activity.py`, `config/ship_roles.json`, `config/tastes.json`.
+
 ## 0.96.262 - She guesses what you are doing
 
 She now has a guess at what you are up to. Think of a builder looking at your van: a ladder on the roof says a painter, a cement mixer says a bricklayer. She does the same with your ship.
