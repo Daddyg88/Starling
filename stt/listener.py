@@ -66,6 +66,7 @@ class Listener:
         self._mic = None
         self._speaking = False
         self._deaf_until = 0.0
+        self._name_until = 0.0              # 0.96.279: after her name on its own, the next thing you say counts as the command until then
         self.ready = threading.Event()
         self.failed_reason = ""
         self.heard_count = 0
@@ -220,6 +221,12 @@ class Listener:
             (log.info if took > 2.5 else log.debug)("Understanding that took %.2f s", took)
             self.handle_text(text, ptt, barge=barge)
 
+    def _name_wait(self):
+        try:
+            return max(0.0, min(15.0, float(self.settings.get("stt.name_wait_seconds", 6.0) or 0.0)))
+        except Exception:
+            return 0.0
+
     def handle_text(self, text, ptt=False, barge=False):
         text = (text or "").strip()
         if len(text.replace(".", "").strip()) < 2:
@@ -231,6 +238,17 @@ class Listener:
             log.debug("Ignored a garbled transcription: %.40r", text)
             return
         wake, command = parse_wake(text, wake_phrase(self.settings))
+        now = self.clock()
+        if not wake and not barge and now < self._name_until:
+            wake, command = True, text          # you said her name, paused, then said the rest: it is one command
+            self._name_until = 0.0
+            log.info("Took %r as the rest of a command after her name", text)
+        elif wake and not command.strip() and not ptt and not barge:
+            wait = self._name_wait()
+            if wait > 0:
+                self._name_until = now + wait
+        elif wake:
+            self._name_until = 0.0
         if barge:
             if not wake or not self._speaking:
                 log.debug("Heard while she was talking, no wake word: ignored")

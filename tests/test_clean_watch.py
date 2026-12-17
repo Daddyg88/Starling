@@ -207,3 +207,12 @@ class DockedTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BountyPayoffIsNotACleaner(unittest.TestCase):
+    """0.96.279: paying a bounty (CrimeBountyPayoff) explains the credits leaving. Tonight's stream: three payoffs were guessed as a Record Cleaner."""
+
+    def test_payoff_line_counts_as_a_purchase(self):
+        from journal.clean_watch import PURCHASE
+        for name in ("CrimeBountyPayoff", "PayBounties", "PayFines"):
+            self.assertTrue(PURCHASE.match(name), name)

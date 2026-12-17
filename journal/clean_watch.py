@@ -24,7 +24,7 @@ MIN_DROP_ELSEWHERE = 1_500
 # opening, a loadout, cargo, statistics) could hide a Record Cleaner. Lines she has no event file for never explain anything (the game's own Record Cleaner
 # line, if it ever writes one, must not hide itself).
 PURCHASE = re.compile(r"^(Buy|Sell|Refuel|Repair|Restock|Pay|Module|Shipyard|MarketBuy|MarketSell|Store|Fetch|Carrier|Crew|NpcCrew|Clear|Engineer|Technology|"
-                      r"MaterialTrade|Transfer|Outfitting|Powerplay|Donate|Rebuy|Contribut|Colonisation|Hire)", re.IGNORECASE)
+                      r"CrimeBountyPayoff|FineBounty|MaterialTrade|Transfer|Outfitting|Powerplay|Donate|Rebuy|Contribut|Colonisation|Hire)", re.IGNORECASE)
 QUIET_SECONDS = 4.0              # how long she waits for a journal line to explain the spend
 BEFORE_SECONDS = 3.0             # a line this long BEFORE the drop also explains it (the game writes lines and Status.json at slightly different times)
 

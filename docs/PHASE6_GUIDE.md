@@ -2537,6 +2537,16 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.279 - Bounty payoffs are not a Record Cleaner, and a longer wait after her name
+
+**What went wrong.** On a stream the credits dropped when the bounty was paid. The journal line for that is `CrimeBountyPayoff`, which the clean watch did not know as a purchase, so she guessed a Record Cleaner and cleared the ship (3 times). Now `CrimeBountyPayoff` counts as spending, like `PayBounties` and `PayFines` already did.
+
+**Purple.** Her colour moves cyan, violet, pink, red as notoriety grows. Purple was a lower level (the wrongly cleared ship had only started again from small crimes). It is not a fault.
+
+**Stale mark at login.** The game never writes ship notoriety, so her saved mark can be older than the real one (it fades by time). Saying "I've cleaned my ship" fixes it.
+
+**Wake word.** `stt/listener.py`: when you say only her name, the next sentence within `stt.name_wait_seconds` (6) is treated as the command. `stt.end_silence_ms` is now a setting too.
+
 ## 0.96.278 - A wider net for the law notes
 
 The game's ship notoriety may be written somewhere we have not looked (the ship data, `Shipyard.json`, `Status.json`, a new field). `journal/law_notes.py` now also keeps: one whole `Loadout` line per ship, `StoredShips`, shipyard, `LoadGame` and `Statistics` lines, `Shipyard.json`, the whole `Status.json` when the legal state changes plus each Status field when first seen, and one whole line for every (event, field) whose field NAME looks like notoriety, wanted, legal, crime, bounty, fine, heat or reputation. Cap 700 lines. Diagnostics zip only. NOT TESTED in the real game.
