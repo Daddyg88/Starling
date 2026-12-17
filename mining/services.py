@@ -38,10 +38,28 @@ SERVICES = [
     ("Frontline Solutions", "Frontline Solutions", ["frontline solutions"]),
     ("Bartender", "bartender", ["bartenders?", "a bar"]),
     ("Record Cleaner", "record cleaner", ["record ?cleaners?", "clean (?:my|the) record"]),
+    ("Administrative Contact", "administrative contact", ["admin(?:istrative|istration)? contacts?", "(?:somewhere|place|where (?:can|do) i go) to pay (?:my )?(?:fines?|bounties|bounty)|pay (?:my )?(?:fines?|bounties|bounty)"]),
+    ("Repair", "repair", ["can i (?:get (?:my ship |it )?)?repair(?:ed)?", "repair (?:station|shop|services?|point)", "somewhere to repair", "place to repair"]),
+    ("Refuel", "refuel point", ["refuel(?:ling)? (?:station|point)", "somewhere to refuel", "place to refuel", "fuel (?:station|stop)"]),
+    ("Restock", "rearm point", ["rearm", "restock", "resupply", "somewhere to rearm", "place to rearm"]),
+    ("Search and Rescue", "rescue megaship", ["rescue (?:megaships?|ships?)", "search and rescue", "megaships?"]),
+    ("Crew Lounge", "crew lounge", ["crew lounges?", "place to hire crew", "somewhere to hire crew"]),
+    ("Apex Interstellar", "Apex Interstellar", ["apex(?: interstellar)?", "taxi"]),
 ]
 
 # Record Cleaners are new (Law and Disorder). The journal calls the service "UnderworldContact"; the name Spansh uses is not known yet, so these are tried one after the other.
 RECORD_CLEANER = ("Record Cleaner", "Underworld Contact", "UnderworldContact", "Record Cleaners")
+# The cash-in point for fines and bounties now that Interstellar Factors is gone. Several guesses for the same reason.
+ADMIN_CONTACT = ("Administrative Contact", "Administration Contact", "Admin Contact", "AdministrativeContact")
+ADMIN_WORDS = re.compile(r"admin", re.IGNORECASE)
+MANY_NAMES = {"Record Cleaner": RECORD_CLEANER, "Administrative Contact": ADMIN_CONTACT}       # services whose Spansh name is not certain
+
+
+def names_for(service):
+    """The Spansh name of a service, or the few names to try one after the other when the right one is not certain."""
+    return MANY_NAMES.get(service, service)
+
+
 SERVICE_LIST_PATH = "/stations/field_values/services"      # the list of service names Spansh knows (what its own search page offers)
 CLEANER_WORDS = re.compile(r"record|underworld|clean", re.IGNORECASE)
 
@@ -108,7 +126,7 @@ def post_json(path, body, timeout=TIMEOUT_SECONDS):
 class ServiceFinder:
     def __init__(self, settings=None, post=post_json, clock=time.monotonic, thread_factory=None, get="auto"):
         self.get = (get_json if post is post_json else None) if get == "auto" else get      # a test that swaps the search never reaches the real site
-        self._learned = None
+        self._learned = {}
         self.settings = settings
         self.post = post
         self.clock = clock
@@ -150,7 +168,7 @@ class ServiceFinder:
         if failed is not None and not stations and len(names) == 1:
             return [], False
         if not stations and len(names) > 1:
-            learned = self.discover_name(names)
+            learned = self.discover_name(names, ADMIN_WORDS if names[0] == ADMIN_CONTACT[0] else CLEANER_WORDS)
             if learned:
                 try:
                     stations = parse_stations(self.post("/stations/search", request_body(learned, system)), learned)
@@ -160,23 +178,25 @@ class ServiceFinder:
             self._cache[key] = (now, stations)
         return stations, True
 
-    def discover_name(self, tried):
-        """None of the guessed names found anything, so ask Spansh which services it knows and pick the one that looks like the cleaner
-        (a word with record, underworld or clean in it). Written to the log either way, so a diagnostics zip shows what Spansh calls it."""
+    def discover_name(self, tried, words=CLEANER_WORDS):
+        """None of the guessed names found anything, so ask Spansh which services it knows and pick the one that looks right (a word that
+        matches `words`: record, underworld or clean for the cleaner; admin for the administrative contact). Written to the log either way, so
+        a diagnostics zip shows what Spansh calls it."""
         if self.get is None:
             return None
-        if self._learned is None:
+        known = self._learned.get(words.pattern)
+        if known is None:
             try:
                 names = sorted({s for s in strings_in(self.get(SERVICE_LIST_PATH)) if 0 < len(s) < 60})
             except Exception as error:
                 log.info("Could not ask Spansh for its service names (%s)", error)
-                self._learned = ""
+                self._learned[words.pattern] = ""
                 return None
             log.info("Spansh knows these services: %s", ", ".join(names)[:1500])
-            matches = [n for n in names if CLEANER_WORDS.search(n)]
-            self._learned = matches[0] if matches else ""
-            log.info("Record cleaner name on Spansh: %s", self._learned or "(none found)")
-        return self._learned if self._learned and self._learned not in tried else None
+            matches = [n for n in names if words.search(n)]
+            known = self._learned[words.pattern] = matches[0] if matches else ""
+            log.info("Name on Spansh for %s: %s", words.pattern, known or "(none found)")
+        return known if known and known not in tried else None
 
     def lookup_async(self, system, done, service=BLACK_MARKET):
         def work():

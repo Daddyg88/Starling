@@ -25,7 +25,7 @@
   "I don't know which system we're in yet. Make a jump and ask me again."
  ],
  "Service_Disabled": [
-  "Online searches are switched off. You can turn them on in the Mining page."
+  "Online lookups are switched off, Commander. Turn on Online lookups on the Trading page of the dashboard and ask me again."
  ],
  "Service_Offline": [
   "I couldn't reach Spansh just now. Check your internet and ask me again."

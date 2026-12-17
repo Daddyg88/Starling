@@ -32,13 +32,23 @@ class ShipNotorietyTests(unittest.TestCase):
         CrimeConfirm().update_state({"event": "CrimeConfirm", "Jurisdictions": [{"ConfirmedBounty": 100}]}, s)
         self.assertTrue(book.has(7))
 
-    def test_paying_clears_the_mark(self):
+    def test_paying_does_not_clear_the_mark(self):
+        # Law and Disorder: notoriety goes at a Record Cleaner (or with the squadron perk), not by paying fines or bounties (0.96.272)
         for event in (PayBounties(), PayFines()):
             book = NotoriousShips()
             book.mark(7)
             s = state(book)
             event.update_state({"Amount": 100}, s)
-            self.assertFalse(ship_is_wanted(s))
+            self.assertTrue(ship_is_wanted(s))
+            self.assertFalse(s.wanted)                      # but you are no longer wanted
+
+    def test_the_record_cleaner_still_clears_the_mark(self):
+        from journal.notoriety import clear_current_ship
+        book = NotoriousShips()
+        book.mark(7)
+        s = state(book)
+        clear_current_ship(s)
+        self.assertFalse(ship_is_wanted(s))
 
     def test_marks_are_remembered_after_a_restart(self):
         with tempfile.TemporaryDirectory() as folder:

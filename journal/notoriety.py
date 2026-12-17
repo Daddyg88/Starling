@@ -2,7 +2,8 @@
 
 Law and Disorder (9 December 2026) put notoriety on the SHIP, not on you: every confirmed crime adds to the ship it was done in, and a clean ship
 has none. (Bounties and fines still belong to you.) The journal does not list a ship's notoriety, so she keeps her own note: a ship is marked
-when a crime is committed in it, and the mark goes when you pay off a bounty or fine in it. The marks are saved (data/notorious_ships.json) so a
+when a crime is committed in it, and the mark goes when a Record Cleaner cleans it (she notices that by herself, or you tell her). Paying a bounty
+or a fine does NOT clear it (0.96.272: the update notes say notoriety is removed for a fee, not by paying off what you owe). The marks are saved (data/notorious_ships.json) so a
 restart does not forget them. Her hourly 'being wanted' mood drain only runs while you fly a marked ship."""
 import json
 import logging

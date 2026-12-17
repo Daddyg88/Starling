@@ -383,8 +383,8 @@ def build_pages(mic_lister=None, pack_folder=None):
         Page("trading", "Trading", "Buying and selling, shopping and prices.", [
             Field("talk.trading", "She comments on trading and shopping", "toggle",
                   help="Market sales and purchases, buying a new ship or module. Off = quiet"),
-            Field("mining.prices", "Look up the best prices online (sell and buy)", "toggle",
-                  help="Ask her 'where should I sell the platinum' or 'where can I buy tritium'. Uses the free Ardent price service (needs internet, no sign-up)"),
+            Field("mining.prices", "Online lookups: best prices and nearest services", "toggle",
+                  help="Ask her 'where should I sell the platinum', 'where can I buy tritium' or 'where is the nearest black market / repair / record cleaner'. Uses the free Ardent and Spansh sites (needs internet, no sign-up). Off = she never goes online for these; everything else works without internet"),
         ]),
         Page("antixeno", "Anti-Xeno", "Fighting the Thargoids.", [
             Field("talk.antixeno", "She calls out Thargoid ships", "toggle",

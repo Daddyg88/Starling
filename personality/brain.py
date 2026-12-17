@@ -1127,11 +1127,11 @@ class Brain:
         if not service:
             return None
         first = self._say_pool("Service_Looking", {"Service": spoken}, remember=False)
+        from mining.services import names_for
         if service == "Record Cleaner":
-            from mining.services import RECORD_CLEANER
-            self.services.lookup_async(system, lambda stations, ok: self._say_record_cleaner(spoken, stations, ok), RECORD_CLEANER)
+            self.services.lookup_async(system, lambda stations, ok: self._say_record_cleaner(spoken, stations, ok), names_for(service))
             return first
-        self.services.lookup_async(system, lambda stations, ok: self._say_service(spoken, stations, ok), service)
+        self.services.lookup_async(system, lambda stations, ok: self._say_service(spoken, stations, ok), names_for(service))
         return first
 
     def _say_record_cleaner(self, spoken, stations, ok):

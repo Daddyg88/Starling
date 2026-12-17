@@ -2,7 +2,6 @@
 
 from events.base_event import BaseEvent
 from core.event_bus import LOW
-from journal.notoriety import clear_current_ship
 
 
 class PayFines(BaseEvent):
@@ -13,4 +12,5 @@ class PayFines(BaseEvent):
 
     def update_state(self, entry, state):
         state.wanted = False
-        clear_current_ship(state)       # paid off: this ship is clean again
+        # The ship's notoriety is NOT cleared here: since Law and Disorder it is only removed by a Record Cleaner (or the squadron Crime
+        # Decay perk), not by paying a fine or a bounty. Her clean detection (journal/clean_watch.py) handles the cleaner.

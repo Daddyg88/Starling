@@ -377,7 +377,7 @@
   "The market data is out of reach right now. Try again in a minute."
  ],
  "Price_Disabled": [
-  "Online price lookups are switched off in my settings, Commander."
+  "Online lookups are switched off, Commander. You can turn them on, on the Trading page of the dashboard."
  ],
  "Price_Which": [
   "Which one? Tell me the mineral, like platinum or void opals.",

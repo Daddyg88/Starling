@@ -2537,6 +2537,15 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.272 - More places, a clearer switch, and notoriety
+
+Three small things from the Law and Disorder update and from comparing with other apps.
+
+- **New places** she can search for (all through Spansh): Administrative Contact (pay fines and bounties), Repair, Refuel, Rearm (Spansh calls it Restock), Search and Rescue (rescue megaships), Crew Lounge and Apex Interstellar. Interstellar Factors still gets her "that was removed" answer.
+- **Unsure names:** for the Administrative Contact, as for the Record Cleaner, the exact Spansh name is not known, so `mining/services.py` tries a few names one after the other (`names_for()`), and if all fail it asks Spansh for its list of service names and picks the one with "admin" (or "record/underworld/clean") in it. The result is written to the log (look for "Spansh knows these services").
+- **The online switch:** `mining.prices` (Trading page) now says what it does: prices AND nearest services. Her "switched off" lines name the right page.
+- **Notoriety:** `events/pay_fines.py` and `events/pay_bounties.py` no longer clear the ship's mark. Your own wanted flag still goes, but the ship stays marked until a Record Cleaner cleans it (journal/clean_watch.py) or you say so.
+
 ## 0.96.271 - Stand by ... mark
 
 Some actions need a moment: you want the gear down the second the pad is in sight, or the jump the second the countdown is clear. Now you can get a command ready and fire it on your word.
