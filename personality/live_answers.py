@@ -46,6 +46,20 @@ WORST = {"lowest", "cheapest", "least", "worst", "smallest", "minimum", "poorest
 MONEY = {"payout", "payouts", "pay", "pays", "paying", "worth", "value", "values", "valuable", "credits", "price", "prices", "payment",
          "reward", "earn", "earns", "money", "sell", "sale", "profit", "much", "get", "paid"}
 
+MISSION = {"mission", "missions"}
+MISSION_ASK = {"many", "active", "have", "got", "running", "holding", "carrying", "number", "do"}
+MISSION_ROOM = {"can", "take", "accept", "more", "spare", "room", "space", "another", "another"}
+MISSION_NOT = {"reward", "rewards", "completed", "complete", "failed", "fail", "abandon", "payout", "pay", "board", "expire", "expires",
+               "expiring", "destination", "where", "best", "find", "mine", "mining", "massacre", "delivery", "courier"}
+BODIES = {"bodies", "body", "planets", "planet", "moons", "moon", "worlds", "world"}
+LEFT = {"left", "remaining", "remain", "still", "more", "outstanding", "unmapped", "togo"}
+DISCOVERED = {"discover", "discovered", "discovery", "found", "scanned", "find", "scan"}
+HERE = {"system", "here"}
+REBUY = {"rebuy", "rebuys", "insurance", "excess"}
+BOUNTY = {"bounty", "bounties", "bond", "bonds", "vouchers", "voucher"}
+BOUNTY_ASK = {"total", "much", "got", "have", "current", "unclaimed", "owed", "carrying", "earned", "my", "worth", "holding", "collected"}
+BOUNTY_NOT = {"here", "wanted", "head", "placed", "place", "put", "hunting", "hunt", "hunter", "mission", "missions", "claim", "redeem", "cash", "best"}
+
 
 class LiveAnswers:
     """answer(text, state) -> (dialogue key, values) or None."""
@@ -65,7 +79,8 @@ class LiveAnswers:
             return None
         words = set(said)
         joined = " ".join(said)
-        for check in (self._bio, self._fit, self._fuel, self._hull, self._shields, self._cargo, self._range, self._jumps, self._material):
+        for check in (self._bio, self._fit, self._fuel, self._hull, self._shields, self._cargo, self._range, self._jumps, self._material,
+                      self._missions, self._bodies, self._rebuy, self._bounty, self._pad):
             found = check(words, joined, state)
             if found is not None:
                 return found
@@ -164,6 +179,101 @@ class LiveAnswers:
             if re.search(r"\b%s\b" % re.escape(str(name).lower()), joined):
                 return "Live_Material", {"name": str(name), "count": held[name]}
         return None
+
+    # ---- the session's small numbers (journal/session_facts.py, 0.96.269) ----
+    @staticmethod
+    def _facts(state):
+        return getattr(state, "facts", None)
+
+    def _missions(self, words, joined, state):
+        facts = self._facts(state)
+        if facts is None or not _any(words, MISSION) or _any(words, MISSION_NOT):
+            return None
+        asking_room = "many" in words and _any(words, MISSION_ROOM) or _any(words, {"room", "spare"})
+        if not asking_room and not _any(words, MISSION_ASK):
+            return None
+        count = facts.mission_count()
+        if count is None:
+            return "Live_Missions_Unknown", {}
+        if asking_room:
+            room = max(0, 20 - count)
+            return ("Live_Missions_Full", {}) if room == 0 else ("Live_Missions_Room", {"room": room, "s": "" if room == 1 else "s"})
+        if count == 0:
+            return "Live_Missions_None", {}
+        return "Live_Missions", {"n": count, "s": "" if count == 1 else "s"}
+
+    def _bodies(self, words, joined, state):
+        facts = self._facts(state)
+        if facts is None:
+            return None
+        planets = _any(words, BODIES)
+        if "what" in words and _any(words, DISCOVERED) and (_any(words, HERE) or "summary" in words) or ("discovery" in words and "summary" in words):
+            return self._discovered(facts, state)
+        if ("map" in words or "unmapped" in words) and _any(words, LEFT) and (planets or "many" in words):
+            if not facts.planets:
+                return "Live_ToMap_None", {}
+            left = facts.to_map()
+            return ("Live_ToMap_Done", {}) if left == 0 else ("Live_ToMap", {"left": left})
+        if "mapped" in words and "many" in words:
+            return ("Live_Mapped", {"n": len(facts.mapped)}) if facts.mapped else ("Live_Mapped_None", {})
+        if "many" in words and planets and (_any(words, LEFT | DISCOVERED) or (_any(words, HERE) and _any(words, {"are", "there", "total"}))):
+            scanned = len(facts.scanned)
+            if facts.all_found and facts.body_total:
+                return "Live_Bodies_Done", {"total": facts.body_total}
+            if facts.body_total is None:
+                return ("Live_Bodies_NoHonk", {"scanned": scanned}) if scanned else ("Live_Bodies_None", {})
+            return "Live_Bodies", {"scanned": scanned, "total": facts.body_total, "left": facts.to_scan()}
+        return None
+
+    @staticmethod
+    def _discovered(facts, state):
+        scanned = len(facts.scanned)
+        if not scanned and not facts.mapped:
+            return "Live_Discovered_None", {}
+        if facts.body_total:
+            detail = "You've scanned %d of %d bodies here" % (scanned, facts.body_total)
+        else:
+            detail = "You've scanned %d bod%s here" % (scanned, "y" if scanned == 1 else "ies")
+        detail += " and mapped %d." % len(facts.mapped) if facts.mapped else "."
+        notable = [str(v.get("kind")) for v in (getattr(state, "notable", None) or {}).values()
+                   if isinstance(v, dict) and v.get("system") == facts.system and v.get("kind")]
+        if notable:
+            detail += " Worth a note: %s." % ", ".join(notable[:3])
+        return "Live_Discovered", {"detail": detail}
+
+    def _rebuy(self, words, joined, state):
+        facts = self._facts(state)
+        if facts is None or not _any(words, REBUY) or not _any(words, ASKING | SELF | {"what", "whats", "how"}):
+            return None
+        if facts.rebuy is None:
+            return "Live_Rebuy_Unknown", {}
+        balance = getattr(state, "balance", None)
+        afford = ""
+        if isinstance(balance, (int, float)) and facts.rebuy > 0:
+            times = int(balance // facts.rebuy)
+            afford = ("You could cover that %d time%s." % (times, "" if times == 1 else "s")) if times else "That is more than the credits you have."
+        return "Live_Rebuy", {"rebuy": say_credits(facts.rebuy), "afford": afford}
+
+    def _bounty(self, words, joined, state):
+        facts = self._facts(state)
+        if facts is None or not _any(words, BOUNTY) or _any(words, BOUNTY_NOT) or not _any(words, BOUNTY_ASK):
+            return None
+        parts = []
+        if facts.bounties:
+            parts.append("bounties worth %s" % say_credits(facts.bounties))
+        if facts.bonds:
+            parts.append("combat bonds worth %s" % say_credits(facts.bonds))
+        if not parts:
+            return "Live_Bounty_None", {}
+        return "Live_Bounty", {"detail": " and ".join(parts)}
+
+    def _pad(self, words, joined, state):
+        facts = self._facts(state)
+        if facts is None or "pad" not in words or not _any(words, {"landing", "my", "which", "where", "what", "whats", "number", "our"}):
+            return None
+        if facts.pad is None:
+            return "Live_Pad_Unknown", {}
+        return "Live_Pad", {"pad": facts.pad}
 
     # ---- exobiology payouts ----
     def _bio(self, words, joined, state):

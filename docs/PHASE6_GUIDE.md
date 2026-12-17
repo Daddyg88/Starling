@@ -2537,6 +2537,25 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.269 - She answers the small numbers
+
+A copilot should be able to answer "how many missions have I got?" without you opening a menu. She now can, for seven things, using only what the journal has told her (nothing is guessed):
+
+| Ask | Where the number comes from |
+|---|---|
+| how many missions do I have / can I take | the Missions line at login, then each accepted, completed, failed or abandoned mission (limit 20) |
+| how many bodies have I mapped | surface scans finished in this system (SAAScanComplete) |
+| how many bodies are left to map | planets and moons she has seen scanned that are not mapped yet |
+| how many bodies are left to scan | the honk's body count minus what you have scanned (no honk seen = she says she does not know the total) |
+| what did I discover in this system | the above, plus the notable bodies (terraformable, earth-like...) |
+| what's my rebuy | the Rebuy figure on your ship's Loadout line, and how many times your credits cover it |
+| what's my bounty total | bounties and combat bonds earned this session and not handed in (a RedeemVoucher takes them off) |
+| where's my landing pad | the pad the station gave you (DockingGranted); forgotten when you undock or jump |
+
+If she has not been told, she says so. The totals are for the journal file she is reading, so a bounty earned in an earlier play session and not yet handed in is not counted.
+
+Files: `journal/session_facts.py` (the numbers), `events/missions_list.py`, `personality/live_answers.py` (the questions), `voicepacks/default/live.json` (her words).
+
 ## 0.96.268 - Understanding your own words (shadow mode)
 
 Her command list only knows the wordings somebody wrote down. A human copilot is not like that: you say it your own way and they understand. So she is learning to do the same, **carefully, in stages**. This first stage is *shadow mode*: she guesses, writes the guess down, and does nothing else.

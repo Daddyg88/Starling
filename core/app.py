@@ -311,6 +311,13 @@ class App:
         if getattr(self, "processor", None) is not None:
             self.processor.raw_listeners.append(self.activity.on_entry)       # a new ship = her guess
             self.processor.raw_listeners.append(self.clean_watch.on_entry)    # every journal line, so a silent spend can be told from a purchase
+        if getattr(self, "processor", None) is not None:
+            try:                                          # the small numbers she can be asked for: missions, bodies mapped, rebuy, bounty total, pad (0.96.269)
+                from journal.session_facts import SessionFacts
+                self.state.facts = SessionFacts()
+                self.processor.raw_listeners.append(self.state.facts.on_entry)
+            except Exception:
+                self.log.exception("Session facts could not start")
 
         # Questions she asks out loud (facts, valuable planets, life) and the yes/no answers.
         from personality.ask import AskManager

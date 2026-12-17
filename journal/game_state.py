@@ -70,6 +70,7 @@ class GameState:
     favourite_ship: Optional[str] = None    # code name of the ship she likes best (personality/favourite_ship.py)
     ship_id: Optional[int] = None           # the game's number for the ship you fly (Loadout ShipID): notoriety is kept per ship (journal/notoriety.py)
     notoriety: object = None                # journal.notoriety.NotoriousShips, set by the app
+    facts: object = None                    # journal.session_facts.SessionFacts, set by the app: missions, bodies mapped, rebuy, bounty total, landing pad
     fsd_target: Optional[str] = None        # the system selected as the jump target (FSDTarget): what "Set Target" does
     jump_star: Optional[tuple] = None           # (system, star class) of the jump being charged (StartJump): the star we arrive at
     fsd_target_address: Optional[int] = None    # its SystemAddress: the game's number for it, which holds its position

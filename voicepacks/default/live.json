@@ -1,5 +1,5 @@
 {
- "_help": "What she says when you ask about your own ship (fuel, hull, shields, cargo, jump range, jumps left, materials) or about exobiology payouts. See personality/live_answers.py. Placeholders: {tons} {capacity} {percent} {hull} {carried} {free} {range} {jumps} {s} {name} {count} {value} {second} {second_value} {genus} {best} {best_value} {worst_value}.",
+ "_help": "What she says when you ask about your own ship (fuel, hull, shields, cargo, jump range, jumps left, materials) or about exobiology payouts. See personality/live_answers.py. Placeholders: {tons} {capacity} {percent} {hull} {carried} {free} {range} {jumps} {s} {name} {count} {value} {second} {second_value} {genus} {best} {best_value} {worst_value}. Added in 0.96.269 (journal/session_facts.py): {n} {room} {left} {scanned} {total} {detail} {rebuy} {afford} {pad}.",
  "Live_Fuel": [
   "You've got {tons} tonnes of fuel, about {percent} percent of the tank.",
   "The tank's at {percent} percent. That's {tons} tonnes of {capacity}.",
@@ -88,5 +88,94 @@
  ],
  "Live_Fit_Unknown": [
   "I haven't seen your ship's fit yet. Open the outfitting screen or switch ships and I'll know."
+ ],
+ "Live_Missions": [
+  "You're carrying {n} mission{s}.",
+  "{n} active mission{s} on your board.",
+  "I count {n} mission{s} running."
+ ],
+ "Live_Missions_None": [
+  "No active missions at the moment. A clean slate.",
+  "Your mission board is empty, Commander."
+ ],
+ "Live_Missions_Unknown": [
+  "I haven't been given your mission list this session, so I won't guess.",
+  "The game hasn't shown me your missions yet. I'd rather say that than a wrong number."
+ ],
+ "Live_Missions_Room": [
+  "You can take {room} more mission{s}. The limit is twenty.",
+  "Room for {room} more mission{s}, Commander."
+ ],
+ "Live_Missions_Full": [
+  "You're at the limit of twenty missions. Hand something in first.",
+  "The board is full: twenty missions."
+ ],
+ "Live_Mapped": [
+  "You've mapped {n} in this system.",
+  "{n} mapped here so far."
+ ],
+ "Live_Mapped_None": [
+  "Nothing mapped in this system yet.",
+  "No surface scans finished here so far."
+ ],
+ "Live_ToMap": [
+  "Going by what you've scanned, {left} still to map here.",
+  "{left} scanned worlds here are waiting to be mapped."
+ ],
+ "Live_ToMap_Done": [
+  "Everything you've scanned here is mapped.",
+  "All mapped, Commander. Nothing left on my list."
+ ],
+ "Live_ToMap_None": [
+  "I haven't seen a planet scanned here yet, so I can't say what's left to map.",
+  "No scanned planets here yet, so nothing to map on my list."
+ ],
+ "Live_Bodies": [
+  "{scanned} scanned of {total} bodies here, {left} to go.",
+  "{left} bodies left to find here. {scanned} of {total} done."
+ ],
+ "Live_Bodies_Done": [
+  "All {total} bodies found in this system.",
+  "That's every body here: {total} of {total}."
+ ],
+ "Live_Bodies_NoHonk": [
+  "{scanned} scanned so far, but I didn't see the system honk, so I don't know the total.",
+  "I've seen {scanned} scanned here. Without the honk I can't give you the total."
+ ],
+ "Live_Bodies_None": [
+  "I haven't seen a scan in this system yet.",
+  "Nothing scanned here so far."
+ ],
+ "Live_Discovered": [
+  "{detail}",
+  "Here's where we stand. {detail}"
+ ],
+ "Live_Discovered_None": [
+  "Nothing scanned in this system yet.",
+  "I've nothing on this system yet, Commander. Honk or open the scanner."
+ ],
+ "Live_Rebuy": [
+  "Your rebuy is {rebuy}. {afford}",
+  "Rebuy on this ship: {rebuy}. {afford}"
+ ],
+ "Live_Rebuy_Unknown": [
+  "The game hasn't told me this ship's rebuy yet.",
+  "I don't have a rebuy figure for this ship yet."
+ ],
+ "Live_Bounty": [
+  "Waiting to be handed in: {detail}.",
+  "You're holding {detail}, not yet handed in."
+ ],
+ "Live_Bounty_None": [
+  "Nothing waiting to be handed in this session.",
+  "No bounties or bonds waiting. This session, anyway."
+ ],
+ "Live_Pad": [
+  "You're on pad {pad}.",
+  "Landing pad {pad}."
+ ],
+ "Live_Pad_Unknown": [
+  "I haven't been given a pad. Request docking first, or I missed it.",
+  "No pad on my list. Ask the station and I'll tell you."
  ]
 }
