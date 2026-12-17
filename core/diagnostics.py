@@ -95,6 +95,12 @@ def make_bundle(settings_path, logs_dir, data_dir, version, target_dir, commande
                 bundle.write(lined, "settlement_calibration.json")
         except OSError:
             pass
+        try:                                                  # shadow mode (0.96.268): what she guessed you meant by sentences she missed (what you said, on this PC only)
+            shadow = Path(data_dir) / "freeform_shadow.jsonl"
+            if shadow.exists() and shadow.stat().st_size < 400_000:
+                bundle.write(shadow, "freeform_shadow.jsonl")
+        except OSError:
+            pass
         try:                                                  # the base hack (0.96.3): positions only, never pictures
             points = Path(data_dir) / "radar_points.json"
             if points.exists() and points.stat().st_size < 2_000_000:

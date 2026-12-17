@@ -63,7 +63,7 @@ DEFAULTS = {
     "autohonk": {"mode": "off", "hold_seconds": 6.0, "delay_seconds": 2.0},
     "combat_assist": {"pips": True, "pips_analysis": True, "heat_sink": True,
                       "pips_delay": 1.2, "pips_delay_analysis": 3.0, "pips_topup_seconds": 8.0, "pips_press_gap": 0.1, "x52_trigger": True, "fire_buttons": "", "pips_skip_groups": ""},
-    "commands": {"enabled": True, "confirm": True, "ask_guess": True, "require_game_focus": True, "key_hold": 0.06, "disabled": []},
+    "commands": {"enabled": True, "confirm": True, "ask_guess": True, "freeform_shadow": True, "require_game_focus": True, "key_hold": 0.06, "disabled": []},
     "smalltalk": {"enabled": True},
     "bgs": {"my_faction": ""},
     "brain": {"enabled": True, "knowledge": True, "lookup": False, "freechat": True, "chat_followups": True, "profile": True, "thinking_lines": False, "thinking_after": 1.5},

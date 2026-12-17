@@ -2537,6 +2537,22 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.268 - Understanding your own words (shadow mode)
+
+Her command list only knows the wordings somebody wrote down. A human copilot is not like that: you say it your own way and they understand. So she is learning to do the same, **carefully, in stages**. This first stage is *shadow mode*: she guesses, writes the guess down, and does nothing else.
+
+What happens when she misses a sentence (her normal matching and her brain run first, so this only runs for things she did not understand):
+
+1. She picks the 12 to 24 commands whose words are closest to what you said. A small AI cannot choose well from 173 commands, but it can from a short list. `config/freeform_hints.json` lists everyday words for some commands (for the landing gear: wheels, undercarriage, touchdown ...). Edit it freely.
+2. She asks her AI chat (the one on the Personality page) to answer with a **number from that list**, or 0 for 'none'. It cannot invent a command: anything that is not a number on the list is thrown away.
+3. She writes one line to `data/freeform_shadow.jsonl`: what you said, what she showed the model, what it answered and which command that is. Then she stops. **No key is pressed, nothing is said.**
+
+Safety: it never switches the AI chat on, never downloads anything, runs on its own thread, one guess at a time, 6 seconds apart, at most 150 a session. If the model is busy answering you, the guess is skipped. The log keeps its last 400 lines and goes into the diagnostics zip only.
+
+What comes next (not built): look at the log together and fix the hints; then let her *ask* ('did you mean lower the landing gear?') using the guess; and only much later, for small safe commands, act on it.
+
+Files: `control/freeform.py`, `config/freeform_hints.json`, `LocalLLM.pick` in `personality/llm.py`, the hook in `control/runner.py`, switch `commands.freeform_shadow`.
+
 ## 0.96.267 - She notices a Record Cleaner herself
 
 When you use a Record Cleaner the game writes *nothing* to the journal and no file holds a ship's notoriety, so she had to be told. Now she works it out like a detective: what does a Record Cleaner leave behind? It costs credits, and she can see your credits (Status.json), but every normal purchase also writes a journal line. So **credits drop + no journal line + you are docked + the ship was notorious** means the Record Cleaner.

@@ -525,6 +525,39 @@ class LocalLLM:
             self._schedule_unload()
         return " ".join(spoken) or None
 
+    def pick(self, messages, max_tokens=6, timeout=25.0):
+        """A SHORT raw answer for choosing from a list ("3 on"), or None. Not cleaned like a chat reply (a bare number would be thrown
+        away as too short), and not creative (temperature 0): the same words give the same answer. Used by control/freeform.py (shadow mode)."""
+        if not self.ready() or self._busy:
+            return None
+        if self._model is None and self._loader is None:
+            timeout += 12                                      # the first answer also has to start the engine and load the model
+        holder = {}
+
+        def work():
+            try:
+                if not self._load():
+                    return
+                done = self._model.create_chat_completion(messages=messages, max_tokens=max_tokens, temperature=0.0,
+                                                          stop=["\n", "User:", "Pilot:"])
+                holder["text"] = done["choices"][0]["message"]["content"]
+            except Exception:
+                log.exception("The chat model failed on a pick")
+            finally:
+                self._busy = False
+
+        self._busy = True
+        thread = threading.Thread(target=work, name="llm-pick", daemon=True)
+        thread.start()
+        thread.join(timeout)
+        self._last_used = self.clock()
+        if thread.is_alive():
+            log.warning("The chat model took longer than %.0f s on a pick", timeout)
+            return None
+        self._schedule_unload()
+        text = holder.get("text")
+        return str(text).strip() if text else None
+
     def reply(self, messages, allow_mature=False, max_tokens=48, timeout=None, on_wait=None, wait_after=1.5):
         """One cleaned reply, or None (switched off, busy, too slow, broken, or an unusable answer)."""
         if not self.ready() or self._busy:

@@ -119,6 +119,7 @@ class CommandRunner:
         self.journal_boost = None               # (seconds) -> reads the journal ten times a second for a while (set by the app)
         self.confirmer = Confirmer(clock)       # "did you mean...?"
         self.trainer = None                     # stt/training.py: 'teach me your voice' (set by the app)
+        self.freeform = None                    # control/freeform.py: shadow-mode guesses for sentences she could not match (set by the app)
         self._last = {}
         self._clash_warned = set()
         self.last_outcomes: List[Outcome] = []
@@ -286,12 +287,19 @@ class CommandRunner:
         return outcomes
 
     def _note_miss(self, text):
+        if not speak_ok(self):
+            return
         learning = getattr(self.matcher, "learning", None)
-        if learning is not None and speak_ok(self):
+        if learning is not None:
             try:
                 learning.note_miss(normalise(text), self.clock())
             except Exception:
                 log.exception("Could not note a missed sentence")
+        if self.freeform is not None:                      # shadow mode (control/freeform.py): she guesses and writes it down, nothing more
+            try:
+                self.freeform.consider(text)
+            except Exception:
+                log.exception("Shadow mode failed on a missed sentence")
 
     def voice_helpers(self):
         """[(name, helper)] in the order they get to answer a spoken sentence, before the command list and her brain.

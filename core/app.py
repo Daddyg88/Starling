@@ -89,6 +89,7 @@ class App:
         self.voice_replies = None
         self.manners = None
         self.learning = None
+        self.freeform = None
         self.trainer = None
         self.unanswered = None
         self.people = None
@@ -552,6 +553,12 @@ class App:
             self.commands.background_chat = True       # a slow chat answer (3-6 s) must not make a key-press command wait behind it
             from control.teach import TeachHelper
             self.commands.extra_helpers.append(TeachHelper(lambda: self.commands))
+            try:                                              # shadow mode (0.96.268): she guesses what you meant by a sentence she missed, and only writes it down
+                from control.freeform import Freeform
+                self.freeform = Freeform(self.settings, self.llm, self.commands.matcher, paths.DATA_DIR / "freeform_shadow.jsonl")
+                self.commands.freeform = self.freeform
+            except Exception:
+                self.log.exception("Free-form shadow mode could not start")
             self.commands.journal_boost = lambda seconds: self.monitor.look_fast(seconds) if self.monitor is not None else None
             # Void Compass overlays: the runner makes its own client from settings voidcompass.port on first use
             try:

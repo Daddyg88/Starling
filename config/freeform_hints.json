@@ -1,0 +1,30 @@
+{
+  "_help": "Everyday words players use for things, so shadow mode (control/freeform.py) can find the right command for a sentence she has no phrase for. Each key is a command id from control/catalog.py; the list is extra words that point to it. Safe to edit. Nothing here ever presses a key: it only helps her pick candidates to GUESS from.",
+  "hints": {
+    "gear": ["wheels", "undercarriage", "landing", "land", "touchdown", "legs", "feet"],
+    "weapons": ["guns", "arm", "armed", "fight", "combat", "ready", "hardpoints", "draw"],
+    "scoop": ["hatch", "cargo", "doors", "fuel", "scooping"],
+    "lights": ["light", "headlights", "dark", "illuminate", "see"],
+    "night_vision": ["dark", "see", "vision", "night"],
+    "silent_running": ["quiet", "hide", "sneak", "stealth", "heat", "silent", "hidden", "cold"],
+    "flight_assist": ["assist", "drift", "glide", "fa"],
+    "heatsink": ["cool", "cooling", "hot", "overheating", "temperature", "heat"],
+    "shield_cell": ["shields", "recharge", "recover", "restore", "bank", "scb"],
+    "chaff": ["missile", "missiles", "incoming", "decoy", "flares", "countermeasure"],
+    "boost": ["faster", "speed", "burst", "afterburner", "go", "dash", "sprint"],
+    "supercruise": ["leave", "depart", "cruise", "away", "travel", "engage"],
+    "hyperspace": ["jump", "next", "system", "go", "away", "fsd"],
+    "speed_0": ["stop", "halt", "brake", "slow", "still", "stationary", "freeze"],
+    "speed_50": ["half", "middle", "slower", "medium", "steady"],
+    "speed_100": ["full", "fast", "max", "maximum", "flat", "out"],
+    "next_target": ["target", "another", "switch", "cycle", "lock"],
+    "highest_threat": ["threat", "danger", "dangerous", "worst", "scariest", "biggest"],
+    "sub_powerplant": ["reactor", "power", "plant", "kill", "weak", "weakest"],
+    "sub_engines": ["thrusters", "drive", "disable", "slow"],
+    "galaxy_map": ["galaxy", "route", "plot", "plan", "course", "travel", "destination"],
+    "system_map": ["system", "planets", "orbit", "stars", "bodies", "orrery"],
+    "fss_enter": ["scan", "scanner", "discovery", "explore", "signals", "spectrum"],
+    "power_engines": ["engines", "pips", "speed", "run", "flee"],
+    "power_weapons": ["weapons", "pips", "damage", "attack", "guns"]
+  }
+}
