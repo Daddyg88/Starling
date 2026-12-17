@@ -176,3 +176,51 @@ class NotesFromOthers(unittest.TestCase):
             notes.enabled = lambda: False
             notes.note({"note": "x"})
             self.assertEqual(len((Path(tmp) / "n.jsonl").read_text(encoding="utf-8").splitlines()), 1)
+
+
+class WiderNet(unittest.TestCase):
+    """0.96.278: a stream where crimes are committed on purpose: ship data, whole Status.json and any legal-looking field are kept."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "n.jsonl"
+        self.notes = LawNotes(self.path, folder=lambda: self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rows(self):
+        return [json.loads(x) for x in self.path.read_text(encoding="utf-8").splitlines()] if self.path.exists() else []
+
+    def test_one_loadout_per_ship_and_long_lines_kept_whole(self):
+        for ship in (1, 1, 2):
+            self.notes.on_line("Loadout", json.dumps({"event": "Loadout", "ShipID": ship, "Modules": ["x" * 100] * 30, "Notoriety": 3}))
+        rows = [r for r in self.rows() if r.get("event") == "Loadout"]
+        self.assertEqual(len(rows), 2)
+        self.assertIn('"Notoriety": 3', rows[0]["line"])
+
+    def test_a_legal_looking_field_in_any_line_is_noted_once(self):
+        line = json.dumps({"event": "Cargo", "Inventory": [{"Name": "x", "StolenWanted": 1}], "Heat": 2})
+        self.notes.on_line("Cargo", line)
+        self.notes.on_line("Cargo", line)
+        fields = [r["field"] for r in self.rows() if r["note"] == "journal field that looks legal"]
+        self.assertIn("Heat", fields)
+        self.assertEqual(len(fields), len(set(fields)))
+
+    def test_status_gets_the_whole_file_and_every_new_field_once(self):
+        state = SimpleNamespace(legal_state="Wanted", status_raw={"Flags": 4, "LegalState": "Wanted", "Notoriety": 2})
+        self.notes.on_status(state)
+        self.notes.on_status(state)
+        rows = self.rows()
+        self.assertEqual(rows[0]["whole_file"]["Notoriety"], 2)
+        self.assertEqual(sorted(r["field"] for r in rows if r["note"] == "Status.json field seen"), ["Flags", "LegalState", "Notoriety"])
+
+    def test_shipyard_json_is_read(self):
+        (Path(self.tmp.name) / "Shipyard.json").write_text('{"event":"Shipyard","PriceList":[]}', encoding="utf-8")
+        self.notes.on_line("Shipyard", '{"event":"Shipyard"}')
+        self.assertTrue([r for r in self.rows() if r["note"] == "Shipyard.json"])
+
+    def test_the_file_still_has_a_cap(self):
+        for n in range(MAX_LINES + 50):
+            self.notes.note({"note": "x", "n": n})
+        self.assertLessEqual(len(self.rows()), MAX_LINES)

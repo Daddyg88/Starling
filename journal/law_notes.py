@@ -26,16 +26,23 @@ LOOKS_LIKE = re.compile(r"crim|bount|notori|prison|surrender|omnipol|wanted|enfo
 ALWAYS = {"CommitCrime", "CrimeConfirm", "PayFines", "PayLegacyFines", "PayBounties", "CrimeBountyPayoff", "Died", "Resurrect", "Interdicted", "Interdiction"}
 SAMPLES_PER_NAME = 4
 SAMPLES_FOR_ALWAYS = 40
-MAX_LINES = 500
+MAX_LINES = 700
 MAX_LINE_CHARS = 1500
+# 0.96.278: a wider net for a stream where the player commits crimes on purpose. Nobody knows yet where (or whether) a ship's notoriety is written, so:
+SHIP_LINES = {"Loadout": 8, "StoredShips": 3, "ShipyardSwap": 4, "ShipyardNew": 2, "ShipyardBuy": 2, "ShipyardTransfer": 2, "LoadGame": 3,
+              "Statistics": 4, "Shipyard": 3, "SetUserShipName": 2}          # whole lines, long ones allowed: the answer may be at the end of a Loadout line
+SHIP_LINE_CHARS = 7000
+FIELD_NAME = re.compile(r"notori|wanted|legal|crim|bount|fine|infam|heat|offen|reput|jurisd", re.IGNORECASE)      # any FIELD with one of these words in its name
+MAX_FIELD_NOTES = 120
 BORING = {"Scan", "ScanBaryCentre", "ScanOrganic", "FSSSignalDiscovered", "FSSDiscoveryScan", "FSSAllBodiesFound",
           "SAASignalsFound", "SAAScanComplete", "FSSBodySignals", "DiscoveryScan"}
 GOVERNMENT_SAMPLES = 40
 
 
 class LawNotes:
-    def __init__(self, path, enabled=None, clock=time.time):
+    def __init__(self, path, enabled=None, clock=time.time, folder=None):
         self.path = Path(path) if path else None
+        self.folder = folder or (lambda: None)             # the journal folder (Shipyard.json lives there)
         self.enabled = enabled or (lambda: True)
         self.clock = clock
         self._counts = {}
@@ -60,6 +67,10 @@ class LawNotes:
         if name == "ShipTargeted":                      # one line for each different legal status, not every target
             self._targeted(line)
             return
+        if name in SHIP_LINES:
+            self._ship_line(name, line)
+        elif name not in BORING:
+            self._fields(name, line)
         if name not in ALWAYS and (name in BORING or not LOOKS_LIKE.search(name)):
             return
         limit = SAMPLES_FOR_ALWAYS if name in ALWAYS else SAMPLES_PER_NAME
@@ -71,10 +82,71 @@ class LawNotes:
         self._write({"note": "journal line", "event": name, "silent": bool(silent), "line": line.strip()[:MAX_LINE_CHARS]})
 
     def on_status(self, state):
-        """After every Status.json read: each different LegalState word."""
+        """After every Status.json read: each different LegalState word (with the whole file at that moment), and each field name seen for the first time."""
         word = getattr(state, "legal_state", None)
+        raw = getattr(state, "status_raw", None)
         if word and self._first("legal", word):
-            self._write({"note": "Status.json LegalState", "value": word})
+            self._write({"note": "Status.json LegalState", "value": word, "whole_file": self._small(raw)})
+        if isinstance(raw, dict):
+            for key in raw:
+                if self._first("statuskey", key):
+                    self._write({"note": "Status.json field seen", "field": key, "value": self._small(raw.get(key))})
+
+    @staticmethod
+    def _small(value):
+        try:
+            text = json.dumps(value, ensure_ascii=False)
+        except (TypeError, ValueError):
+            return None
+        return value if len(text) < 2500 else text[:2500]
+
+    def _ship_line(self, name, line):
+        """Ship data (Loadout, shipyard lines, Statistics): whole lines, a few of each. Shipyard also reads Shipyard.json."""
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            return
+        if name == "Loadout" and not self._first("loadout", entry.get("ShipID", entry.get("ShipId", ""))):
+            return                                     # one Loadout line for each different ship
+        with self._lock:
+            seen = self._counts.get("ship:" + name, 0)
+            if seen >= SHIP_LINES[name]:
+                return
+            self._counts["ship:" + name] = seen + 1
+        self._write({"note": "ship data line", "event": name, "line": line.strip()[:SHIP_LINE_CHARS]})
+        if name == "Shipyard":
+            folder = self.folder()
+            try:
+                text = (Path(folder) / "Shipyard.json").read_text(encoding="utf-8") if folder else ""
+            except OSError:
+                text = ""
+            if text:
+                self._write({"note": "Shipyard.json", "file": text.strip()[:SHIP_LINE_CHARS]})
+
+    def _fields(self, name, line):
+        """Any journal line with a field whose NAME looks like notoriety, wanted, legal, crime, bounty...: one whole line for each (event, field)."""
+        if not FIELD_NAME.search(line):
+            return
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            return
+
+        def walk(item, path, depth):
+            if depth > 3:
+                return
+            if isinstance(item, dict):
+                for key, value in item.items():
+                    here = path + "." + key if path else key
+                    if FIELD_NAME.search(key) and self._first("field", (name, here)) and self._counts.get("fields", 0) < MAX_FIELD_NOTES:
+                        with self._lock:
+                            self._counts["fields"] = self._counts.get("fields", 0) + 1
+                        self._write({"note": "journal field that looks legal", "event": name, "field": here, "line": line.strip()[:3000]})
+                    walk(value, here, depth + 1)
+            elif isinstance(item, list):
+                for sub in item[:20]:
+                    walk(sub, path, depth + 1)
+        walk(entry, "", 0)
 
     def note(self, item):
         """Somebody else's note (the clean watch's credit drops): written as it is, within the same 500 line cap."""

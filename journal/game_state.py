@@ -42,6 +42,7 @@ class GameState:
     controlling_faction: Optional[str] = None           # SystemFaction: who controls the system
     conflicts: list = field(default_factory=list)       # wars and elections going on here
     station_faction: Optional[str] = None               # the faction that owns the station you last docked at
+    status_raw: Optional[dict] = None                   # the last Status.json as read (journal/law_notes.py writes it to the diagnostics when the legal state changes)
     cleaner_here: bool = False                          # the station you are docked at lists a Record Cleaner (events/docked.py)
     red_alert_provider: object = None                   # () -> True while red alert is on (set by the app); the target call-outs use it
     my_faction_provider: object = None                  # () -> your own minor faction's name (the 'bgs.my_faction' setting), set by the app

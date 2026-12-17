@@ -316,7 +316,7 @@ class App:
         if getattr(self, "processor", None) is not None:
             try:                                          # what Law and Disorder writes in the journal, for the next diagnostics zip (0.96.274)
                 from journal.law_notes import LawNotes
-                self.law_notes = LawNotes(paths.DATA_DIR / "law_notes.jsonl")
+                self.law_notes = LawNotes(paths.DATA_DIR / "law_notes.jsonl", folder=lambda: getattr(self, "journal_folder", None))
                 self.processor.line_listeners.append(self.law_notes.on_line)
                 self.clean_watch.note = self.law_notes.note
             except Exception:

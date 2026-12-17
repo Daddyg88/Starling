@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.278 - A wider net for the law notes
+
+The game's ship notoriety may be written somewhere we have not looked (the ship data, `Shipyard.json`, `Status.json`, a new field). `journal/law_notes.py` now also keeps: one whole `Loadout` line per ship, `StoredShips`, shipyard, `LoadGame` and `Statistics` lines, `Shipyard.json`, the whole `Status.json` when the legal state changes plus each Status field when first seen, and one whole line for every (event, field) whose field NAME looks like notoriety, wanted, legal, crime, bounty, fine, heat or reputation. Cap 700 lines. Diagnostics zip only. NOT TESTED in the real game.
+
 ## 0.96.277 - Record Cleaner guess, second try
 
 Found in a tester's zip: after he used a Record Cleaner she never guessed the clean herself (no "Record Cleaner guessed" line), he had to say "I've cleaned my ship". The journal had no clean-related line, as expected. Two fixes in `journal/clean_watch.py`: only PURCHASE-type journal lines (refuel, repair, buy, sell, pay, module, shipyard, crew wages...) explain a spend away (before, any known line did), and the smallest drop she believes is lower (500 credits at a station with a cleaner, 1,500 elsewhere). Every credit drop while docked in a notorious ship is now logged and added to `law_notes.jsonl` with the journal lines around it. NOT TESTED in the real game.
