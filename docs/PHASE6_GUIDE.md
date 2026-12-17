@@ -2537,6 +2537,25 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.270 - More things she can press
+
+Nine new voice commands, all pressing the key you already bound (she never changes bindings):
+
+| Say | Does |
+|---|---|
+| drop out of supercruise / exit supercruise | presses your Supercruise key, only while Status.json says you are in supercruise |
+| cancel the jump / abort the jump | presses your Hyperspace key, only while the FSD is charging |
+| open / close the camera, take a photo | external camera |
+| go in reverse | reverse thrust toggle |
+| quick comms | opens quick comms |
+| apply / release the handbrake, drive assist on / off, srv turret, srv lights | SRV only |
+
+Why the care: the supercruise and jump keys toggle. Pressing one when nothing is happening would START supercruise or a jump. So those two commands need the ship state: if it is wrong she says "already", and if it is unknown she presses nothing and says so. The SRV commands check the in-SRV flag the same way.
+
+Matcher note: "turret" is heard as "weapons", so the SRV turret phrases always include srv/buggy/rover or the word "view".
+
+Not done: screenshots, "focus Elite", power presets, ship recall.
+
 ## 0.96.269 - She answers the small numbers
 
 A copilot should be able to answer "how many missions have I got?" without you opening a menu. She now can, for seven things, using only what the journal has told her (nothing is guessed):

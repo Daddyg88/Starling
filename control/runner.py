@@ -51,6 +51,8 @@ LINE_FOR_STATUS = {
     "cannot_close": "CommandCannotTooClose",
     "cannot_key": "CommandCannotKey",
     "cannot_other": "CommandCannotDeploy",
+    "no_state": "CommandNoState",
+    "wrong_place": "CommandWrongPlace",
     "no_target": "CommandNoTarget",
     "no_scan": "CommandNotScanned",
     "no_subsystem": "CommandNoSubsystem",
@@ -381,6 +383,17 @@ class CommandRunner:
             log.exception("The brain check failed")
             return False
 
+    def wrong_place(self, command):
+        """"the SRV" when the command only works somewhere you are not (or she cannot tell), else ''. Nothing is pressed in that case."""
+        if command.needs is None:
+            return ""
+        field, bit, name = command.needs
+        state = self.state_provider()
+        if state is None or not getattr(state, "status_seen", False):
+            return name
+        value = state.status_flags if field == "Flags" else state.status_flags2
+        return "" if value & (1 << bit) else name
+
     def current_state(self, command):
         """True / False if Status.json says whether it is on right now, None if unknown."""
         if command.flag is None:
@@ -402,6 +415,11 @@ class CommandRunner:
         if now - self._last.get(key, -99) < DUPLICATE_SECONDS:
             return Outcome("duplicate", text, command, intent, detail="Heard that twice; pressed once.")
         current = self.current_state(command)
+        place = self.wrong_place(command)
+        if place:
+            return Outcome("wrong_place", text, command, intent, detail="That only works in %s." % place)
+        if command.needs_state and current is None:
+            return Outcome("no_state", text, command, intent, detail=self._explain("no_state", command))
         if intent in ("on", "off") and current is not None and current == (intent == "on"):
             return Outcome("already", text, command, intent,
                            detail="%s is already %s." % (command.label[0].upper() + command.label[1:],
@@ -1376,6 +1394,7 @@ class CommandRunner:
             "cannot_close": "You're too close to the planet for that.",
             "cannot_key": "UI Down is only on a bare Shift key on the keyboard. Give it another keyboard key in Elite's controls.",
             "cannot_other": "The game says that can't be deployed right now.",
+            "no_state": "I can't tell what the ship is doing right now, so I haven't pressed anything.",
             "no_target": "You have no ship locked.",
             "no_scan": "That ship has not been fully scanned yet, so it has no subsystems to pick.",
             "no_subsystem": "That ship does not show that subsystem.",

@@ -349,5 +349,15 @@
     "Standing down, Commander. Back to normal.",
     "Red alert cleared. You can breathe now, Commander.",
     "All clear. Standing down."
+  ],
+  "CommandNoState": [
+    "I can't see what the ship is doing right now, so I've pressed nothing, Commander.",
+    "I'm not sure of the ship's state, so I held off. Better safe than sorry.",
+    "The game hasn't told me enough to do that safely, so I didn't press anything."
+  ],
+  "CommandWrongPlace": [
+    "{doing}, Commander.",
+    "{doing}. Hop in and ask again.",
+    "{doing}, so I haven't pressed anything."
   ]
 }

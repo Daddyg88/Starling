@@ -43,6 +43,7 @@ OVER = {
     'foot_jump': ['Hop'], 'foot_grenade_frag': ['Select frag grenades'], 'foot_grenade_emp': ['Select EMP grenades'],
     'foot_grenade_shield': ['Select shield grenades'], 'foot_grenade_throw': ['Throw grenade'],
     'gear': ['Deploy the landing gear', 'Retract the landing gear'], 'weapons': ['Deploy weapons', 'Retract weapons'],
+    'supercruise_exit': ['Drop out of supercruise'], 'jump_cancel': ['Cancel the jump'], 'srv_turret': ['Use the SRV turret', 'Leave the turret view'],
     'scoop': ['Deploy the cargo scoop', 'Retract the cargo scoop'], 'lights': ['Turn on the lights', 'Turn off the lights'],
 }
 CAREFUL = {'supercruise', 'hyperspace', 'request_docking', 'auto_launch', 'deploy_nomad', 'deploy_slf', 'deploy_srv', 'deploy_rhino', 'deploy_scarab', 'disembark', 'plot_waypoint', 'show_off',
@@ -74,6 +75,8 @@ GROUPS = [
     ('ship', 'Flying the ship', 'The everyday switches and the throttle.',
      ['gear', 'weapons', 'scoop', 'lights', 'night_vision', 'silent_running', 'flight_assist', 'hud_mode', 'head_look',
       'boost', 'speed_0', 'speed_50', 'speed_75', 'speed_100', 'supercruise', 'hyperspace']),
+    ('more', 'Camera, comms and the SRV', 'Drop out of supercruise and cancel a jump only work when the ship really is in supercruise or charging a jump (those keys flip on and off, so she checks first and presses nothing if she cannot tell). The SRV commands only work while you are in the SRV.',
+     ['supercruise_exit', 'jump_cancel', 'photo_camera', 'reverse_throttle', 'quick_comms', 'srv_handbrake', 'srv_drive_assist', 'srv_turret', 'srv_lights']),
     ('big', 'Big actions', 'She presses a whole run of keys for these. She only acts when she is sure she heard you right, so say them clearly.',
      ['request_docking', 'auto_launch', 'plot_waypoint', 'show_off']),
     ('role', 'Role panel: Nomad, fighter, SRV, disembark', 'She opens the role (bottom) panel and looks at it: she goes to the right tab, checks the vessel is on board, and only presses Deploy when the button is lit. If it is not there or greyed out she tells you why (for example: you have to be landed for the SRV and to disembark, the fighter needs 500 metres or higher, the Rhino 30 metres or lower).',
@@ -227,7 +230,7 @@ EXTRA = [
 ]
 for gid, title, intro, rows in EXTRA:
     sections.append((gid, title, intro, simple(rows)))
-order = ['route', 'finder', 'mining', 'info', 'facts', 'chat', 'you', 'company', 'stream', 'screens', 'panels', 'role', 'subtarget', 'ship', 'redalert', 'big', 'combat', 'fighter', 'foot', 'overlays', 'learn']
+order = ['route', 'finder', 'mining', 'info', 'facts', 'chat', 'you', 'company', 'stream', 'screens', 'panels', 'role', 'subtarget', 'ship', 'more', 'redalert', 'big', 'combat', 'fighter', 'foot', 'overlays', 'learn']
 secmap = {s[0]: s for s in sections}
 sections = [secmap[k] for k in order]
 count = sum(t.count('<tr><td') for _, _, _, t in sections)

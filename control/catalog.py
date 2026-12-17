@@ -124,6 +124,8 @@ class Command:
     echo: Tuple[str, ...] = ()                     # game events this causes (she will not announce them again)
     macro: Tuple[str, ...] = ()                    # several steps instead of one key (see control/macros.py)
     service: Tuple[str, ...] = ()                  # ("voidcompass", overlay id): talks to another app instead of pressing a key
+    needs_state: bool = False                      # never press unless Status.json says whether it applies (a jump key pressed blind could START a jump)
+    needs: Optional[Tuple[str, int, str]] = None   # (Status.json field, bit, "the SRV"): only works there; anywhere else she says so and presses nothing
 
     def do_text(self, intent):
         if intent in self.doing:
@@ -143,9 +145,10 @@ def RIGHT_TAB(name):
 
 
 def C(id, action, label, on=None, off=None, toggle=None, press=None, doing=None, flag=None, words=("on", "off"),
-      strict=False, macro=(), service=()):
+      strict=False, macro=(), service=(), needs_state=False, needs=None):
     phrases = {k: v for k, v in (("on", on), ("off", off), ("toggle", toggle), ("press", press)) if v}
-    return Command(id, action, label, phrases, doing or {}, flag, words, strict, macro=tuple(macro), service=tuple(service))
+    return Command(id, action, label, phrases, doing or {}, flag, words, strict, macro=tuple(macro), service=tuple(service),
+                   needs_state=needs_state, needs=needs)
 
 
 CATALOG = [
@@ -255,6 +258,54 @@ CATALOG = [
              "make a hyperspace jump", "engage jump", "{ON_V} jump", "(initiate|begin|start|commence) [the] jump", "jump",
              "make [the] jump", "hit [the] jump", "jump now", "ready to jump"],
       doing={"press": "Engaging hyperspace"}, strict=True),
+
+    # ------------------------------------------------------------------ 0.96.270: dropping out, cancelling a jump, the SRV, the camera
+    # Status.json Flags: 4 supercruise, 12 SRV handbrake, 13 SRV turret view, 15 SRV drive assist, 17 FSD charging, 26 in an SRV.
+    # The jump keys TOGGLE. A jump key pressed when nothing is charging would START a jump, so these two only exist as "off" and are only
+    # pressed when Status.json says there is something to stop (needs_state: unknown = she presses nothing and says so).
+    C("supercruise_exit", "Supercruise", "supercruise",
+      off=["(drop|come|get|fall|step|pull) out of supercruise", "(exit|leave|disengage|cancel|end|stop) supercruise",
+           "supercruise (off|exit)", "(drop|exit) (to|into) normal space", "(drop|come) out"],
+      doing={"off": "Dropping out of supercruise"}, flag=("Flags", 4, False), strict=True, needs_state=True),
+    C("jump_cancel", "Hyperspace", "the jump countdown",
+      off=["(cancel|abort|stop|scrub|stand down) [the] (jump|hyperspace|hyperspace jump|countdown|jump countdown|fsd|jump charge)",
+           "(cancel|abort|scrub) [the] (jump|charge)", "(cancel|abort) fsd", "(abort|scrub) the jump"],
+      doing={"off": "Cancelling the jump"}, flag=("Flags", 17, False), words=("running", "stopped"), strict=True, needs_state=True),
+    C("photo_camera", "PhotoCameraToggle", "the camera",
+      on=["{OPEN_V} [the] (camera|external camera|photo camera|camera suite|photo mode)", "(take|let me take) (a photo|photos|a picture|pictures)",
+          "external camera", "photo mode"],
+      off=["{CLOSE_V} [the] (camera|external camera|photo camera|camera suite|photo mode)", "(done|finished) with [the] camera"],
+      toggle=["{TOGGLE_V} [the] (camera|external camera|photo camera)"],
+      doing={"on": "Opening the camera", "off": "Closing the camera", "toggle": "Toggling the camera"}),
+    C("reverse_throttle", "ToggleReverseThrottleInput", "reverse thrust",
+      toggle=["{TOGGLE_V} [the] reverse (thrust|thrusters|throttle)", "(go|put it) in reverse", "reverse (thrust|thrusters|throttle)",
+              "(come out of|leave|stop) reverse", "forwards? again"],
+      doing={"toggle": "Toggling reverse thrust"}),
+    C("quick_comms", "QuickCommsPanel", "quick comms",
+      on=["{OPEN_V} [the] quick comms", "quick comms", "(send|type) a (message|chat)"],
+      doing={"on": "Opening quick comms"}),
+    C("srv_handbrake", "AutoBreakBuggyButton", "the handbrake",
+      on=["(apply|set|pull|engage|put on|{ON_V}) [the] (handbrake|hand brake|parking brake)", "park [the] (srv|buggy|rover)"],
+      off=["(release|drop|let off|{OFF_V}) [the] (handbrake|hand brake|parking brake)", "(unpark|let go of the brake)"],
+      toggle=["{TOGGLE_V} [the] (handbrake|hand brake)"],
+      doing={"on": "Applying the handbrake", "off": "Releasing the handbrake", "toggle": "Toggling the handbrake"},
+      flag=("Flags", 12, False), needs=("Flags", 26, "the SRV")),
+    C("srv_drive_assist", "ToggleDriveAssist", "drive assist",
+      on=["{ON_V} [the] [srv] drive assist", "drive assist on", "(srv|buggy|rover) assist on"],
+      off=["{OFF_V} [the] [srv] drive assist", "drive assist off", "(srv|buggy|rover) assist off"],
+      toggle=["{TOGGLE_V} [the] [srv] drive assist"],
+      doing={"on": "Drive assist on", "off": "Drive assist off", "toggle": "Toggling drive assist"},
+      flag=("Flags", 15, False), needs=("Flags", 26, "the SRV")),
+    C("srv_turret", "ToggleBuggyTurretButton", "the SRV turret",
+      # "turret" is heard as "weapons" (the matcher's synonyms), so every phrase here needs "srv"-type words or "view" to stay apart from the ship's weapons.
+      on=["(use|man|take|switch to|go to|enter) [the] (srv|buggy|rover) turret [view]", "(use|man|take|switch to|go to|enter) [the] turret view", "turret view on", "(srv|buggy|rover) turret"],
+      off=["(leave|exit|stop using|put away|retract|come out of) [the] (srv|buggy|rover) turret [view]", "(leave|exit|stop using|come out of) [the] turret view", "turret view off"],
+      toggle=["{TOGGLE_V} [the] (srv|buggy|rover) turret [view]", "{TOGGLE_V} [the] turret view"],
+      doing={"on": "Taking the turret", "off": "Leaving the turret", "toggle": "Toggling the turret"},
+      flag=("Flags", 13, False), needs=("Flags", 26, "the SRV")),
+    C("srv_lights", "HeadlightsBuggyButton", "the SRV lights",
+      toggle=["{TOGGLE_V} [the] (srv|buggy|rover) (lights|headlights)", "(srv|buggy|rover) (lights|headlights)", "(srv|buggy|rover) (lights|headlights) (on|off)"],
+      doing={"toggle": "Toggling the SRV lights"}, needs=("Flags", 26, "the SRV")),
 
     # ------------------------------------------------------------------ throttle
     C("speed_0", "SetSpeedZero", "zero throttle",
@@ -625,6 +676,7 @@ ECHO = {
     "hud_mode": ("AnalysisModeOn", "CombatModeOn"),
     "supercruise": ("FsdCharging", "SupercruiseEntry", "SupercruiseExit"),
     "hyperspace": ("FsdCharging", "StartJump"),
+    "supercruise_exit": ("FsdCharging", "SupercruiseExit"),
     "left_panel": ("ExternalPanelOpened", "ScreenClosed"),
     "comms_panel": ("CommsPanelOpened", "ScreenClosed"),
     "radar_panel": ("RolePanelOpened", "ScreenClosed"),
