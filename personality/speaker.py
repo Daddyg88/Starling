@@ -30,7 +30,7 @@ REPEAT_CHANCE = 0.30               # ... and how often 'Again.' comes before a l
 REPEAT_AFTER = 4                   # this many of the same event within REPEAT_WINDOW seconds counts as 'keeps happening'
 REPEAT_WINDOW = 600.0
 POWER_EVENTS = ("PowerplayJoin", "PowerplayDefect", "PowerplayLeave", "PowerplayMerits", "PowerplayRank", "PowerplayCollect", "PowerplayDeliver", "PowerSystem")
-LAW_EVENTS = ("WantedHere", "BountyPlaced", "IllegalCargoHere")
+LAW_EVENTS = ("WantedHere", "BountyPlaced", "IllegalCargoHere", "CriminalSystemHere")
 COMPLETION_MAX_AGE = 45.0          # "that's all three: you carry X credits" is worth waiting for behind the long third-sample line (normal lines go stale after 8 s)
 REACTION_REST = 90.0               # at least this long between two reactions
 

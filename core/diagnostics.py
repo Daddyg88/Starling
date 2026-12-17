@@ -101,6 +101,15 @@ def make_bundle(settings_path, logs_dir, data_dir, version, target_dir, commande
                 bundle.write(shadow, "freeform_shadow.jsonl")
         except OSError:
             pass
+        try:                                                  # what Law and Disorder writes in the journal (0.96.274): so the missing law features can be built on facts
+            notes = Path(data_dir) / "law_notes.jsonl"
+            if notes.exists() and notes.stat().st_size < 1_500_000:
+                bundle.write(notes, "law_notes.jsonl")
+            ignored = Path(logs_dir) / "ignored_events.txt"
+            if ignored.exists() and ignored.stat().st_size < 200_000:
+                bundle.write(ignored, "logs/ignored_events.txt")
+        except OSError:
+            pass
         try:                                                  # the base hack (0.96.3): positions only, never pictures
             points = Path(data_dir) / "radar_points.json"
             if points.exists() and points.stat().st_size < 2_000_000:

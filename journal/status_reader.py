@@ -144,6 +144,7 @@ class StatusReader:
             state.fire_group = int(group) if isinstance(group, int) and not isinstance(group, bool) and group >= 0 else None
             if isinstance(status.get("Balance"), (int, float)) and not isinstance(status.get("Balance"), bool):
                 state.balance = int(status["Balance"])          # your credits
+            state.legal_state = str(status.get("LegalState") or "") or None
             state.selected_weapon = str(status.get("SelectedWeapon") or "")
             state.health = float(status["Health"]) if isinstance(status.get("Health"), (int, float)) else None
             state.suit_energy = suit_energy(status)

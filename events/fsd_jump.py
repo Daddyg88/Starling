@@ -9,6 +9,12 @@ from journal.hge_states import likely_materials, spoken_list
 
 from core.event_bus import NORMAL
 
+def is_criminal_system(entry):
+    """Law and Disorder turned the Anarchy systems into Criminal systems. The journal's word for it is not known yet, so either word counts."""
+    text = " ".join(str(entry.get(k) or "") for k in ("SystemGovernment", "SystemGovernment_Localised", "SystemSecurity", "SystemSecurity_Localised")).lower()
+    return "criminal" in text or "anarchy" in text
+
+
 JUMPS_LEFT_CHANCE = 0.3       # how often she mentions how many jumps are left
 
 
@@ -24,6 +30,8 @@ class FSDJump(BaseEvent):
         state.wanted = bool(entry.get("Wanted", False))
         if state.wanted:
             state.pending_events.append(("WantedHere", {"StarSystem": entry.get("StarSystem") or ""}))      # she tells you (events/crime_law.py)
+        if is_criminal_system(entry):
+            state.pending_events.append(("CriminalSystemHere", {"StarSystem": entry.get("StarSystem") or ""}))      # enforcers, not police (events/crime_law.py)
         remember_system_facts(entry, state)
         arrival = bgs.arrival_event(state)
         if arrival:

@@ -36,12 +36,18 @@ class EventProcessor:
         self.ignored = Counter()    # which event names we ignored, and how often
         self.damaged_lines = 0
         self.skipped_by_settings = 0
+        self.line_listeners = []    # functions called as listener(name, line, silent) for EVERY journal line, known or not (journal/law_notes.py)
         self.raw_listeners = []     # functions called as listener(entry, silent) for every journal line that has an event file (the settlement recorder)
 
     # ---- journal lines ----
     def handle_line(self, line, silent=False):
         """Process one journal line. silent=True updates state but says nothing."""
         name = parser.extract_event_name(line)
+        for listener in self.line_listeners:
+            try:
+                listener(name, line, silent)
+            except Exception:
+                log.exception("A journal line listener failed")
         if name == "Music":
             self._note_music(line)
         handler = self.registry.get(name) if name else None

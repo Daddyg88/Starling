@@ -31,6 +31,7 @@
     "WantedHere":                  { "enabled": true, "priority": "normal", "source": "status" },
     "BountyPlaced":                { "enabled": true, "priority": "normal", "source": "status" },
     "IllegalCargoHere":            { "enabled": true, "priority": "normal", "source": "app" },
+    "CriminalSystemHere":          { "enabled": true, "priority": "normal", "source": "status" },
     "GreenGasGiant":               { "enabled": true, "priority": "normal", "source": "status" },
     "GameMilestone":              { "enabled": true, "priority": "normal", "source": "status" },
     "BioProgress":                { "enabled": true, "priority": "normal", "source": "status" },

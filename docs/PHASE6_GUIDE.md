@@ -2537,6 +2537,14 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.274 - Criminal systems, and law notes
+
+**Criminal systems.** `events/fsd_jump.py` checks every jump: if the system's government or security says "criminal" or "anarchy", the new event `CriminalSystemHere` is queued (events/crime_law.py) and she says one of the lines in `voicepacks/default/crime.json`. Once per jump, 5 minute cooldown (`config/speech.json`), silenced by "She warns me about the law".
+
+**Law notes.** The Law and Disorder patch notes say nothing about the journal. `journal/law_notes.py` listens to every raw journal line (the new `processor.line_listeners`, which also sees lines STARLING ignores) and keeps a small sample in `data/law_notes.jsonl`: whole lines of crime-like events, each government/security pair, each `LegalState` word and each legal status of a targeted ship. The diagnostics zip includes it, plus `logs/ignored_events.txt`.
+
+**Why not the rest yet.** The wanted level of the target system, crime tiers and prison are on screens in the game, and nobody (including me) has seen the journal lines. Guessing would give wrong calls. The notes will show what exists; then those features can be built properly.
+
 ## 0.96.273 - The quiz
 
 "Ask me a quiz question" gives one question; "quiz me" gives five and a score. Each question has three answers that she reads out.

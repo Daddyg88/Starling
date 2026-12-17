@@ -44,6 +44,17 @@
  "BountyPlaced_More_Sarcastic": [
   "Oh good, more bounty. You're really committing to this."
  ],
+ "CriminalSystemHere": [
+  "{StarSystem} is a criminal system now, Commander. No police here, only enforcers. If they tell us to drop illegal cargo, we should.",
+  "Criminal system. Enforcers run {StarSystem} in place of the police, and they may go after a valuable hold. Eyes open.",
+  "Welcome to {StarSystem}. It's a criminal system, so expect enforcers and not the law. Watch the cargo."
+ ],
+ "CriminalSystemHere_Sarcastic": [
+  "{StarSystem}. A criminal system. Lovely. I'm sure the enforcers are very friendly."
+ ],
+ "CriminalSystemHere_Close": [
+  "Love, {StarSystem} is a criminal system. Enforcers, not police. Stay close and careful."
+ ],
  "IllegalCargoHere": [
   "Commander, we're carrying something we shouldn't into {StarSystem}. Keep an eye out for scans."
  ],

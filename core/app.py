@@ -91,6 +91,7 @@ class App:
         self.learning = None
         self.freeform = None
         self.quiz = None
+        self.law_notes = None
         self.trainer = None
         self.unanswered = None
         self.people = None
@@ -312,6 +313,13 @@ class App:
         if getattr(self, "processor", None) is not None:
             self.processor.raw_listeners.append(self.activity.on_entry)       # a new ship = her guess
             self.processor.raw_listeners.append(self.clean_watch.on_entry)    # every journal line, so a silent spend can be told from a purchase
+        if getattr(self, "processor", None) is not None:
+            try:                                          # what Law and Disorder writes in the journal, for the next diagnostics zip (0.96.274)
+                from journal.law_notes import LawNotes
+                self.law_notes = LawNotes(paths.DATA_DIR / "law_notes.jsonl")
+                self.processor.line_listeners.append(self.law_notes.on_line)
+            except Exception:
+                self.log.exception("The law notes could not start")
         if getattr(self, "processor", None) is not None:
             try:                                          # the small numbers she can be asked for: missions, bodies mapped, rebuy, bounty total, pad (0.96.269)
                 from journal.session_facts import SessionFacts
@@ -1359,7 +1367,9 @@ class App:
         if getattr(self, "settlement_tracker", None) is not None:
             self.monitor.status.listeners.append(self.settlement_tracker.on_status)
         if getattr(self, "clean_watch", None) is not None:
-            self.monitor.status.listeners.append(self.clean_watch.on_status)       # credits dropping silently in a notorious ship = Record Cleaner
+            self.monitor.status.listeners.append(self.clean_watch.on_status)
+            if getattr(self, "law_notes", None) is not None:
+                self.monitor.status.listeners.append(self.law_notes.on_status)       # credits dropping silently in a notorious ship = Record Cleaner
         self.ensure_bio_distance()
         self.start_bio_codex_scan()
         self.start_stats_history()
