@@ -76,6 +76,11 @@ class LawNotes:
         if word and self._first("legal", word):
             self._write({"note": "Status.json LegalState", "value": word})
 
+    def note(self, item):
+        """Somebody else's note (the clean watch's credit drops): written as it is, within the same 500 line cap."""
+        if self.enabled() and isinstance(item, dict):
+            self._write(dict(item))
+
     # ---- helpers ----
     def _government(self, line):
         try:

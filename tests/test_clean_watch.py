@@ -68,10 +68,50 @@ class Watch(unittest.TestCase):
 
     def test_a_small_drop_elsewhere_is_ignored_a_big_one_is_not(self):
         self.state.cleaner_here = False
-        self.spend(2000)
+        self.spend(1000)
         self.assertFalse(self.finish())
         self.spend(9000)
         self.assertTrue(self.finish())
+
+    def test_the_thresholds_are_lower_since_0_96_277(self):
+        self.state.cleaner_here = True
+        self.spend(600)
+        self.assertTrue(self.finish())
+        self.state.notoriety.mark(7, 60000)
+        self.state.cleaner_here = False
+        self.spend(1600)
+        self.assertTrue(self.finish())
+
+    def test_a_harmless_line_does_not_hide_a_record_cleaner(self):
+        """A tester's clean was never guessed: any known journal line used to explain the spend away. Only purchases do now."""
+        self.state.cleaner_here = True
+        for name in ("Market", "Loadout", "Cargo", "Statistics", "Music", "Docked", "Reputation"):
+            self.watch.on_line(name, "{}")
+        self.now += 0.5
+        self.spend(3000)
+        self.assertTrue(self.finish())
+
+    def test_purchase_lines_still_explain_a_spend_and_crew_wages_too(self):
+        self.state.cleaner_here = True
+        for name in ("RefuelAll", "RepairAll", "BuyAmmo", "ModuleBuy", "ShipyardBuy", "PayFines", "NpcCrewPaidWage", "MarketBuy", "RestockVehicle", "BuyDrones"):
+            self.state.notoriety.mark(7, 60000)
+            self.watch._lines.clear()
+            self.watch.on_line(name, "{}")
+            self.spend(3000)
+            self.assertFalse(self.finish(), name)
+            self.assertGreater(self.state.notoriety.level(7), 0, name)
+
+    def test_every_credit_drop_is_noted_for_the_diagnostics(self):
+        notes = []
+        self.watch.note = notes.append
+        self.state.cleaner_here = False
+        self.watch.on_line("Music", "{}")
+        self.spend(100)                                   # too small
+        self.spend(5000)                                  # a guess
+        self.finish()
+        self.assertEqual([n["decision"][:9] for n in notes], ["too small", "no purcha"])
+        self.assertEqual(notes[1]["drop"], 5000)
+        self.assertIn("Music", notes[1]["lines_around"])
 
     def test_not_docked_or_a_clean_ship_or_switched_off_does_nothing(self):
         self.state.cleaner_here = True

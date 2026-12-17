@@ -9,6 +9,7 @@ it as a guess ('tell me if I'm wrong'), and 'my ship is not clean' puts the mark
 
 What she cannot see: a squadron Crime Decay perk lowering notoriety by waiting, or a cleaner used while she was not running."""
 import logging
+import re
 import threading
 import time
 from collections import deque
@@ -17,8 +18,13 @@ from journal.notoriety import ship_is_wanted
 
 log = logging.getLogger("starling.cleanwatch")
 
-MIN_DROP_AT_CLEANER = 1_000
-MIN_DROP_ELSEWHERE = 5_000
+MIN_DROP_AT_CLEANER = 500          # 0.96.277: lowered (a tester's clean was never guessed; the real fee is not known yet)
+MIN_DROP_ELSEWHERE = 1_500
+# A journal line only explains a spend away when it is a PURCHASE (0.96.277). Before, ANY known line within a few seconds did, so a harmless line (the market
+# opening, a loadout, cargo, statistics) could hide a Record Cleaner. Lines she has no event file for never explain anything (the game's own Record Cleaner
+# line, if it ever writes one, must not hide itself).
+PURCHASE = re.compile(r"^(Buy|Sell|Refuel|Repair|Restock|Pay|Module|Shipyard|MarketBuy|MarketSell|Store|Fetch|Carrier|Crew|NpcCrew|Clear|Engineer|Technology|"
+                      r"MaterialTrade|Transfer|Outfitting|Powerplay|Donate|Rebuy|Contribut|Colonisation|Hire)", re.IGNORECASE)
 QUIET_SECONDS = 4.0              # how long she waits for a journal line to explain the spend
 BEFORE_SECONDS = 3.0             # a line this long BEFORE the drop also explains it (the game writes lines and Status.json at slightly different times)
 
@@ -31,15 +37,25 @@ class CleanWatch:
         self.timer_factory = timer_factory
         self.enabled = enabled or (lambda: True)
         self._balance = None
-        self._lines = deque(maxlen=40)               # when the last journal lines arrived
+        self._lines = deque(maxlen=40)               # when the last PURCHASE-like journal lines arrived
+        self._names = deque(maxlen=30)               # (when, name) of EVERY journal line, for the diagnostics note
+        self.note = None                             # note(dict): where she writes what she saw (journal/law_notes.py), for the diagnostics zip
         self._pending = None                         # (when, drop, ship_id, cleaner_here)
         self._timer = None
 
     # ---- feeds ----
     def on_entry(self, entry, silent=False):
-        """Every journal line that has an event file (the processor's raw listener)."""
-        if not silent:
-            self._lines.append(self.clock())
+        """A journal line that has an event file (kept for the tests; the app feeds on_line)."""
+        self.on_line(str((entry or {}).get("event") or ""), "", silent)
+
+    def on_line(self, name, line="", silent=False):
+        """Every journal line, known or not (the processor's line listener)."""
+        if silent or not name:
+            return
+        now = self.clock()
+        self._names.append((now, name))
+        if PURCHASE.match(name):
+            self._lines.append(now)
 
     def on_status(self, state):
         """After every Status.json read."""
@@ -54,6 +70,7 @@ class CleanWatch:
             return
         cleaner = bool(getattr(state, "cleaner_here", False))
         if drop < (MIN_DROP_AT_CLEANER if cleaner else MIN_DROP_ELSEWHERE):
+            self._report(drop, cleaner, "too small to be a Record Cleaner")
             return
         self._pending = (self.clock(), drop, getattr(state, "ship_id", None), cleaner)
         try:
@@ -74,10 +91,23 @@ class CleanWatch:
         if state is None or getattr(state, "ship_id", None) != ship_id or not ship_is_wanted(state):
             return False                               # you left, swapped ship, or it was cleaned another way meanwhile
         if any(when - BEFORE_SECONDS <= t <= when + QUIET_SECONDS for t in self._lines):
+            self._report(drop, cleaner, "a purchase line explains it", when)
             return False                               # a journal line explains it: an ordinary purchase
+        self._report(drop, cleaner, "no purchase line: she decides it was a Record Cleaner", when)
         from journal.notoriety import clear_current_ship
         clear_current_ship(state)
         log.info("Record Cleaner guessed: %d credits left silently while docked in a notorious ship%s", drop, " at a Record Cleaner station" if cleaner else "")
         self.publish("ShipCleaned", {"guessed": True, "Cost": drop})
         self.publish("CleanGuess", {"Cost": drop, "CostText": "{:,}".format(drop)})
         return True
+
+    def _report(self, drop, cleaner, why, when=None):
+        """Every credit drop while docked in a notorious ship goes in the log and in the diagnostics notes, so a missed clean can be explained."""
+        when = self.clock() if when is None else when
+        near = [name for t, name in self._names if when - 6.0 <= t <= when + QUIET_SECONDS + 1.0]
+        log.info("Credits dropped %d while docked in a notorious ship (cleaner here: %s): %s. Journal lines around it: %s", drop, cleaner, why, ", ".join(near) or "none")
+        if self.note is not None:
+            try:
+                self.note({"note": "credits dropped while docked in a notorious ship", "drop": drop, "cleaner_here": cleaner, "decision": why, "lines_around": near})
+            except Exception:
+                log.debug("Could not write the clean-watch note", exc_info=True)

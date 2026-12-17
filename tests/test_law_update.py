@@ -160,3 +160,19 @@ class ProcessorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NotesFromOthers(unittest.TestCase):
+    def test_the_clean_watch_can_write_a_note(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from journal.law_notes import LawNotes
+        with tempfile.TemporaryDirectory() as tmp:
+            notes = LawNotes(Path(tmp) / "n.jsonl")
+            notes.note({"note": "credits dropped while docked in a notorious ship", "drop": 4000})
+            lines = (Path(tmp) / "n.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(json.loads(lines[0])["drop"], 4000)
+            notes.enabled = lambda: False
+            notes.note({"note": "x"})
+            self.assertEqual(len((Path(tmp) / "n.jsonl").read_text(encoding="utf-8").splitlines()), 1)

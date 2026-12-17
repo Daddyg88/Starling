@@ -312,12 +312,13 @@ class App:
                                       enabled=lambda: self.settings.get("personality.clean_guess", True))
         if getattr(self, "processor", None) is not None:
             self.processor.raw_listeners.append(self.activity.on_entry)       # a new ship = her guess
-            self.processor.raw_listeners.append(self.clean_watch.on_entry)    # every journal line, so a silent spend can be told from a purchase
+            self.processor.line_listeners.append(self.clean_watch.on_line)    # every journal line (known or not), so a silent spend can be told from a purchase
         if getattr(self, "processor", None) is not None:
             try:                                          # what Law and Disorder writes in the journal, for the next diagnostics zip (0.96.274)
                 from journal.law_notes import LawNotes
                 self.law_notes = LawNotes(paths.DATA_DIR / "law_notes.jsonl")
                 self.processor.line_listeners.append(self.law_notes.on_line)
+                self.clean_watch.note = self.law_notes.note
             except Exception:
                 self.log.exception("The law notes could not start")
         if getattr(self, "processor", None) is not None:
