@@ -122,6 +122,7 @@ class CommandRunner:
         self.journal_boost = None               # (seconds) -> reads the journal ten times a second for a while (set by the app)
         self.confirmer = Confirmer(clock)       # "did you mean...?"
         self.standby = StandBy(clock)           # "stand by for ... mark" (control/standby.py)
+        self.quiz = None                        # personality/quiz.py: while a question is open, an answer needs no wake word (set by the app)
         self.trainer = None                     # stt/training.py: 'teach me your voice' (set by the app)
         self.freeform = None                    # control/freeform.py: shadow-mode guesses for sentences she could not match (set by the app)
         self._last = {}
@@ -199,6 +200,15 @@ class CommandRunner:
             if kind:
                 self._standby_release(kind)
                 return
+        if self.quiz is not None and not self.addressed(data) and self.quiz.active():       # a quiz question is open: an answer needs no wake word
+            try:
+                reply = self.quiz.listen(data.get("text") or "")
+            except Exception:
+                log.exception("The quiz failed")
+                reply = None
+            if reply:
+                self._say_plain(reply)
+                return
         if not self.addressed(data):
             self._chat_window(data)
             return
@@ -228,6 +238,14 @@ class CommandRunner:
             for _ in range(PROMOTE_AFTER):                      # you confirmed it: that is how YOU say it, so she learns it at once
                 learning.note(normalise(heard), match.phrase)
         self._finish([outcome], True, heard)
+
+    def _say_plain(self, text):
+        """Say a line that is already written (a helper's answer to a sentence that did not go through the command list)."""
+        if text and self.speech is not None and self.settings.get("speech.enabled", True):
+            try:
+                self.speech.say(text=str(text), priority="normal", event_name="voice.command")
+            except Exception:
+                log.exception("Could not say a helper's reply")
 
     def _standby_release(self, kind):
         """You said 'mark' (do the armed command now) or 'cancel' while she was standing by."""

@@ -74,6 +74,7 @@ DEFAULTS = {
     "mining": {"prices": True, "merit": True, "limpet_reminder": True, "destination_reminder": True, "chatter": "normal",
                "fav1": "platinum", "fav2": "painite", "fav3": "opal", "fav4": "lowtemperaturediamond", "fav5": "monazite",
                "fav6": "musgravite", "fav7": "serendibite", "fav8": "grandidierite", "fav9": "alexandrite", "fav10": "rhodplumsite"},
+    "quiz": {"enabled": True},
     "chitchat": {"enabled": True, "frequency": "normal", "notice": True, "world": True},
     "subtarget": {"press_ahead": False},
     "red_alert": {"minutes": 30, "banner": True, "size": "Medium", "combat_mode": True, "auto_power_plant": True},

@@ -2537,6 +2537,25 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.273 - The quiz
+
+"Ask me a quiz question" gives one question; "quiz me" gives five and a score. Each question has three answers that she reads out.
+
+| You say | She does |
+|---|---|
+| ask me a quiz question / another | one question |
+| quiz me / start a quiz / test my knowledge | a round of five |
+| (an answer) | says right or wrong, adds a short fact, asks the next one |
+| hint | rules out one wrong answer (once per question) |
+| skip / I don't know | tells you the answer and moves on |
+| repeat the question | reads it again |
+| stop the quiz | ends it and gives the score |
+| what's my quiz score | the session total |
+
+How it listens: while a question is open she accepts an answer without her name, but only a short sentence that clearly names one of the three (or "the first one", "B"). A weak match or a tie counts as nothing, so a wrong guess is never invented from chatter, and she does not take the stream's background talk as an answer. A normal command still works in the middle. Questions are in `config/quiz.json` (add your own: a `q`, three `options`, the number of the right one, and a `fact`); her lines are in `voicepacks/default/quiz.json`. All questions are our own wording.
+
+Code: `personality/quiz.py`, plus a small hook in `control/runner.py` and `core/app.py`. Setting: `quiz.enabled`.
+
 ## 0.96.272 - More places, a clearer switch, and notoriety
 
 Three small things from the Law and Disorder update and from comparing with other apps.

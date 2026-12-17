@@ -252,6 +252,8 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="When what she heard is close to a command but not sure enough to act, she asks. Say yes (no need for her name) and she does it and remembers"),
             Field("commands.freeform_shadow", "Learn to understand your own words (guesses only)", "toggle",
                   help="When she does not know what you said, she asks her AI chat which command you probably meant and WRITES THE GUESS DOWN. She does not press anything or say anything. It needs the AI chat switched on. The guesses go into the diagnostics zip so we can see how well it works"),
+            Field("quiz.enabled", "The quiz (\"ask me a quiz question\")", "toggle",
+                  help="Say 'ask me a quiz question' for one question about Elite or space, or 'quiz me' for a round of five. She reads three answers; say one (or 'the first one'), or say hint, skip or stop the quiz. No wake word is needed for the answer while a question is open. Off = she does not start quizzes"),
             Field("commands.confirm", "She says what she did", "toggle",
                   help="Off = she only speaks up when something goes wrong"),
             Field("commands.require_game_focus", "Only press keys while Elite is in front", "toggle",
@@ -752,7 +754,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""commands.freeform_shadow stt.worker tts.worker personality.tastes personality.judgement personality.law_calls personality.activity_guess personality.bgs_calls personality.powerplay_calls personality.clean_guess bgs.my_faction streaming.share_carrier llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""quiz.enabled commands.freeform_shadow stt.worker tts.worker personality.tastes personality.judgement personality.law_calls personality.activity_guess personality.bgs_calls personality.powerplay_calls personality.clean_guess bgs.my_faction streaming.share_carrier llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

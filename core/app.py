@@ -90,6 +90,7 @@ class App:
         self.manners = None
         self.learning = None
         self.freeform = None
+        self.quiz = None
         self.trainer = None
         self.unanswered = None
         self.people = None
@@ -560,6 +561,13 @@ class App:
             self.commands.background_chat = True       # a slow chat answer (3-6 s) must not make a key-press command wait behind it
             from control.teach import TeachHelper
             self.commands.extra_helpers.append(TeachHelper(lambda: self.commands))
+            try:                                              # the quiz (0.96.273): "ask me a quiz question" / "quiz me"
+                from personality.quiz import Quiz
+                self.quiz = Quiz(self.dialogue, self.settings, paths.CONFIG_DIR / "quiz.json")
+                self.commands.quiz = self.quiz
+                self.commands.add_helper(self.quiz, first=True)
+            except Exception:
+                self.log.exception("The quiz could not start")
             try:                                              # shadow mode (0.96.268): she guesses what you meant by a sentence she missed, and only writes it down
                 from control.freeform import Freeform
                 self.freeform = Freeform(self.settings, self.llm, self.commands.matcher, paths.DATA_DIR / "freeform_shadow.jsonl")

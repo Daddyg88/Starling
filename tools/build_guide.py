@@ -182,6 +182,7 @@ EXTRA = [
          ('How she is', ['How are you?', 'Do you like me?', 'Do you get lonely?']),
          ('Cheer up', ['Cheer me up', 'Compliment me', 'Roast me']),
          ('Games', ['Flip a coin', 'Roll a dice', 'Pick a number', 'Tell me a riddle']),
+         ('Quiz (three answers; say one, or hint, skip, stop the quiz)', ['Ask me a quiz question', 'Quiz me', 'What\'s my quiz score?']),
          ('Stories and fun', ['Tell me a space joke', 'Tell me a fun fact', 'Tell me a story', 'Write me a poem', 'Tell my fortune']),
          ('Her opinions', ['What is your favourite ship?', 'What do you think about the Thargoids?']),
          ('Talking on', ['Tell me more', 'Why?', 'Say that again', 'What were we talking about?']),

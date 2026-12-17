@@ -1,0 +1,91 @@
+{
+ "_help": "Her quiz (personality/quiz.py). Fields: {question} {a} {b} {c} {answer} {fact} {score} {total} {right} {asked} {wrong}. A line may use only some of them.",
+ "Quiz_StartOne": [
+  "Here's one for you, Commander.",
+  "Alright, a question.",
+  "Quiz question, coming up."
+ ],
+ "Quiz_StartRound": [
+  "Quiz time, Commander. Five questions. Just say the answer, or say hint, skip, or stop the quiz.",
+  "Right, five questions. Say the answer, or say hint, skip, or stop the quiz.",
+  "Let's see what you know. Five questions. Answer out loud, or say hint, skip, or stop the quiz."
+ ],
+ "Quiz_Options": [
+  "Is it {a}, {b}, or {c}?",
+  "Is it {a}? {b}? Or {c}?",
+  "Your choices are {a}, {b}, or {c}."
+ ],
+ "Quiz_Right": [
+  "Correct!",
+  "That's right!",
+  "Yes! Well done.",
+  "Spot on."
+ ],
+ "Quiz_Wrong": [
+  "Not quite. It was {answer}.",
+  "Sorry, no. The answer was {answer}.",
+  "Close, but it was {answer}."
+ ],
+ "Quiz_Skip": [
+  "No problem. It was {answer}.",
+  "Skipping. The answer was {answer}.",
+  "Fair enough. It was {answer}."
+ ],
+ "Quiz_Hint": [
+  "I can tell you it isn't {option}.",
+  "Here's a clue: it's not {option}.",
+  "It's not {option}, if that helps."
+ ],
+ "Quiz_HintUsed": [
+  "That's the only hint I've got for this one.",
+  "I've already given you my hint. Have a guess."
+ ],
+ "Quiz_Next": [
+  "Next question.",
+  "Here's the next one.",
+  "Moving on."
+ ],
+ "Quiz_RoundScore": [
+  "That's the round. You got {score} out of {total}.",
+  "Round over. {score} out of {total}.",
+  "And that's five. You scored {score} out of {total}."
+ ],
+ "Quiz_GradeTop": [
+  "A perfect score. Smug is allowed.",
+  "Flawless. I'm impressed, Commander."
+ ],
+ "Quiz_GradeGood": [
+  "Very respectable.",
+  "Not bad at all."
+ ],
+ "Quiz_GradeOk": [
+  "Room for improvement, but I won't tell anyone.",
+  "A fair effort. We can go again."
+ ],
+ "Quiz_GradeLow": [
+  "Well. That happened. Want to go again?",
+  "Everyone has an off day. Try another round."
+ ],
+ "Quiz_Stop": [
+  "Quiz stopped. You got {score} out of {total} so far.",
+  "Okay, that's the end of the quiz. {score} out of {total}."
+ ],
+ "Quiz_StopEmpty": [
+  "Quiz stopped. Just say the word when you want another.",
+  "Okay, no more questions for now."
+ ],
+ "Quiz_Total": [
+  "This session you've got {right} out of {asked} right.",
+  "So far today: {right} right out of {asked} questions."
+ ],
+ "Quiz_NoneYet": [
+  "I haven't asked you anything yet. Say quiz me when you're ready."
+ ],
+ "Quiz_Again": [
+  "We're already in the middle of a question. Answer it, or say skip.",
+  "One question at a time. Answer, or say skip."
+ ],
+ "Quiz_Disabled": [
+  "The quiz is switched off in my settings, Commander."
+ ]
+}
