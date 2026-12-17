@@ -6,6 +6,7 @@
     "DiscoveryScan": 20,
     "FSSSignalDiscovered": 15,
     "HighGradeEmissions": 30,
+    "CompromisedBeacon": 60,
     "HighGradeHint": 20,
     "BioGuess": 3,
     "BioTopHint": 20,

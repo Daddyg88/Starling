@@ -82,3 +82,25 @@ class Hint(unittest.TestCase):
         from types import SimpleNamespace
         off = SimpleNamespace(get=lambda k, d=None: False if k == "exploration.hge_hint" else d)
         self.assertFalse(categories.allowed(SimpleNamespace(name="HighGradeHint", priority="low", data={}), off))
+
+
+class CompromisedBeacon(Hge):
+    BEACON = {"event": "FSSSignalDiscovered", "SystemAddress": 1, "SignalName": "$MULTIPLAYER_SCENARIO80_TITLE;",
+              "SignalName_Localised": "Compromised Navigation Beacon", "SignalType": "NavBeacon"}
+
+    def test_called_out_once_per_system(self):
+        got = self.run_lines([self.BEACON, self.BEACON])
+        self.assertEqual(got.count("CompromisedBeacon"), 1)
+        self.assertNotIn("FSSSignalDiscovered", got)
+
+    def test_new_system_warns_again(self):
+        got = self.run_lines([self.BEACON, dict(self.BEACON, SystemAddress=2)])
+        self.assertEqual(got.count("CompromisedBeacon"), 2)
+
+    def test_normal_beacon_is_quiet(self):
+        normal = dict(self.BEACON, SignalName="$MULTIPLAYER_SCENARIO42_TITLE;", SignalName_Localised="Nav Beacon")
+        self.assertNotIn("CompromisedBeacon", self.run_lines([normal]))
+
+    def test_lines_exist(self):
+        data = json.loads(Path("voicepacks/default/callouts.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(data["CompromisedBeacon"]), 5)

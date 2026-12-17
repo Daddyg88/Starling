@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.275 - Compromised nav beacon
+
+When the system scanner lists a Compromised Navigation Beacon (the journal calls it `$MULTIPLAYER_SCENARIO80_TITLE;`), she warns you once per system. It follows the exploration talk switch, not the law one. NOT TESTED in the real game.
+
 ## 0.96.274 - Criminal systems, and law notes
 
 **Criminal systems.** `events/fsd_jump.py` checks every jump: if the system's government or security says "criminal" or "anarchy", the new event `CriminalSystemHere` is queued (events/crime_law.py) and she says one of the lines in `voicepacks/default/crime.json`. Once per jump, 5 minute cooldown (`config/speech.json`), silenced by "She warns me about the law".

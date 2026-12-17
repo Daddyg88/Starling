@@ -7,6 +7,14 @@
   "Good news for material hunters. {State} here means {Materials} are likely.",
   "{State}. That usually means {Materials} from high grade emissions, Commander."
  ],
+ "CompromisedBeacon": [
+  "Careful, Commander. That nav beacon in {System} is compromised.",
+  "There's a compromised navigation beacon here. Something may be waiting nearby.",
+  "Heads up. The beacon in {System} is flagged as compromised.",
+  "That's a compromised nav beacon, Commander. I'd keep my shields up.",
+  "Compromised beacon detected. Could be a trap, could be a rescue. Your call.",
+  "Commander, the nav beacon here has been tampered with. Stay sharp."
+ ],
  "HighGradeEmissions": [
   "High grade emissions in this system, Commander. Worth a look for materials.",
   "The scanner shows a high grade emissions source here. That could be good materials.",

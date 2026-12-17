@@ -19,6 +19,14 @@ def is_high_grade(entry):
     return False
 
 
+def is_compromised_beacon(entry):
+    """True for a Compromised Navigation Beacon ($MULTIPLAYER_SCENARIO80_TITLE; in the real journal)."""
+    if str(entry.get("SignalName", "")).upper().startswith("$MULTIPLAYER_SCENARIO80"):
+        return True
+    text = re.sub(r"[^a-z]", "", str(entry.get("SignalName_Localised", "")).lower())
+    return "compromised" in text and "beacon" in text
+
+
 class FSSSignalDiscovered(BaseEvent):
     name = "FSSSignalDiscovered"
     priority = LOW
@@ -27,12 +35,18 @@ class FSSSignalDiscovered(BaseEvent):
 
     def handle(self, entry):
         data = super().handle(entry)
-        if is_high_grade(entry) or is_nsp_signal(entry):
+        if is_high_grade(entry) or is_nsp_signal(entry) or is_compromised_beacon(entry):
             data["_silent"] = True                        # the High Grade Emissions callout replaces "signal detected"
         return data
 
     def update_state(self, entry, state):
         note_signal(entry, state)
+        if is_compromised_beacon(entry):
+            system = entry.get("SystemAddress") or state.system
+            if getattr(state, "beacon_warned", None) != system:
+                state.beacon_warned = system              # once per system
+                state.pending_events = list(getattr(state, "pending_events", None) or []) + [("CompromisedBeacon", {"System": state.system or ""})]
+            return
         if not str(entry.get("SignalName", "")).lower().startswith(("$uss", "$fixed_event")) and not entry.get("USSType"):
             return
         seen = getattr(state, "_fss_logged", None)
@@ -56,3 +70,11 @@ class HighGradeEmissions(BaseEvent):
     priority = NORMAL
     keep = ("System",)
     summary = "High grade emissions in {System}"
+
+
+class CompromisedBeacon(BaseEvent):
+    """A Compromised Navigation Beacon is in the system (a warning, not a law call). Her words: voicepacks/default/callouts.json."""
+    name = "CompromisedBeacon"
+    priority = NORMAL
+    keep = ("System",)
+    summary = "Compromised nav beacon in {System}"
