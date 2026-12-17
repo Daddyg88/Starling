@@ -359,5 +359,19 @@
     "{doing}, Commander.",
     "{doing}. Hop in and ask again.",
     "{doing}, so I haven't pressed anything."
+  ],
+  "CommandStandBy": [
+    "Standing by to {doing}. Say mark when you're ready.",
+    "Ready to {doing}, Commander. Say mark and it's done.",
+    "I'll {doing} on your mark."
+  ],
+  "CommandStandByNone": [
+    "I don't know that one, so I'm not standing by.",
+    "I couldn't match that to a command, so nothing is armed."
+  ],
+  "CommandStandByCancel": [
+    "Standing down.",
+    "Cancelled. Nothing was pressed.",
+    "Understood, I've dropped it."
   ]
 }

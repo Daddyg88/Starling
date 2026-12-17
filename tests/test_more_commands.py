@@ -8,7 +8,7 @@ from pathlib import Path
 from control.binds import Keystroke
 from control.catalog import by_id
 from control.matcher import Matcher
-from tests.test_commands import RunnerTests
+from tests import test_commands as base_tests
 
 SUPERCRUISE, SRV_HANDBRAKE, SRV_TURRET_VIEW, SRV_DRIVE_ASSIST, FSD_CHARGING, IN_SRV = 1 << 4, 1 << 12, 1 << 13, 1 << 15, 1 << 17, 1 << 26
 
@@ -70,7 +70,7 @@ class RunTests(unittest.TestCase):
     """Borrows the pretend game, keys and sender from tests.test_commands (without re-running its tests)."""
 
     def setUp(self):
-        base = RunnerTests("setUp")
+        base = base_tests.RunnerTests("setUp")
         base.setUp()
         self.base = base
         self.book, self.sender, self.speech, self.state, self.now = base.book, base.sender, base.speech, base.state, base.now

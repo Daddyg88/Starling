@@ -2537,6 +2537,20 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.271 - Stand by ... mark
+
+Some actions need a moment: you want the gear down the second the pad is in sight, or the jump the second the countdown is clear. Now you can get a command ready and fire it on your word.
+
+| Say | What happens |
+|---|---|
+| stand by to deploy the landing gear / stand by for boost / get ready to ... / on my mark, ... | she gets the command ready and presses nothing |
+| mark / now / go / execute / punch it / make it so | she does the ready command (no wake word needed) |
+| cancel / abort / stand down / never mind | she drops it |
+
+Safety: nothing is pressed until the mark. At the mark the same checks as any command run again (state-aware commands say "already", unbound keys are reported). A stand-by is forgotten after a minute. Only one is ready at a time. If she does not know the command ("stand by to fold the laundry") she says so and arms nothing. With "get ready" or "prepare", an unknown command is left to her normal listening, so "prepare for landing" can still reach her brain.
+
+Code: control/standby.py (parsing and the timer) and three small methods in control/runner.py.
+
 ## 0.96.270 - More things she can press
 
 Nine new voice commands, all pressing the key you already bound (she never changes bindings):

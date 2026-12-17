@@ -20,6 +20,7 @@ from typing import List, Optional
 from control import easter_eggs
 from control import binds, sender as sender_module
 from control.confirm import Confirmer
+from control.standby import StandBy
 from control.matcher import Matcher, normalise
 from core.identity import personalise
 from core.logger import get_logger
@@ -120,6 +121,7 @@ class CommandRunner:
         self.sleep = sleep
         self.journal_boost = None               # (seconds) -> reads the journal ten times a second for a while (set by the app)
         self.confirmer = Confirmer(clock)       # "did you mean...?"
+        self.standby = StandBy(clock)           # "stand by for ... mark" (control/standby.py)
         self.trainer = None                     # stt/training.py: 'teach me your voice' (set by the app)
         self.freeform = None                    # control/freeform.py: shadow-mode guesses for sentences she could not match (set by the app)
         self._last = {}
@@ -192,6 +194,11 @@ class CommandRunner:
             if answer:
                 self._confirm_answer(answer)
                 return
+        if self.standby.active():                   # "stand by for ..." is armed: "mark" or "cancel" needs no wake word
+            kind = self.standby.listen((data.get("command") if data.get("wake") else data.get("text")) or "")
+            if kind:
+                self._standby_release(kind)
+                return
         if not self.addressed(data):
             self._chat_window(data)
             return
@@ -221,6 +228,38 @@ class CommandRunner:
             for _ in range(PROMOTE_AFTER):                      # you confirmed it: that is how YOU say it, so she learns it at once
                 learning.note(normalise(heard), match.phrase)
         self._finish([outcome], True, heard)
+
+    def _standby_release(self, kind):
+        """You said 'mark' (do the armed command now) or 'cancel' while she was standing by."""
+        pending = self.standby.take()
+        if pending is None:
+            return
+        match, heard, _expires = pending
+        if kind == "cancel":
+            self._speak("CommandStandByCancel", {}, fallback="Standing down.")
+            self._finish([Outcome("standby_cancel", heard, match.command, match.intent, detail="Stand-by cancelled.")], False, heard)
+            return
+        self._finish([self.execute(match, heard)], True, heard)       # the normal checks run again here, at the mark
+
+    def _standby_arm(self, rest, text, speak, certain=True):
+        """'stand by for X': get X ready and press nothing."""
+        match = None if self._brain_owns(rest) else self.matcher.match(rest)
+        if match is None and not certain:
+            return None                         # "prepare for landing": not a stand-by she knows, so the normal listening gets it
+        if match is None or match.command.id in (self.settings.get("commands.disabled", []) or []):
+            if speak:
+                self._speak("CommandStandByNone", {}, fallback="I don't know that command, so I'm not standing by.")
+            outcome = Outcome("standby_none", text, None, "press", detail="I don't know that command, so I'm not standing by.")
+            self._finish([outcome], False, text)
+            return [outcome]
+        self.standby.arm(match, rest)
+        doing = match.command.do_text(match.intent)
+        detail = "Standing by to %s. Say mark when you're ready." % (doing[:1].lower() + doing[1:])
+        if speak:
+            self._speak("CommandStandBy", {"doing": doing[:1].lower() + doing[1:]}, fallback=detail)
+        outcome = Outcome("standby", text, match.command, match.intent, detail=detail)
+        self._finish([outcome], False, text)
+        return [outcome]
 
     def _chat_window(self, data):
         """She just asked a question: an answer without her name is chat, never a command (free chat window)."""
@@ -253,6 +292,11 @@ class CommandRunner:
         secret = easter_eggs.rewrite(text)
         if secret is not None:
             text = secret                                  # a private phrase: carry out the ordinary command it stands for
+        armed = self.standby.parse_arm(text)
+        if armed is not None:
+            outcomes = self._standby_arm(armed[0], text, speak, certain=armed[1])
+            if outcomes is not None:
+                return outcomes
         for name, helper in self.voice_helpers():       # spoken questions and the route plotter answer for themselves
             try:
                 handled = helper.try_handle(text)
