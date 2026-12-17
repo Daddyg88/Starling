@@ -73,13 +73,30 @@ def words_of(text):
     return [w for w in re.findall(r"[a-z]+", (text or "").lower()) if w not in STOP]
 
 
+def load_cheat_words(path=None):
+    """{command id: [words]} from config/cheat_sheet.json (made by tools/build_cheat_sheet.py): the plain description of each key-press command
+    and its example phrase, so the guess has a second description to match against. Empty if the file is missing or broken."""
+    from core import paths
+    path = Path(path) if path else paths.CONFIG_DIR / "cheat_sheet.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        found = {}
+        for row in data.get("rows", []):
+            if row.get("id"):
+                found.setdefault(str(row["id"]), []).extend(words_of(str(row.get("what", "")) + " " + str(row.get("say", ""))))
+        return found
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
 class Options:
     """The commands as short numbered options, and a way to find the closest ones to a sentence. No model in here: plain and testable."""
 
-    def __init__(self, matcher, hints=None):
+    def __init__(self, matcher, hints=None, cheat=None):
         from control.matcher import expand
         self.matcher = matcher
         self.hints = hints or {}
+        self.cheat = load_cheat_words() if cheat is None else cheat
         self.commands = list(matcher.commands)
         self.vocab = {}                   # command id -> set of words
         self.example = {}                 # command id -> one example sentence
@@ -90,6 +107,7 @@ class Options:
                     for sentence in expand(spec):
                         bag.update(words_of(sentence))
             bag.update(self.hints.get(command.id, ()))
+            bag.update(w for w in self.cheat.get(command.id, ()) if w not in STOP)
             self.vocab[command.id] = bag
             first = next(iter(command.phrases.values()), None)
             sentences = expand(first[0]) if first else []

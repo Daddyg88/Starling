@@ -1,0 +1,2472 @@
+{
+ "_help": "Made by tools/build_cheat_sheet.py: every thing she can do, with one phrase. Do not edit by hand. Shadow mode (control/freeform.py) reads the key-press rows to know what each command is for.",
+ "version": "0.96.276",
+ "rows": [
+  {
+   "section": "Flying The Ship",
+   "what": "The landing gear",
+   "say": "Deploy the landing gear / Retract the landing gear",
+   "id": "gear"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "The weapons",
+   "say": "Deploy weapons / Retract weapons",
+   "id": "weapons"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "The cargo scoop",
+   "say": "Deploy the cargo scoop / Retract the cargo scoop",
+   "id": "scoop"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "The ship lights",
+   "say": "Turn on the lights / Turn off the lights",
+   "id": "lights"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Night vision",
+   "say": "Turn on night vision / Turn off night vision",
+   "id": "night_vision"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Silent running",
+   "say": "Turn on silent running / Turn off silent running",
+   "id": "silent_running"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Flight assist",
+   "say": "Turn on flight assist / Turn off flight assist",
+   "id": "flight_assist"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "The HUD",
+   "say": "Switch to analysis mode / Switch to combat mode",
+   "id": "hud_mode"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Head look",
+   "say": "Turn on head look / Turn off head look",
+   "id": "head_look"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "The engine boost",
+   "say": "Boost",
+   "id": "boost"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Zero throttle",
+   "say": "All stop",
+   "id": "speed_0"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Half throttle",
+   "say": "Set throttle to 50",
+   "id": "speed_50"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Three quarter throttle",
+   "say": "Set throttle to 75",
+   "id": "speed_75"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Full throttle",
+   "say": "Set throttle to 100",
+   "id": "speed_100"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "Supercruise",
+   "say": "Engage supercruise",
+   "id": "supercruise"
+  },
+  {
+   "section": "Flying The Ship",
+   "what": "The hyperspace jump",
+   "say": "Engage hyperspace",
+   "id": "hyperspace"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The galaxy map",
+   "say": "Open galaxy map / Close galaxy map",
+   "id": "galaxy_map"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The system map",
+   "say": "Open system map / Close system map",
+   "id": "system_map"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The codex",
+   "say": "Open codex",
+   "id": "codex"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The full spectrum scanner",
+   "say": "Open the FSS / Close the FSS",
+   "id": "fss_enter"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The left panel",
+   "say": "Open the left panel",
+   "id": "left_panel"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The comms panel",
+   "say": "Open the comms panel",
+   "id": "comms_panel"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The role panel",
+   "say": "Open the role panel",
+   "id": "radar_panel"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "The right panel",
+   "say": "Open the right panel",
+   "id": "right_panel"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "Radar range",
+   "say": "Increase the radar range",
+   "id": "radar_range_up"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "Decrease the radar range",
+   "say": "Decrease the radar range",
+   "id": "radar_range_down"
+  },
+  {
+   "section": "Maps And Panels",
+   "what": "Orbit lines",
+   "say": "Toggle orbit lines",
+   "id": "orbit_lines"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The navigation tab",
+   "say": "Open navigation",
+   "id": "panel_navigation"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The transactions tab",
+   "say": "Open transactions",
+   "id": "panel_transactions"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The contacts tab",
+   "say": "Open contacts",
+   "id": "panel_contacts"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The target tab",
+   "say": "Open target tab",
+   "id": "panel_target"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The home tab",
+   "say": "Go home on the panel",
+   "id": "panel_home"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The modules tab",
+   "say": "Open the modules",
+   "id": "panel_modules"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The fire groups tab",
+   "say": "Open fire groups",
+   "id": "panel_fire_groups"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The ship functions tab",
+   "say": "Open ship functions",
+   "id": "panel_ship"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The inventory tab",
+   "say": "Open the inventory",
+   "id": "panel_inventory"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The storage tab",
+   "say": "Open storage",
+   "id": "panel_storage"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "The status tab",
+   "say": "Open the status tab",
+   "id": "panel_status"
+  },
+  {
+   "section": "Panel Tabs",
+   "what": "Closing the panels",
+   "say": "Close the panel",
+   "id": "close_panels"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "Supercruise",
+   "say": "Drop out of supercruise",
+   "id": "supercruise_exit"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "The jump countdown",
+   "say": "Cancel the jump",
+   "id": "jump_cancel"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "The camera",
+   "say": "Open camera / Close camera",
+   "id": "photo_camera"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "Reverse thrust",
+   "say": "Toggle reverse thrust",
+   "id": "reverse_throttle"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "Quick comms",
+   "say": "Open quick comms",
+   "id": "quick_comms"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "The handbrake",
+   "say": "Apply handbrake / Release handbrake",
+   "id": "srv_handbrake"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "Drive assist",
+   "say": "Turn on drive assist / Turn off drive assist",
+   "id": "srv_drive_assist"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "The SRV turret",
+   "say": "Use the SRV turret / Leave the turret view",
+   "id": "srv_turret"
+  },
+  {
+   "section": "Camera, Comms And The Srv",
+   "what": "The SRV lights",
+   "say": "Toggle srv lights",
+   "id": "srv_lights"
+  },
+  {
+   "section": "Big Actions",
+   "what": "The docking request",
+   "say": "Request docking",
+   "id": "request_docking"
+  },
+  {
+   "section": "Big Actions",
+   "what": "The launch",
+   "say": "Launch",
+   "id": "auto_launch"
+  },
+  {
+   "section": "Big Actions",
+   "what": "The next waypoint",
+   "say": "Plot the next waypoint",
+   "id": "plot_waypoint"
+  },
+  {
+   "section": "Big Actions",
+   "what": "The show-off",
+   "say": "Show off",
+   "id": "show_off"
+  },
+  {
+   "section": "Role Panel: Nomad, Fighter, Srv, Disembark",
+   "what": "The Nomad",
+   "say": "Deploy the Nomad",
+   "id": "deploy_nomad"
+  },
+  {
+   "section": "Role Panel: Nomad, Fighter, Srv, Disembark",
+   "what": "The fighter",
+   "say": "Launch the fighter",
+   "id": "deploy_slf"
+  },
+  {
+   "section": "Role Panel: Nomad, Fighter, Srv, Disembark",
+   "what": "The SRV",
+   "say": "Deploy the SRV",
+   "id": "deploy_srv"
+  },
+  {
+   "section": "Role Panel: Nomad, Fighter, Srv, Disembark",
+   "what": "The Rhino",
+   "say": "Deploy the Rhino",
+   "id": "deploy_rhino"
+  },
+  {
+   "section": "Role Panel: Nomad, Fighter, Srv, Disembark",
+   "what": "The Scarab",
+   "say": "Deploy the Scarab",
+   "id": "deploy_scarab"
+  },
+  {
+   "section": "Role Panel: Nomad, Fighter, Srv, Disembark",
+   "what": "Disembarking",
+   "say": "Disembark",
+   "id": "disembark"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The power plant",
+   "say": "Sub target power plant",
+   "id": "sub_powerplant"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The engines",
+   "say": "Sub target engines",
+   "id": "sub_engines"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The frame shift drive",
+   "say": "Sub target frame shift drive",
+   "id": "sub_fsd"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The shield generator",
+   "say": "Sub target shield generator",
+   "id": "sub_shields"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "Life support",
+   "say": "Sub target life support",
+   "id": "sub_lifesupport"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The power distributor",
+   "say": "Sub target power distributor",
+   "id": "sub_distributor"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The sensors",
+   "say": "Sub target sensors",
+   "id": "sub_sensors"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The weapons",
+   "say": "Sub target weapons",
+   "id": "sub_weapons"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The next weapon",
+   "say": "Next weapon subsystem",
+   "id": "sub_next_weapon"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The cargo hatch",
+   "say": "Sub target cargo hatch",
+   "id": "sub_cargo"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The chaff launcher",
+   "say": "Sub target chaff launcher",
+   "id": "sub_chaff"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The heat sink launcher",
+   "say": "Sub target heat sink launcher",
+   "id": "sub_heatsink"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The point defence",
+   "say": "Sub target point defence",
+   "id": "sub_pointdefence"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The shield booster",
+   "say": "Sub target shield booster",
+   "id": "sub_shieldbooster"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The electronic countermeasure",
+   "say": "Sub target e c m",
+   "id": "sub_ecm"
+  },
+  {
+   "section": "Sub Targeting",
+   "what": "The manifest scanner",
+   "say": "Sub target manifest scanner",
+   "id": "sub_scanner"
+  },
+  {
+   "section": "Combat",
+   "what": "The next target",
+   "say": "Target next",
+   "id": "next_target"
+  },
+  {
+   "section": "Combat",
+   "what": "The previous target",
+   "say": "Target previous",
+   "id": "prev_target"
+  },
+  {
+   "section": "Combat",
+   "what": "The next hostile",
+   "say": "Target next hostile",
+   "id": "next_hostile"
+  },
+  {
+   "section": "Combat",
+   "what": "The previous hostile",
+   "say": "Target previous hostile",
+   "id": "prev_hostile"
+  },
+  {
+   "section": "Combat",
+   "what": "The highest threat",
+   "say": "Target highest threat",
+   "id": "highest_threat"
+  },
+  {
+   "section": "Combat",
+   "what": "The next system on the route",
+   "say": "Target next system",
+   "id": "next_route_system"
+  },
+  {
+   "section": "Combat",
+   "what": "The target's target",
+   "say": "Target its target",
+   "id": "targets_target"
+  },
+  {
+   "section": "Combat",
+   "what": "The next subsystem",
+   "say": "Target next subsystem",
+   "id": "next_subsystem"
+  },
+  {
+   "section": "Combat",
+   "what": "The previous subsystem",
+   "say": "Target previous subsystem",
+   "id": "prev_subsystem"
+  },
+  {
+   "section": "Combat",
+   "what": "Wingman one",
+   "say": "Target wingman 1",
+   "id": "wingman_1"
+  },
+  {
+   "section": "Combat",
+   "what": "Wingman two",
+   "say": "Target wingman 2",
+   "id": "wingman_2"
+  },
+  {
+   "section": "Combat",
+   "what": "Wingman three",
+   "say": "Target wingman 3",
+   "id": "wingman_3"
+  },
+  {
+   "section": "Combat",
+   "what": "Wingman one's target",
+   "say": "Assist wingman 1",
+   "id": "assist_1"
+  },
+  {
+   "section": "Combat",
+   "what": "Wingman two's target",
+   "say": "Assist wingman 2",
+   "id": "assist_2"
+  },
+  {
+   "section": "Combat",
+   "what": "Wingman three's target",
+   "say": "Assist wingman 3",
+   "id": "assist_3"
+  },
+  {
+   "section": "Combat",
+   "what": "Wing nav lock",
+   "say": "Wing nav lock",
+   "id": "wing_nav_lock"
+  },
+  {
+   "section": "Combat",
+   "what": "The next fire group",
+   "say": "Next fire group",
+   "id": "next_fire_group"
+  },
+  {
+   "section": "Combat",
+   "what": "The previous fire group",
+   "say": "Previous fire group",
+   "id": "prev_fire_group"
+  },
+  {
+   "section": "Combat",
+   "what": "A heat sink",
+   "say": "Fire heatsink",
+   "id": "heatsink"
+  },
+  {
+   "section": "Combat",
+   "what": "A shield cell",
+   "say": "Fire shield cell",
+   "id": "shield_cell"
+  },
+  {
+   "section": "Combat",
+   "what": "Chaff",
+   "say": "Fire chaff",
+   "id": "chaff"
+  },
+  {
+   "section": "Combat",
+   "what": "The ECM",
+   "say": "Fire ecm",
+   "id": "ecm"
+  },
+  {
+   "section": "Combat",
+   "what": "Power to engines",
+   "say": "Pips to engines",
+   "id": "power_engines"
+  },
+  {
+   "section": "Combat",
+   "what": "Power to weapons",
+   "say": "Pips to weapons",
+   "id": "power_weapons"
+  },
+  {
+   "section": "Combat",
+   "what": "Power to systems",
+   "say": "Pips to systems",
+   "id": "power_systems"
+  },
+  {
+   "section": "Combat",
+   "what": "Balanced power",
+   "say": "Balance the power",
+   "id": "power_reset"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "The fighter orders",
+   "say": "Open fighter orders",
+   "id": "fighter_orders"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "Attack my target",
+   "say": "Fighter attack target",
+   "id": "fighter_attack"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "Defensive behaviour",
+   "say": "Fighter defend",
+   "id": "fighter_defend"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "Aggressive behaviour",
+   "say": "Fighter aggressive",
+   "id": "fighter_aggressive"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "Hold fire",
+   "say": "Fighter hold fire",
+   "id": "fighter_hold_fire"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "Hold position",
+   "say": "Fighter hold position",
+   "id": "fighter_hold_position"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "Follow me",
+   "say": "Fighter follow",
+   "id": "fighter_follow"
+  },
+  {
+   "section": "Ship-Launched Fighter",
+   "what": "Recall the fighter",
+   "say": "Fighter come back",
+   "id": "fighter_recall"
+  },
+  {
+   "section": "On Foot",
+   "what": "The primary weapon",
+   "say": "Draw primary weapon",
+   "id": "foot_primary"
+  },
+  {
+   "section": "On Foot",
+   "what": "The secondary weapon",
+   "say": "Draw secondary weapon",
+   "id": "foot_secondary"
+  },
+  {
+   "section": "On Foot",
+   "what": "Holstering the weapon",
+   "say": "Holster",
+   "id": "foot_holster"
+  },
+  {
+   "section": "On Foot",
+   "what": "Reloading",
+   "say": "Reload",
+   "id": "foot_reload"
+  },
+  {
+   "section": "On Foot",
+   "what": "A melee attack",
+   "say": "Melee",
+   "id": "foot_melee"
+  },
+  {
+   "section": "On Foot",
+   "what": "The suit shields",
+   "say": "Suit shields",
+   "id": "foot_shields"
+  },
+  {
+   "section": "On Foot",
+   "what": "The torch",
+   "say": "Torch",
+   "id": "foot_torch"
+  },
+  {
+   "section": "On Foot",
+   "what": "The visor night vision",
+   "say": "Helmet night vision",
+   "id": "foot_night_vision"
+  },
+  {
+   "section": "On Foot",
+   "what": "A medical pack",
+   "say": "Use health pack",
+   "id": "foot_health"
+  },
+  {
+   "section": "On Foot",
+   "what": "An energy cell",
+   "say": "Use battery",
+   "id": "foot_battery"
+  },
+  {
+   "section": "On Foot",
+   "what": "A grenade",
+   "say": "Throw grenade",
+   "id": "foot_grenade_throw"
+  },
+  {
+   "section": "On Foot",
+   "what": "The next grenade type",
+   "say": "Next grenade",
+   "id": "foot_grenade_next"
+  },
+  {
+   "section": "On Foot",
+   "what": "The previous grenade type",
+   "say": "Previous grenade",
+   "id": "foot_grenade_prev"
+  },
+  {
+   "section": "On Foot",
+   "what": "Frag grenades",
+   "say": "Select frag grenades",
+   "id": "foot_grenade_frag"
+  },
+  {
+   "section": "On Foot",
+   "what": "EMP grenades",
+   "say": "Select EMP grenades",
+   "id": "foot_grenade_emp"
+  },
+  {
+   "section": "On Foot",
+   "what": "Shield grenades",
+   "say": "Select shield grenades",
+   "id": "foot_grenade_shield"
+  },
+  {
+   "section": "On Foot",
+   "what": "The next weapon",
+   "say": "Next gun",
+   "id": "foot_next_weapon"
+  },
+  {
+   "section": "On Foot",
+   "what": "The previous weapon",
+   "say": "Previous weapon",
+   "id": "foot_prev_weapon"
+  },
+  {
+   "section": "On Foot",
+   "what": "The utility slot",
+   "say": "Draw utility",
+   "id": "foot_utility"
+  },
+  {
+   "section": "On Foot",
+   "what": "The weapon swap",
+   "say": "Switch to the other gun",
+   "id": "foot_switch_weapon"
+  },
+  {
+   "section": "On Foot",
+   "what": "The energy link",
+   "say": "Equip energy link",
+   "id": "foot_recharge_tool"
+  },
+  {
+   "section": "On Foot",
+   "what": "The composition scanner",
+   "say": "Equip composition scanner",
+   "id": "foot_comp_analyser"
+  },
+  {
+   "section": "On Foot",
+   "what": "The profile analyser",
+   "say": "Equip suit tool",
+   "id": "foot_suit_tool"
+  },
+  {
+   "section": "On Foot",
+   "what": "The tool mode",
+   "say": "Toggle tool mode",
+   "id": "foot_tool_mode"
+  },
+  {
+   "section": "On Foot",
+   "what": "Interact",
+   "say": "Interact",
+   "id": "foot_interact"
+  },
+  {
+   "section": "On Foot",
+   "what": "The secondary interact",
+   "say": "Secondary interact",
+   "id": "foot_interact2"
+  },
+  {
+   "section": "On Foot",
+   "what": "A jump",
+   "say": "Hop",
+   "id": "foot_jump"
+  },
+  {
+   "section": "On Foot",
+   "what": "Crouching",
+   "say": "Crouch",
+   "id": "foot_crouch"
+  },
+  {
+   "section": "On Foot",
+   "what": "Sprinting",
+   "say": "Sprint",
+   "id": "foot_sprint"
+  },
+  {
+   "section": "On Foot",
+   "what": "Walking",
+   "say": "Walk",
+   "id": "foot_walk"
+  },
+  {
+   "section": "On Foot",
+   "what": "Aiming down the sights",
+   "say": "Aim",
+   "id": "foot_zoom"
+  },
+  {
+   "section": "On Foot",
+   "what": "The item wheel",
+   "say": "Open item wheel",
+   "id": "foot_item_wheel"
+  },
+  {
+   "section": "On Foot",
+   "what": "The emote wheel",
+   "say": "Open emote wheel",
+   "id": "foot_emote_wheel"
+  },
+  {
+   "section": "On Foot",
+   "what": "A ping",
+   "say": "Ping",
+   "id": "foot_ping"
+  },
+  {
+   "section": "On Foot",
+   "what": "The mission help panel",
+   "say": "Mission help",
+   "id": "foot_mission_help"
+  },
+  {
+   "section": "On Foot",
+   "what": "The access panel",
+   "say": "Open access panel",
+   "id": "foot_comms"
+  },
+  {
+   "section": "On Foot",
+   "what": "The point emote",
+   "say": "Point",
+   "id": "foot_emote_point"
+  },
+  {
+   "section": "On Foot",
+   "what": "The wave emote",
+   "say": "Wave",
+   "id": "foot_emote_wave"
+  },
+  {
+   "section": "On Foot",
+   "what": "The agree emote",
+   "say": "Do agree emote",
+   "id": "foot_emote_agree"
+  },
+  {
+   "section": "On Foot",
+   "what": "The thumbs up emote",
+   "say": "Thumbs up",
+   "id": "foot_emote_thumbs_up"
+  },
+  {
+   "section": "On Foot",
+   "what": "The disagree emote",
+   "say": "Do disagree emote",
+   "id": "foot_emote_disagree"
+  },
+  {
+   "section": "On Foot",
+   "what": "The go emote",
+   "say": "Do go emote",
+   "id": "foot_emote_go"
+  },
+  {
+   "section": "On Foot",
+   "what": "The stop emote",
+   "say": "Do stop emote",
+   "id": "foot_emote_stop"
+  },
+  {
+   "section": "On Foot",
+   "what": "The applaud emote",
+   "say": "Applaud",
+   "id": "foot_emote_applaud"
+  },
+  {
+   "section": "On Foot",
+   "what": "The clap emote",
+   "say": "Clap",
+   "id": "foot_emote_clap"
+  },
+  {
+   "section": "On Foot",
+   "what": "The salute emote",
+   "say": "Salute",
+   "id": "foot_emote_salute"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The navigation overlay",
+   "say": "Open navigation overlay / Close navigation overlay",
+   "id": "vc_navigation"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The survey overlay",
+   "say": "Open survey overlay / Close survey overlay",
+   "id": "vc_survey"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The heartbeat overlay",
+   "say": "Open heartbeat / Close heartbeat",
+   "id": "vc_heartbeat"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The notifications overlay",
+   "say": "Open notifications overlay / Close notifications overlay",
+   "id": "vc_toast"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The achievements overlay",
+   "say": "Open achievements / Close achievements",
+   "id": "vc_achievements"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The cargo overlay",
+   "say": "Open cargo overlay / Close cargo overlay",
+   "id": "vc_cargo"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The carrier overlay",
+   "say": "Open carrier overlay / Close carrier overlay",
+   "id": "vc_carrier"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The prospector overlay",
+   "say": "Open prospector overlay / Close prospector overlay",
+   "id": "vc_prospector"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The planet materials overlay",
+   "say": "Open planet materials overlay / Close planet materials overlay",
+   "id": "vc_planet_materials"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The powerplay overlay",
+   "say": "Open powerplay / Close powerplay",
+   "id": "vc_powerplay"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The gravity warning",
+   "say": "Open gravity overlay / Close gravity overlay",
+   "id": "vc_gravity"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The station overlay",
+   "say": "Open station overlay / Close station overlay",
+   "id": "vc_station"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The galnet ticker",
+   "say": "Open galnet overlay / Close galnet overlay",
+   "id": "vc_galnet_ticker"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The music player",
+   "say": "Open music overlay / Close music overlay",
+   "id": "vc_music_player"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The contact scope",
+   "say": "Open contact scope / Close contact scope",
+   "id": "vc_contact_scope"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The jump info overlay",
+   "say": "Open jump info / Close jump info",
+   "id": "vc_jump_info"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The construction needs overlay",
+   "say": "Open construction needs overlay / Close construction needs overlay",
+   "id": "vc_colony_needs"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The trade route overlay",
+   "say": "Open trade route overlay / Close trade route overlay",
+   "id": "vc_trade_route"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The galaxy minimap",
+   "say": "Open galaxy minimap / Close galaxy minimap",
+   "id": "vc_galaxy_minimap"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The postcards overlay",
+   "say": "Open postcards overlay / Close postcards overlay",
+   "id": "vc_postcards"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The crew orders overlay",
+   "say": "Open crew orders overlay / Close crew orders overlay",
+   "id": "vc_crew_orders"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The stream chat overlay",
+   "say": "Open stream chat overlay / Close stream chat overlay",
+   "id": "vc_stream_chat"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The expedition overlay",
+   "say": "Open expedition overlay / Close expedition overlay",
+   "id": "vc_expedition"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The rhino map",
+   "say": "Open rhino map overlay / Close rhino map overlay",
+   "id": "vc_rhino_map"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The rig tracker",
+   "say": "Open rig tracker overlay / Close rig tracker overlay",
+   "id": "vc_rig_tracker"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The planet waypoint overlay",
+   "say": "Open planet waypoint / Close planet waypoint",
+   "id": "vc_ground_target"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "The overlays",
+   "say": "Hide all overlays",
+   "id": "vc_hide_all"
+  },
+  {
+   "section": "Void Compass Overlays",
+   "what": "Show overlays",
+   "say": "Show overlays",
+   "id": "vc_show_all"
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Plot a neutron route to a named system",
+   "say": "Plot a neutron route to Colonia",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Plot to the destination set in your galaxy map",
+   "say": "Plot a neutron route",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Ask for the next waypoint",
+   "say": "Where to next?",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Ask how much of the route is left",
+   "say": "How many jumps are left?",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Plot the route again from here",
+   "say": "Recalculate the route",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Cancel the route",
+   "say": "Cancel the route",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Lost? Plot a normal course to the nearest point of interest",
+   "say": "I am lost",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Nearest point of interest",
+   "say": "Take me to the nearest point of interest",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Save the system you are in as a bookmark",
+   "say": "Save this system as bookmark one",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Set your home system",
+   "say": "Set home to here",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Save the system as your carrier's position",
+   "say": "Save this system as my carrier",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Plot a route home",
+   "say": "Plot a route to home",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Plot a route to your carrier",
+   "say": "Take us to my carrier",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Plot a route to a bookmark",
+   "say": "Plot a route to bookmark one",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Ask where your carrier is",
+   "say": "Where is my carrier?",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Nearest Deep Space Support carrier",
+   "say": "Plot me a route to the nearest DSSA",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Take you to an engineer",
+   "say": "Take me to Felicity Farseer",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Where an engineer lives",
+   "say": "Where is Lori Jameson?",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Guardian blueprints",
+   "say": "Where can I get Guardian weapon blueprints?",
+   "id": ""
+  },
+  {
+   "section": "Routes And Navigation",
+   "what": "Titans (she tells the story on the way)",
+   "say": "Take me to the nearest Titan",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Black market",
+   "say": "Where is the nearest black market?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Material trader",
+   "say": "Find me a material trader",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Technology broker",
+   "say": "Where is the nearest tech broker?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Universal Cartographics",
+   "say": "Nearest Universal Cartographics",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Vista Genomics",
+   "say": "Where is the nearest Vista Genomics?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Shipyard",
+   "say": "Where is the nearest shipyard?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Outfitting",
+   "say": "Find me an outfitting station",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Redemption office",
+   "say": "Nearest redemption office",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Pioneer Supplies",
+   "say": "Where is Pioneer Supplies?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Frontline Solutions",
+   "say": "Find Frontline Solutions",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Bartender",
+   "say": "Where is the nearest bartender?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Record Cleaner (clears a ship's notoriety)",
+   "say": "Where is the nearest record cleaner?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Administrative Contact (pay fines and bounties)",
+   "say": "Where is the nearest administrative contact?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Repair",
+   "say": "Where can I repair?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Refuel",
+   "say": "Nearest refuel point",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Rearm and restock",
+   "say": "Where can I rearm?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Rescue megaship",
+   "say": "Find me a rescue megaship",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Crew lounge",
+   "say": "Where is the nearest crew lounge?",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Apex taxi",
+   "say": "Nearest Apex",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Answer her choice",
+   "say": "The first one",
+   "id": ""
+  },
+  {
+   "section": "Find The Nearest Service",
+   "what": "Say yes to a route offer",
+   "say": "Yes",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Where to sell something",
+   "say": "Where should I sell the platinum?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Where to buy something",
+   "say": "Where can I buy platinum?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Trade goods work too (buy)",
+   "say": "I want to buy battle weapons",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "What you have mined this session",
+   "say": "What have we mined?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Go merit mining (finds your Power's pristine rings)",
+   "say": "I want to go merit mining",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "How merits and Powerplay work",
+   "say": "How do merits work?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Which Power you are pledged to",
+   "say": "Which power am I pledged to?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Your merit total",
+   "say": "How many merits do I have?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Your Powerplay rank",
+   "say": "What is my powerplay rank?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Who owns the system you are in",
+   "say": "Which power controls this system?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Fuel left",
+   "say": "How much fuel do I have left?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Cargo space",
+   "say": "How much cargo space do I have?",
+   "id": ""
+  },
+  {
+   "section": "Background Simulation",
+   "what": "List the factions in the system",
+   "say": "What factions are here?",
+   "id": ""
+  },
+  {
+   "section": "Background Simulation",
+   "what": "Who leads the system",
+   "say": "Who controls this system?",
+   "id": ""
+  },
+  {
+   "section": "Background Simulation",
+   "what": "Is there a war or election here",
+   "say": "Is there a war here?",
+   "id": ""
+  },
+  {
+   "section": "Background Simulation",
+   "what": "How to help a faction",
+   "say": "How can I help this faction?",
+   "id": ""
+  },
+  {
+   "section": "Background Simulation",
+   "what": "How to hurt a faction",
+   "say": "How do I hurt this faction?",
+   "id": ""
+  },
+  {
+   "section": "Background Simulation",
+   "what": "How to make a different faction take over",
+   "say": "How do I flip this system?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Where you are",
+   "say": "Where are we?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your ship",
+   "say": "What ship am I flying?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Ship health",
+   "say": "Status report",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Are you wanted",
+   "say": "Am I wanted?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your hull",
+   "say": "What is my hull at?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your shields",
+   "say": "Are my shields up?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Jump range",
+   "say": "What is my jump range?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Jumps left on the route",
+   "say": "How many jumps do I have left?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your loadout",
+   "say": "What weapons do I have fitted?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Missions you are carrying",
+   "say": "How many missions do I have?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Room for more missions",
+   "say": "How many more missions can I take?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Rebuy cost",
+   "say": "How much is my rebuy?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Bounty vouchers and combat bonds",
+   "say": "How much bounty am I carrying?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Landing pad",
+   "say": "Which landing pad am I on?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Bodies left to scan",
+   "say": "How many bodies are left in this system?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Planets still to map",
+   "say": "How many planets are left to map?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "What you have mapped",
+   "say": "How many have I mapped?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "What you found here",
+   "say": "What did we discover in this system?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Best exobiology payout",
+   "say": "What is the highest paying exobiology?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Worst exobiology payout",
+   "say": "Which species pays the least?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "What one species pays",
+   "say": "How much is Tussock Pennata worth?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Time played",
+   "say": "How long have we been playing?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Jump count",
+   "say": "How many jumps have we made?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Kill count",
+   "say": "How many kills have I got?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Terraformables found",
+   "say": "How many terraformable worlds have we found?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Visits to this system",
+   "say": "How many times have we visited here?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Notable finds here (terraformables, valuables)",
+   "say": "What terraformable worlds are in this system?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your ranks",
+   "say": "What is my rank?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "One of your ranks",
+   "say": "What is my exploration rank?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your rank in the squadron",
+   "say": "What is my squad rank?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your credits",
+   "say": "How many credits do I have?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Your name",
+   "say": "What is my name?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "What she thinks you are doing",
+   "say": "What do you think we are doing?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "The time",
+   "say": "What's the time?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "The date",
+   "say": "What's the date?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Ideas for what to do",
+   "say": "What should we do?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Tell her you cleaned your ship (the game does not say)",
+   "say": "I cleaned my ship",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Tell her it is not clean yet",
+   "say": "My ship is not clean",
+   "id": ""
+  },
+  {
+   "section": "Ship Facts",
+   "what": "Ask about a ship",
+   "say": "How many hardpoints does the Anaconda have?",
+   "id": ""
+  },
+  {
+   "section": "Ship Facts",
+   "what": "Compare ships",
+   "say": "Which ship has the biggest cargo?",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "A general fact",
+   "say": "What is the capital of Spain?",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "A sum",
+   "say": "What is 12 times 8?",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "A conversion",
+   "say": "Convert 10 miles to kilometres",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "The time somewhere else",
+   "say": "What time is it in Australia?",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "A fun fact",
+   "say": "Tell me a fun fact",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "The squadron",
+   "say": "Tell me about the East Orion Company",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "Who runs the squadron",
+   "say": "Who is the CEO?",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "The Thargoids",
+   "say": "Tell me about the Thargoids",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "The Guardians",
+   "say": "Tell me about the Guardians",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "Fleet carriers",
+   "say": "Tell me about fleet carriers",
+   "id": ""
+  },
+  {
+   "section": "What She Knows: Facts, Sums, The Eoc",
+   "what": "What she could not answer",
+   "say": "What couldn't you answer?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "How she is",
+   "say": "How are you?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Say hello",
+   "say": "Hello",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Say goodnight",
+   "say": "Goodnight",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Who she is",
+   "say": "Who are you?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her story",
+   "say": "Tell me about yourself",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Keep her talking",
+   "say": "Tell me more",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Ask why",
+   "say": "Why?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Ask her to repeat",
+   "say": "Say that again",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "What you were talking about",
+   "say": "What were we talking about?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Why she is in her mood",
+   "say": "Why are you in a mood?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "What she likes",
+   "say": "What do you like most?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A joke",
+   "say": "Tell me a joke",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A space joke or pun",
+   "say": "Tell me a space joke",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A story",
+   "say": "Tell me a story",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A poem",
+   "say": "Write me a poem",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A fortune",
+   "say": "Tell my fortune",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A quote or advice",
+   "say": "Give me some wisdom",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A secret",
+   "say": "Tell me a secret",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A pick-up line",
+   "say": "Give me a pick up line",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A nickname",
+   "say": "Give me a nickname",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Cheer you up",
+   "say": "Cheer me up",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A compliment",
+   "say": "Compliment me",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A roast",
+   "say": "Roast me",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Would you rather",
+   "say": "Would you rather",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Flip a coin",
+   "say": "Flip a coin",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Roll a dice",
+   "say": "Roll a dice",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Pick a number",
+   "say": "Pick a number",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Magic eight ball",
+   "say": "Magic eight ball",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Decide for you",
+   "say": "Decide for me",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A riddle",
+   "say": "Tell me a riddle",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Give up on the riddle",
+   "say": "I give up",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her opinion on something",
+   "say": "What do you think about the Thargoids?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "What she thinks of you",
+   "say": "Do you like me?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Is she lonely",
+   "say": "Do you get lonely?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Does she dream",
+   "say": "Do you dream?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her favourite ship",
+   "say": "What is your favourite ship?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her favourite colour",
+   "say": "What is your favourite colour?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her favourite food",
+   "say": "What is your favourite food?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her favourite music",
+   "say": "What is your favourite music?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her favourite place",
+   "say": "What is your favourite star?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "What she wants",
+   "say": "What do you want?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her hobbies",
+   "say": "What do you do for fun?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "The meaning of life",
+   "say": "What is the meaning of life?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Her age",
+   "say": "How old are you?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Is she smart",
+   "say": "How smart are you?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "What is new with her",
+   "say": "What is new with you?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "What she can do",
+   "say": "What can you do?",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Tell her you are tired",
+   "say": "I am so tired",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Tell her you are hungry",
+   "say": "I am hungry",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Tell her you are angry",
+   "say": "I am so annoyed",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Say sorry",
+   "say": "Sorry",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Say you are bored",
+   "say": "This is boring",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "Celebrate",
+   "say": "We did it",
+   "id": ""
+  },
+  {
+   "section": "Chat With Her",
+   "what": "A close call",
+   "say": "That was close",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "Ask one quiz question",
+   "say": "Ask me a quiz question",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "A round of five",
+   "say": "Quiz me",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "Another question",
+   "say": "Ask me another",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "During a question: a hint",
+   "say": "Give me a hint",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "During a question: skip",
+   "say": "Skip",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "During a question: repeat it",
+   "say": "Repeat the question",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "Stop the quiz",
+   "say": "Stop the quiz",
+   "id": ""
+  },
+  {
+   "section": "Quiz And Games",
+   "what": "Your quiz score",
+   "say": "What's my quiz score?",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Tell her what you like",
+   "say": "I love pizza",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Tell her what you dislike",
+   "say": "I hate mushrooms",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Tell her a favourite",
+   "say": "My favourite colour is blue",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Tell her about a friend",
+   "say": "My friend Andrew is from Germany",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Ask about a friend",
+   "say": "Who is Andrew?",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Ask what she knows about you",
+   "say": "What do you know about me?",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Make her forget one thing",
+   "say": "Forget that I like pizza",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Make her forget everything",
+   "say": "Forget everything you know about me",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Ask what you like",
+   "say": "What do I like?",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Ask your longest jump",
+   "say": "What was my longest jump?",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Ask your biggest sale",
+   "say": "What was my biggest exobiology sale?",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Ask how often you died",
+   "say": "How many times have I died?",
+   "id": ""
+  },
+  {
+   "section": "Things She Learns About You",
+   "what": "Ask how long you have known each other",
+   "say": "How long have we known each other?",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "Start red alert",
+   "say": "Red alert",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "End red alert",
+   "say": "Stand down",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "Quiet: she stops talking",
+   "say": "Be quiet",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "Quiet for a set time",
+   "say": "Be quiet for five minutes",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "She can talk again",
+   "say": "You can talk again",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "Stand by, then act on your word",
+   "say": "Stand by, deploy the landing gear",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "Release a stand-by within 60 seconds (no name needed)",
+   "say": "Mark",
+   "id": ""
+  },
+  {
+   "section": "Red Alert, Quiet And Stand-By",
+   "what": "Cancel a stand-by",
+   "say": "Stand down",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Show the stream chat window",
+   "say": "Show the chat window",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Hide the stream chat window",
+   "say": "Hide the chat window",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Show her memory window",
+   "say": "Show the memory window",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Hide her memory window",
+   "say": "Hide the memory window",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Show the hologram",
+   "say": "Show the hologram",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Hide the hologram",
+   "say": "Hide the hologram",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Show the biology overlay",
+   "say": "Show the biology overlay",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Hide the biology overlay",
+   "say": "Hide the biology overlay",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Show the route map overlay",
+   "say": "Show the route map",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Hide the route map overlay",
+   "say": "Hide the route map",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Pause viewer chat (Twitch and YouTube)",
+   "say": "Pause the chat",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Resume viewer chat",
+   "say": "Chat on",
+   "id": ""
+  },
+  {
+   "section": "Screens, Overlays And Chat Windows",
+   "what": "Switch from chat mode back to normal",
+   "say": "Back to normal",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "Greet chat",
+   "say": "Say hello to chat",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "Thank chat",
+   "say": "Thank chat for watching",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "Say goodbye to chat",
+   "say": "Say goodbye to chat",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "Remind them to follow",
+   "say": "Remind chat to follow",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "Hype them up",
+   "say": "Hype up chat",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "Ask how many are watching",
+   "say": "How many viewers do we have?",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "Start the pre-show intro (she plays for time)",
+   "say": "Start the intro for five minutes",
+   "id": ""
+  },
+  {
+   "section": "For Streamers",
+   "what": "End the intro",
+   "say": "I am ready",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Show a settlement map",
+   "say": "Show the settlement map",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Hide it",
+   "say": "Hide the settlement map",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Start the base hack",
+   "say": "Start the hack",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Ask how the hack is going",
+   "say": "How is the hack going?",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Stop the hack",
+   "say": "Stop the hack",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Point an arrow at something (terminal, power plant, alarm, airlock, door, your ship)",
+   "say": "Find the power plant",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Nearest terminal",
+   "say": "Where is the nearest terminal?",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Take the arrow away",
+   "say": "Stop pointing",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Record a spot while standing at it (helps us build maps)",
+   "say": "Mark spot terminal",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Start again on a settlement map",
+   "say": "Reset the settlement map",
+   "id": ""
+  },
+  {
+   "section": "Settlement Maps And The Base Hack",
+   "what": "Radar test (helps us tune the radar reader)",
+   "say": "Radar test",
+   "id": ""
+  },
+  {
+   "section": "Teaching Her Your Voice",
+   "what": "Start the voice training",
+   "say": "Teach me your voice",
+   "id": ""
+  },
+  {
+   "section": "Teaching Her Your Voice",
+   "what": "When she did not understand you",
+   "say": "What did you miss?",
+   "id": ""
+  },
+  {
+   "section": "Teaching Her Your Voice",
+   "what": "Fix what she misheard (say it right after she misses)",
+   "say": "I meant lower the landing gear",
+   "id": ""
+  },
+  {
+   "section": "Teaching Her Your Voice",
+   "what": "Save what she heard to a file",
+   "say": "Hearing report",
+   "id": ""
+  }
+ ]
+}

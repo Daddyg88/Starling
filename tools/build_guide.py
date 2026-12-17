@@ -295,3 +295,11 @@ if __name__ == '__main__':
     for pic in (REPO / "tools" / "site_assets").glob("*"):
         shutil.copy(pic, REPO / "site" / pic.name)
     print("Wrote %s (%d things to say)" % (target, count))
+    try:                                                      # the test cheat sheet (PDF on the site + config/cheat_sheet.json) is rebuilt with the guide
+        import importlib.util as _u
+        _s = _u.spec_from_file_location("build_cheat_sheet", REPO / "tools" / "build_cheat_sheet.py")
+        _m = _u.module_from_spec(_s)
+        _s.loader.exec_module(_m)
+        _m.main()
+    except Exception as error:
+        print("The cheat sheet was not rebuilt: %s" % error)

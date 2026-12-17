@@ -2537,6 +2537,14 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.276 - The test cheat sheet
+
+`tools/build_cheat_sheet.py` builds `site/Starling_Cheat_Sheet.pdf` (a download button sits in the website's Commands section) and `config/cheat_sheet.json`. Key-press commands come from `control/catalog.py` by themselves. Everything else (questions, routes, services, chat, helpers) is a row in `tools/cheat_sheet_rows.py`.
+
+**When you add a command:** add the `C(...)` to the catalog (or a row to `tools/cheat_sheet_rows.py`), run `python3 tools/build_guide.py` (it rebuilds the guide and the cheat sheet), and `tests/test_cheat_sheet.py` checks every phrase works and that the JSON is up to date. Making the PDF needs the `reportlab` package (`pip install reportlab`); without it only the JSON is rebuilt.
+
+Shadow mode (`control/freeform.py`) reads the sheet to add each command's plain description to the words it matches against. It still only writes a guess to a log. NOT TESTED in the real game.
+
 ## 0.96.275 - Compromised nav beacon
 
 When the system scanner lists a Compromised Navigation Beacon (the journal calls it `$MULTIPLAYER_SCENARIO80_TITLE;`), she warns you once per system. It follows the exploration talk switch, not the law one. NOT TESTED in the real game.
