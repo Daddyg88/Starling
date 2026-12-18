@@ -223,14 +223,28 @@ class Gav18Dec(Watch):
 
     def test_a_payoff_arriving_in_steps_is_not_a_cleaner(self):
         self.state.cleaner_here = True
-        self.watch.on_line("CrimeBountyPayoff")
+        self.watch.on_line("CrimeBountyPayoff", '{"event":"CrimeBountyPayoff","Jurisdictions":[{"Bounty":635000,"Fine":0},{"Bounty":415000,"Fine":0}]}')
         self.now += 1
-        self.spend(500_000)
-        self.now += 12                       # the second step of the same payment, long after the line
-        self.watch.check()
-        self.spend(900_000)
+        self.spend(502_498)
+        self.now += 5
+        self.assertFalse(self.watch.check())
+        self.now += 7
+        self.spend(500_000)                  # the rest of the same payment, 12 s later: still the payoff
         self.assertFalse(self.finish())
         self.assertGreater(self.state.notoriety.level(7), 0)
+
+    def test_a_cleaner_after_a_payoff_is_still_caught(self):
+        """The real case: the payoff paid 1,050,000; 12 s later 979,199 more left, and that was the Record Cleaner."""
+        self.state.cleaner_here = True
+        self.watch.on_line("CrimeBountyPayoff", '{"event":"CrimeBountyPayoff","Jurisdictions":[{"Bounty":635000,"Fine":0},{"Bounty":415000,"Fine":0}]}')
+        self.now += 1
+        self.spend(502_498)
+        self.now += 5
+        self.assertFalse(self.watch.check())
+        self.now += 7
+        self.spend(979_199)
+        self.assertTrue(self.finish())
+        self.assertEqual(self.state.notoriety.level(7), 0)
 
     def test_a_donation_mission_is_not_a_cleaner(self):
         self.watch.on_line("MissionCompleted")

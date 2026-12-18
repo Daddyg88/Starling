@@ -31,6 +31,20 @@ PAYOFF_SECONDS = 60.0            # 0.96.280: a big payoff reaches Status.json in
 BEFORE_SECONDS = 3.0             # a line this long BEFORE the drop also explains it (the game writes lines and Status.json at slightly different times)
 
 
+def _payoff_total(line):
+    """The credits a payoff line paid (bounties and fines of every place in it), or None when it cannot be read."""
+    try:
+        import json
+        data = json.loads(line) if isinstance(line, str) and line.strip() else line
+        places = [p for p in (data or {}).get("Jurisdictions") or [] if isinstance(p, dict)]
+        total = sum(int(p.get("Bounty") or 0) + int(p.get("Fine") or 0) for p in places)
+        if not places:
+            total = int((data or {}).get("Amount") or 0)
+        return total if total > 0 else None
+    except Exception:
+        return None
+
+
 class CleanWatch:
     def __init__(self, state_provider, publish, clock=time.time, timer_factory=threading.Timer, enabled=None):
         self.state_provider = state_provider
@@ -57,10 +71,10 @@ class CleanWatch:
             return
         now = self.clock()
         self._names.append((now, name))
-        if PURCHASE.match(name):
-            self._lines.append(now)
         if PAYOFF.match(name):
-            self._payoffs.append(now)
+            self._payoffs.append([now, _payoff_total(line)])     # a payoff explains only what it paid (see _payoff_explains), not every drop near it
+        elif PURCHASE.match(name):
+            self._lines.append(now)
 
     def on_status(self, state):
         """After every Status.json read."""
@@ -95,7 +109,7 @@ class CleanWatch:
         state = self.state_provider()
         if state is None or getattr(state, "ship_id", None) != ship_id or not ship_is_wanted(state):
             return False                               # you left, swapped ship, or it was cleaned another way meanwhile
-        if any(when - BEFORE_SECONDS <= t <= when + QUIET_SECONDS for t in self._lines) or any(when - PAYOFF_SECONDS <= t <= when + QUIET_SECONDS for t in self._payoffs):
+        if any(when - BEFORE_SECONDS <= t <= when + QUIET_SECONDS for t in self._lines) or self._payoff_explains(when, drop):
             self._report(drop, cleaner, "a purchase line explains it", when)
             return False                               # a journal line explains it: an ordinary purchase
         self._report(drop, cleaner, "no purchase line: she decides it was a Record Cleaner", when)
@@ -105,6 +119,22 @@ class CleanWatch:
         self.publish("ShipCleaned", {"guessed": True, "Cost": drop})
         self.publish("CleanGuess", {"Cost": drop, "CostText": "{:,}".format(drop)})
         return True
+
+    def _payoff_explains(self, when, drop):
+        """A payoff explains credits leaving only up to what it paid. A big payoff reaches the balance in steps (1.05M came as 502,498 and then more), but a LATER, bigger
+        drop than what is left of the payoff is something else: a Record Cleaner (0.96.280, a tester's real clean came 12 s after a payoff)."""
+        for item in self._payoffs:
+            t, total = item
+            if not (when - PAYOFF_SECONDS <= t <= when + QUIET_SECONDS):
+                continue
+            if total is None:
+                if t >= when - BEFORE_SECONDS:                   # an amount she could not read: only a payoff right beside the drop explains it
+                    return True
+                continue
+            if drop <= total + 1000:
+                item[1] = max(0, total - drop)
+                return True
+        return False
 
     def _report(self, drop, cleaner, why, when=None):
         """Every credit drop while docked in a notorious ship goes in the log and in the diagnostics notes, so a missed clean can be explained."""

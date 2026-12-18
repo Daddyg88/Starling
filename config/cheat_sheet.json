@@ -1,6 +1,6 @@
 {
  "_help": "Made by tools/build_cheat_sheet.py: every thing she can do, with one phrase. Do not edit by hand. Shadow mode (control/freeform.py) reads the key-press rows to know what each command is for.",
- "version": "0.96.280",
+ "version": "0.96.281",
  "rows": [
   {
    "section": "Flying The Ship",

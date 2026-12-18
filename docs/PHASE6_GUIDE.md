@@ -2537,6 +2537,10 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.281 - A payoff only explains what it paid
+
+Gav's real Record Cleaner was the SECOND drop (979,199) after a 1,050,000 payoff. 0.96.280 let a payoff explain anything for 60 seconds, which would have hidden it. Now `CleanWatch` reads the payoff line's total (bounty plus fine of every place) and each drop uses it up: 502,498 is explained, the 547,502 left cannot explain 979,199, so that one is the cleaner. A payoff whose total cannot be read only explains a drop right beside it.
+
 ## 0.96.280 - On-foot crimes, split payoffs and donation missions
 
 **On foot.** `journal/notoriety.py` `on_foot_crime()`: a CommitCrime with CrimeType `onFoot_...` (or Status.json on foot) does not mark the ship. The bounty is still real, so she still knows you are wanted.
