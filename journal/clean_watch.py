@@ -24,8 +24,10 @@ MIN_DROP_ELSEWHERE = 1_500
 # opening, a loadout, cargo, statistics) could hide a Record Cleaner. Lines she has no event file for never explain anything (the game's own Record Cleaner
 # line, if it ever writes one, must not hide itself).
 PURCHASE = re.compile(r"^(Buy|Sell|Refuel|Repair|Restock|Pay|Module|Shipyard|MarketBuy|MarketSell|Store|Fetch|Carrier|Crew|NpcCrew|Clear|Engineer|Technology|"
-                      r"CrimeBountyPayoff|FineBounty|MaterialTrade|Transfer|Outfitting|Powerplay|Donate|Rebuy|Contribut|Colonisation|Hire)", re.IGNORECASE)
+                      r"Mission|CrimeBountyPayoff|FineBounty|MaterialTrade|Transfer|Outfitting|Powerplay|Donate|Rebuy|Contribut|Colonisation|Hire)", re.IGNORECASE)
 QUIET_SECONDS = 4.0              # how long she waits for a journal line to explain the spend
+PAYOFF = re.compile(r"^(CrimeBountyPayoff|PayBounties|PayFines)", re.IGNORECASE)
+PAYOFF_SECONDS = 60.0            # 0.96.280: a big payoff reaches Status.json in several steps, so it explains the credits leaving for this long
 BEFORE_SECONDS = 3.0             # a line this long BEFORE the drop also explains it (the game writes lines and Status.json at slightly different times)
 
 
@@ -40,6 +42,7 @@ class CleanWatch:
         self._lines = deque(maxlen=40)               # when the last PURCHASE-like journal lines arrived
         self._names = deque(maxlen=30)               # (when, name) of EVERY journal line, for the diagnostics note
         self.note = None                             # note(dict): where she writes what she saw (journal/law_notes.py), for the diagnostics zip
+        self._payoffs = deque(maxlen=10)             # when a bounty or fine payoff line arrived
         self._pending = None                         # (when, drop, ship_id, cleaner_here)
         self._timer = None
 
@@ -56,6 +59,8 @@ class CleanWatch:
         self._names.append((now, name))
         if PURCHASE.match(name):
             self._lines.append(now)
+        if PAYOFF.match(name):
+            self._payoffs.append(now)
 
     def on_status(self, state):
         """After every Status.json read."""
@@ -90,7 +95,7 @@ class CleanWatch:
         state = self.state_provider()
         if state is None or getattr(state, "ship_id", None) != ship_id or not ship_is_wanted(state):
             return False                               # you left, swapped ship, or it was cleaned another way meanwhile
-        if any(when - BEFORE_SECONDS <= t <= when + QUIET_SECONDS for t in self._lines):
+        if any(when - BEFORE_SECONDS <= t <= when + QUIET_SECONDS for t in self._lines) or any(when - PAYOFF_SECONDS <= t <= when + QUIET_SECONDS for t in self._payoffs):
             self._report(drop, cleaner, "a purchase line explains it", when)
             return False                               # a journal line explains it: an ordinary purchase
         self._report(drop, cleaner, "no purchase line: she decides it was a Record Cleaner", when)

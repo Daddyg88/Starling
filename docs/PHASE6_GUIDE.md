@@ -2537,6 +2537,14 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.280 - On-foot crimes, split payoffs and donation missions
+
+**On foot.** `journal/notoriety.py` `on_foot_crime()`: a CommitCrime with CrimeType `onFoot_...` (or Status.json on foot) does not mark the ship. The bounty is still real, so she still knows you are wanted.
+
+**Split payoff.** A 1,050,000 payoff reached the balance in two steps 12 seconds apart; the second had no line near it and was guessed as a cleaner. `CleanWatch` now keeps CrimeBountyPayoff, PayBounties and PayFines lines for 60 seconds as the explanation.
+
+**Donation mission.** A mission that takes credits (1,075,000) was guessed as a cleaner; `Mission` lines now count as spending.
+
 ## 0.96.279 - Bounty payoffs are not a Record Cleaner, and a longer wait after her name
 
 **What went wrong.** On a stream the credits dropped when the bounty was paid. The journal line for that is `CrimeBountyPayoff`, which the clean watch did not know as a purchase, so she guessed a Record Cleaner and cleared the ship (3 times). Now `CrimeBountyPayoff` counts as spending, like `PayBounties` and `PayFines` already did.

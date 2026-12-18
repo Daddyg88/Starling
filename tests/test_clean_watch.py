@@ -216,3 +216,48 @@ class BountyPayoffIsNotACleaner(unittest.TestCase):
         from journal.clean_watch import PURCHASE
         for name in ("CrimeBountyPayoff", "PayBounties", "PayFines"):
             self.assertTrue(PURCHASE.match(name), name)
+
+
+class Gav18Dec(Watch):
+    """0.96.280: Gav's stream (18 Dec)."""
+
+    def test_a_payoff_arriving_in_steps_is_not_a_cleaner(self):
+        self.state.cleaner_here = True
+        self.watch.on_line("CrimeBountyPayoff")
+        self.now += 1
+        self.spend(500_000)
+        self.now += 12                       # the second step of the same payment, long after the line
+        self.watch.check()
+        self.spend(900_000)
+        self.assertFalse(self.finish())
+        self.assertGreater(self.state.notoriety.level(7), 0)
+
+    def test_a_donation_mission_is_not_a_cleaner(self):
+        self.watch.on_line("MissionCompleted")
+        self.now += 1
+        self.spend(1_075_000)
+        self.assertFalse(self.finish())
+
+    def test_a_silent_spend_with_no_payoff_is_still_a_cleaner(self):
+        self.state.cleaner_here = True
+        self.spend(900_000)
+        self.assertTrue(self.finish())
+
+
+class OnFootCrimes(unittest.TestCase):
+    def test_on_foot_crime_does_not_mark_the_ship(self):
+        from tests.test_law_calls import run
+        foot = {"event": "CommitCrime", "CrimeType": "onFoot_murder", "Jurisdictions": [{"Type": "Faction", "Name": "A", "Bounty": 50000, "Confirmed": True}]}
+        ship = dict(foot, CrimeType="murder")
+        from journal.notoriety import NotoriousShips
+        def go(entry):
+            from core.event_bus import EventBus
+            from events.registry import load_registry
+            from journal.processor import EventProcessor
+            state = GameState(); state.ship_id = 9; state.notoriety = NotoriousShips()
+            EventProcessor(EventBus(), {}, state, load_registry()).handle_entry(entry)
+            return state
+        on = go(foot)
+        self.assertFalse(on.notoriety.has(9))
+        self.assertTrue(on.wanted)               # the bounty itself is real
+        self.assertTrue(go(ship).notoriety.has(9))

@@ -6,7 +6,7 @@ three names are worked out from that list when the game does not write them."""
 
 from events.base_event import BaseEvent
 from core.event_bus import NORMAL
-from journal.notoriety import mark_current_ship
+from journal.notoriety import mark_current_ship, on_foot_crime
 
 
 def _places(entry):
@@ -51,7 +51,8 @@ class CommitCrime(BaseEvent):
         if not _confirmed(entry):
             return                               # not confirmed yet: no notoriety, no bounty. If it is traced to you, CrimeConfirm does it
         credits = sum(_whole(p.get("Bounty")) + _whole(p.get("Fine")) for p in _places(entry)) or _whole(entry.get("Bounty")) + _whole(entry.get("Fine"))
-        mark_current_ship(state, credits)        # notoriety belongs to the ship the crime was done in
+        if not on_foot_crime(entry, state):
+            mark_current_ship(state, credits)    # notoriety belongs to the ship the crime was done in (not for a crime on foot)
         bounty = entry.get("Bounty", 0)
         was_wanted = bool(getattr(state, "wanted", False))
         amount = _whole(bounty) or sum(_whole(p.get("Bounty")) for p in _places(entry))

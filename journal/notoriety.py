@@ -96,6 +96,14 @@ def mark_current_ship(state, amount=0):
         book.mark(getattr(state, "ship_id", None), amount)
 
 
+def on_foot_crime(entry=None, state=None):
+    """True for a crime done on foot (CrimeType onFoot_...) or while Status.json says you are on foot. Those give a bounty or a fine, but the
+    ship has no part in them, so they never add to the ship's notoriety (0.96.280: Gav's on-foot murders turned his ship red)."""
+    if str((entry or {}).get("CrimeType") or "").lower().startswith("onfoot"):
+        return True
+    return bool(state is not None and isinstance(getattr(state, "status_flags2", 0), int) and getattr(state, "status_flags2", 0) & 1)
+
+
 def clear_current_ship(state):
     book = getattr(state, "notoriety", None)
     if book is not None:
