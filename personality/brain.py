@@ -1100,6 +1100,23 @@ class Brain:
                 pass
         return self._say_pool("Brain_NotCleaned" if restored else "Brain_NotCleaned_Fresh", {}, remember=False)
 
+    def _do_notoriety(self, item, found, tidy):
+        """'How notorious is my ship?' Notoriety is never in the journal, so every answer says how sure she is (journal/notoriety.py how_sure):
+        what she counted herself is 'I think', what she only guessed is 'I'm guessing', and with no ship number yet she says she does not know."""
+        from journal.notoriety import how_sure, ship_level
+        state = self._state()
+        sure = how_sure(state)
+        level = ship_level(state)
+        if sure == "unknown":
+            key = "Brain_Noto_Unknown"
+        elif sure == "guess":
+            key = "Brain_Noto_Guess_Marked" if level > 0 else "Brain_Noto_Guess_Clean"
+        elif level > 0:
+            key = "Brain_Noto_Seen"
+        else:
+            key = "Brain_Noto_Clean"
+        return self._say_pool(key, {"level": level}, remember=False)
+
     def _do_cleaned(self, item, found, tidy):
         """'I cleaned my ship': the game writes nothing to the journal when a Record Cleaner works, so this is how she finds out. It ends the
         'being wanted' mood drain for the ship you are flying (journal/notoriety.py)."""

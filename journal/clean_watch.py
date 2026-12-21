@@ -114,7 +114,7 @@ class CleanWatch:
             return False                               # a journal line explains it: an ordinary purchase
         self._report(drop, cleaner, "no purchase line: she decides it was a Record Cleaner", when)
         from journal.notoriety import clear_current_ship
-        clear_current_ship(state)
+        clear_current_ship(state, guess=True)             # 0.96.283: her own guess, so she says 'I think' until you confirm
         log.info("Record Cleaner guessed: %d credits left silently while docked in a notorious ship%s", drop, " at a Record Cleaner station" if cleaner else "")
         self.publish("ShipCleaned", {"guessed": True, "Cost": drop})
         self.publish("CleanGuess", {"Cost": drop, "CostText": "{:,}".format(drop)})

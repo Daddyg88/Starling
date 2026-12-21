@@ -123,6 +123,7 @@ SECTIONS = [
   ("The date", "What's the date?", ("brain", "Brain_Date")),
   ("Ideas for what to do", "What should we do?", ("brain", "Brain_Suggest")),
   ("Tell her you cleaned your ship (the game does not say)", "I cleaned my ship", ("brain", "Brain_Cleaned")),
+  ("Ask how notorious your ship is (she says how sure she is)", "How notorious is my ship?", ("brain", "Brain_Notoriety")),
   ("Tell her it is not clean yet", "My ship is not clean", ("brain", "Brain_NotCleaned")),
  ]),
  ("SHIP FACTS (she knows them offline)",

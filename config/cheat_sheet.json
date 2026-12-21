@@ -1,6 +1,6 @@
 {
  "_help": "Made by tools/build_cheat_sheet.py: every thing she can do, with one phrase. Do not edit by hand. Shadow mode (control/freeform.py) reads the key-press rows to know what each command is for.",
- "version": "0.96.281",
+ "version": "0.96.283",
  "rows": [
   {
    "section": "Flying The Ship",
@@ -1668,6 +1668,12 @@
    "section": "Your Game: Questions She Answers From The Journal",
    "what": "Tell her you cleaned your ship (the game does not say)",
    "say": "I cleaned my ship",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Ask how notorious your ship is (she says how sure she is)",
+   "say": "How notorious is my ship?",
    "id": ""
   },
   {

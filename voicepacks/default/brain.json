@@ -1509,5 +1509,24 @@
  "Brain_NotCleaned_Fresh": [
   "Right, I'll treat the ship as notorious again.",
   "Understood. I'll mark it as notorious."
+ ],
+ "Brain_Noto_Clean": [
+  "I haven't seen a crime in this ship, so I think it's clean.",
+  "Nothing on record that I've seen, so I'd say it's clean. The game doesn't tell me for sure."
+ ],
+ "Brain_Noto_Seen": [
+  "I think it's level {level} out of five. I counted the crimes myself, but the game never tells me, so I could be a little off.",
+  "My count says level {level} of five. It's an estimate, though. Waiting can wear it down and I can't see that."
+ ],
+ "Brain_Noto_Guess_Clean": [
+  "I'm only guessing it's clean. I thought you'd used a Record Cleaner, but nobody confirmed it. Tell me if you did.",
+  "My guess is clean. I never saw the cleaner confirmed, so say so if I've got it wrong."
+ ],
+ "Brain_Noto_Guess_Marked": [
+  "I'm guessing it's level {level} of five. That mark is from an old note, so I'm not certain.",
+  "Probably level {level} of five, but I'm guessing. That mark came from before I counted properly."
+ ],
+ "Brain_Noto_Unknown": [
+  "I don't know which ship we're in yet, so I can't say."
  ]
 }

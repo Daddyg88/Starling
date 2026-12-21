@@ -12,6 +12,9 @@ import time
 log = logging.getLogger("starling.notoriety")
 
 
+GUESSED_KEY = "_guessed"
+
+
 LEVEL_STEPS = (1, 10_000, 100_000, 500_000, 2_000_000)      # points (credits of confirmed bounty and fine) where the level becomes 1, 2, 3, 4, 5
 
 
@@ -32,6 +35,7 @@ class NotoriousShips:
         self.path = path
         self.points = {}
         self.cleared = {}                  # ship id -> (points, when): what a clean wiped, so 'it is not clean' can put it back
+        self.guessed = set()               # 0.96.283: ships whose state is only a GUESS (she guessed a clean from credits, or the mark is from an old list)
         self._load()
 
     @property
@@ -42,10 +46,12 @@ class NotoriousShips:
         try:
             with open(self.path, encoding="utf-8") as handle:
                 raw = json.load(handle)
-            if isinstance(raw, dict):               # 0.96.240 and later: {"ship id": points}
-                self.points = {int(k): max(1, int(v)) for k, v in raw.items() if isinstance(v, (int, float))}
-            else:                                   # before: a plain list of marked ships
+            if isinstance(raw, dict):               # 0.96.240 and later: {"ship id": points}; 0.96.283 adds "_guessed": [ship ids]
+                self.points = {int(k): max(1, int(v)) for k, v in raw.items() if k != GUESSED_KEY and isinstance(v, (int, float))}
+                self.guessed = {int(x) for x in raw.get(GUESSED_KEY, []) if isinstance(x, (int, float))}
+            else:                                   # before: a plain list of marked ships (no amounts, so the levels are only a guess)
                 self.points = {int(x): 1 for x in raw if isinstance(x, (int, float))}
+                self.guessed = set(self.points)
         except Exception:
             self.points = {}
 
@@ -54,7 +60,10 @@ class NotoriousShips:
             return
         try:
             with open(self.path, "w", encoding="utf-8") as handle:
-                json.dump({str(k): v for k, v in sorted(self.points.items())}, handle)
+                data = {str(k): v for k, v in sorted(self.points.items())}
+                if self.guessed:
+                    data[GUESSED_KEY] = sorted(self.guessed)
+                json.dump(data, handle)
         except Exception:
             log.debug("Could not save the notorious ships", exc_info=True)
 
@@ -64,11 +73,17 @@ class NotoriousShips:
             self.points[ship_id] = self.points.get(ship_id, 0) + add
             self._save()
 
-    def clear(self, ship_id, now=None):
+    def clear(self, ship_id, now=None, guess=False):
+        """A clean. guess=True when SHE decided it (from credits leaving); False when the player told her, which makes the ship's state certain."""
         if ship_id in self.points:
             self.cleared[ship_id] = (self.points[ship_id], time.time() if now is None else now)
             del self.points[ship_id]
-            self._save()
+        if isinstance(ship_id, int):
+            if guess:
+                self.guessed.add(ship_id)
+            else:
+                self.guessed.discard(ship_id)
+        self._save()
 
     def undo(self, ship_id, now=None, within=1800.0):
         """Put back what the last clean wiped (within half an hour); else mark the ship at level 1. Returns True when it was the old number."""
@@ -76,6 +91,7 @@ class NotoriousShips:
         old = self.cleared.pop(ship_id, None)
         if old is not None and now - old[1] <= within:
             self.points[ship_id] = old[0]
+            self.guessed.discard(ship_id)                  # you told her: the wrong guess is put right
             self._save()
             return True
         if ship_id not in self.points and isinstance(ship_id, int):
@@ -87,6 +103,13 @@ class NotoriousShips:
 
     def level(self, ship_id):
         return level_for(self.points.get(ship_id, 0))
+
+    def how_sure(self, ship_id):
+        """'guess' (she guessed a clean from credits, or the mark is from an old list), 'seen' (she counted the crimes herself) or 'clean' (no mark,
+        nothing guessed). Even 'seen' is an estimate: the game never writes notoriety, so decay by waiting is invisible to her."""
+        if ship_id in self.guessed:
+            return "guess"
+        return "seen" if ship_id in self.points else "clean"
 
 
 def mark_current_ship(state, amount=0):
@@ -104,10 +127,19 @@ def on_foot_crime(entry=None, state=None):
     return bool(state is not None and isinstance(getattr(state, "status_flags2", 0), int) and getattr(state, "status_flags2", 0) & 1)
 
 
-def clear_current_ship(state):
+def clear_current_ship(state, guess=False):
     book = getattr(state, "notoriety", None)
     if book is not None:
-        book.clear(getattr(state, "ship_id", None))
+        book.clear(getattr(state, "ship_id", None), guess=guess)
+
+
+def how_sure(state):
+    """How sure she is about the ship you fly: 'guess', 'seen', 'clean' or 'unknown' (she has no ship number yet)."""
+    book = getattr(state, "notoriety", None)
+    ship_id = getattr(state, "ship_id", None)
+    if book is None or ship_id is None:
+        return "unknown"
+    return book.how_sure(ship_id)
 
 
 def undo_clean_current_ship(state):

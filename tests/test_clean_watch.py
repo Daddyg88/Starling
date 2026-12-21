@@ -49,6 +49,7 @@ class Watch(unittest.TestCase):
         self.assertEqual(self.state.notoriety.level(7), 0)
         self.assertEqual([n for n, _ in self.sent], ["ShipCleaned", "CleanGuess"])
         self.assertEqual(self.sent[1][1]["CostText"], "2,000")
+        self.assertEqual(self.state.notoriety.how_sure(7), "guess")      # 0.96.283: her own guess is remembered as a guess
 
     def test_a_journal_line_explains_it_away(self):
         self.state.cleaner_here = True

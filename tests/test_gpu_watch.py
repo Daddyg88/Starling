@@ -103,3 +103,31 @@ class ListenerCountersTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PerProgramTests(unittest.TestCase):
+    def test_programs_with_the_same_name_are_added_and_na_is_left_out(self):
+        text = ("1200, C:\\Games\\EliteDangerous64.exe, 4100\n"
+                "3300, C:\\Python312\\python.exe, 900\n"
+                "3400, C:\\Python312\\python.exe, 1000\n"
+                "5000, C:\\obs\\obs64.exe, [N/A]\n")
+        self.assertEqual(gpu_watch.parse_apps(text), {"EliteDangerous64.exe": 4100, "python.exe": 1900})
+
+    def test_text_lists_biggest_first_and_says_so_when_empty(self):
+        self.assertEqual(gpu_watch.apps_text({"a.exe": 100, "b.exe": 900}), "b.exe 900 MB, a.exe 100 MB")
+        self.assertIn("does not say", gpu_watch.apps_text({}))
+        self.assertEqual(gpu_watch.parse_apps(None), {})
+
+    def test_summary_also_logs_memory_by_program(self):
+        clock = Clock()
+
+        def run(command):
+            out = "40, 3000, 8192" if "--query-gpu=utilization.gpu,memory.used,memory.total" in command else "9, x\\python.exe, 1500"
+            return types.SimpleNamespace(returncode=0, stdout=out)
+        watch = GpuWatch(lambda: None, run=run, clock=clock)
+        with self.assertLogs("starling.gpu_watch", "INFO") as seen:
+            watch.step()
+            clock.now = 601.0
+            watch.step()
+        self.assertIn("by program: python.exe 1500 MB", " ".join(seen.output))
+        self.assertEqual(watch.apps, {"python.exe": 1500})

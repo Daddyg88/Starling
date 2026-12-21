@@ -53,7 +53,7 @@ class DataTests(Base):
         self.assertGreater(len(intents), 70)
         special = {"Brain_Why", "Brain_More", "Brain_You", "Brain_Really", "Brain_RiddleReveal", "Brain_Riddle", "Brain_Fact",
                    "Brain_Opinion", "Brain_Suggest", "Brain_Status", "Brain_Wanted", "Brain_Time", "Brain_Date",
-                   "Brain_SellPrice", "Brain_BuyPrice", "Brain_Mined", "Brain_Merit", "Brain_WhyMood", "Brain_Tastes"}
+                   "Brain_SellPrice", "Brain_BuyPrice", "Brain_Notoriety", "Brain_Mined", "Brain_Merit", "Brain_WhyMood", "Brain_Tastes"}
         for item, _patterns in intents:
             key = item["key"]
             if key in special:
@@ -63,7 +63,7 @@ class DataTests(Base):
     def test_placeholders_only_use_known_fields(self):
         known = {"system", "station", "ship", "shipname", "commander", "minutes", "jumps", "distance", "hull", "shields",
                  "time", "period", "date", "result", "sides", "low", "high", "answer", "topic", "total", "best_text", "last", "topics", "x", "X",
-                 "reason", "theme", "likes", "dislikes", "summary", "which", "rank", "credits", "doing", "faction", "pct", "second", "secondpct", "leader", "list", "war", "a", "b", "merits", "session", "controlling", "pstate", "power"}
+                 "reason", "theme", "likes", "dislikes", "summary", "which", "rank", "credits", "doing", "faction", "pct", "second", "secondpct", "leader", "list", "war", "a", "b", "merits", "session", "level", "controlling", "pstate", "power"}
         for key, lines in self.dialogue.lines.items():
             if not key.startswith("Brain_"):
                 continue

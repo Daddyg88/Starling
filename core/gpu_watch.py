@@ -21,6 +21,7 @@ BUSY_READINGS = 3            # ...for this many readings in a row
 MODULES_AFTER = 90.0         # seconds after start: by then listening and her voice have both used the card
 BUSY_REPEAT = 600.0          # one busy line per this many seconds, no more
 QUERY = ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"]
+APPS_QUERY = ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"]
 
 
 def parse(text):
@@ -31,6 +32,30 @@ def parse(text):
         return busy, used, total
     except Exception:
         return None
+
+
+def parse_apps(text):
+    """{program name: memory MB} from nvidia-smi's per-program list (0.96.283). Programs with the same name are added together. Windows often reports
+    '[N/A]' for the memory of a program, and then that program is left out, so an empty answer means 'the driver would not say', not 'nothing uses the card'."""
+    totals = {}
+    for line in (text or "").strip().splitlines():
+        parts = [part.strip() for part in line.split(",")]
+        if len(parts) < 3:
+            continue
+        try:
+            mb = int(float(parts[-1]))
+        except ValueError:
+            continue
+        name = parts[1].replace("\\", "/").rsplit("/", 1)[-1] or "?"
+        totals[name] = totals.get(name, 0) + mb
+    return totals
+
+
+def apps_text(totals):
+    """'EliteDangerous64.exe 4100 MB, python.exe 1900 MB' (biggest first), or a plain note when the driver gave nothing."""
+    if not totals:
+        return "the driver does not say which programs use the card"
+    return ", ".join("%s %d MB" % (name, mb) for name, mb in sorted(totals.items(), key=lambda kv: -kv[1])[:6])
 
 
 def _run(command):
@@ -44,6 +69,7 @@ class GpuWatch:
         self.clock = clock
         self.readings = []                       # busy percents since the last summary line
         self.last = None                         # the newest (busy, used, total)
+        self.apps = {}                           # memory per program at the last summary line (0.96.283)
         self.on_reading = []                     # functions called as f(memory used MB, memory total MB) for every reading (the memory guardian)
         self._streak = 0
         self._busy_said = -BUSY_REPEAT
@@ -72,6 +98,16 @@ class GpuWatch:
             return parse(getattr(done, "stdout", ""))
         except Exception:
             return None
+
+    def read_apps(self):
+        """Memory per program right now ({} when the driver will not say). Asked only when a summary line is written, not every 30 seconds."""
+        try:
+            done = self.run(APPS_QUERY)
+            if getattr(done, "returncode", 1) != 0:
+                return {}
+            return parse_apps(getattr(done, "stdout", ""))
+        except Exception:
+            return {}
 
     def step(self):
         """One reading plus any line that is due. Returns False when there is no NVIDIA card to read (the thread then stops)."""
@@ -103,6 +139,8 @@ class GpuWatch:
             average = sum(self.readings) / len(self.readings)
             log.info("Graphics card, last %.0f min: busy %.0f%% on average, peak %d%%, memory %d of %d MB; %s.",
                      max(1.0, now - self._period_start) / 60.0, average, max(self.readings), self.last[1], self.last[2], self._work_text())
+            self.apps = self.read_apps()
+            log.info("Graphics card memory by program: %s.", apps_text(self.apps))
         self.readings = []
         self._period_start = now
         self._mark = self._listening()

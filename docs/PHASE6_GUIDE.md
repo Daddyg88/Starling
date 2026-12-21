@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.283 - Known versus guessed, and memory by program
+
+- **Notoriety certainty (`journal/notoriety.py`)**: the game never writes a ship's notoriety, so every level is an estimate. `NoriousShips.how_sure(ship)` says `seen` (she counted the crimes), `guess` (CleanWatch guessed a Record Cleaner, or the mark came from the old list file) or `clean`. A guess is saved (key `_guessed` in `data/notorious_ships.json`; older versions ignore nothing important) and stays a guess until you say "I cleaned my ship" or "my ship is not clean".
+- **New question** (`personality/brain.py` `_do_notoriety`, `config/brain_intents.json` `Brain_Notoriety`, lines `Brain_Noto_*` in `voicepacks/default/brain.json`): "how notorious is my ship?", "is my ship clean?", "am I notorious?".
+- **Graphics card by program (`core/gpu_watch.py`)**: every summary line is followed by "Graphics card memory by program: ...". Windows drivers often hide per-program memory; then the line says the driver does not say. It reads, it never changes anything.
+- Not done on purpose: the memory guard (`core/vram_guard.py`) still only steps the chat model down; making it decide from per-program numbers needs a few real logs first.
+
 ## 0.96.282 - Stage 1 housekeeping
 
 Four safe changes, none of which change how she behaves.
