@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.286 - Mishearing repairs, the hint, and the shadow review
+
+- **Repair table (`control/sound_repairs.py`, `config/sound_repairs.json`)**: `{heard: meant}` pairs from real logs, applied at the start of `CommandRunner._run_text`, so the red alert handler, the hack game, the brain and the matcher all see the repaired sentence. Only sentences of 8 words or fewer, whole words only. Tests check every "meant" word is one she knows and that no "heard" side is already a command of its own.
+- **Hint (`stt/hints.py`)**: `COMMAND_WORDS` are appended to the hint her listening model gets (limit 420 -> 520 characters). A test keeps them tied to her real command vocabulary. This is the existing `initial_prompt`; no new setting and no protocol change to the listening worker.
+- **Shadow review (`tools/review_shadow.py`)**: five unique guesses in all the zips. In two the right command was in the list shown ("request docking" was the first option) and the 3B model still answered "none", and "turn off right alert" was matched to the notifications overlay. That is why the repair table does these jobs instead, and why shadow mode stays observe-only until about 30 guesses exist.
+- Not done: automatic joining of split words ("wave point") by sound, because the sound code does not match them; the table covers the known cases.
+
 ## 0.96.285 - Per-event reactions and presets
 
 - **Three choices per event (`core/event_modes.py`)**: setting `events.modes.<EventName>` = `speak` / `quiet` / `ignore`. `journal/processor.py` `_announce` reads it (`processor.modes`, wired in `core/app.py`): ignore = not published, quiet = published with `quiet: true`, which `personality/speaker.py` and the mood engine's `_react` respect (mood still moves, memory and the log still see it). Critical events always speak.

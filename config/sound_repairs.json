@@ -1,0 +1,14 @@
+{
+  "_help": "Words and phrases her listening model gets wrong again and again, and what you really said. Each pair is {heard: meant}. They are only applied to SHORT sentences (8 words or fewer, so a command, never a long chat) and only as whole words. Add your own: the left side is what the log says she heard (lower case, no punctuation).",
+  "repairs": {
+    "right alert": "red alert",
+    "read alert": "red alert",
+    "rid alert": "red alert",
+    "redalut": "red alert",
+    "stocking": "docking",
+    "wave point": "waypoint",
+    "way point": "waypoint",
+    "start heck": "start hack",
+    "learning gear": "landing gear"
+  }
+}

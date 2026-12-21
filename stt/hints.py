@@ -9,7 +9,11 @@ which helps most for accents. It must stay short: Whisper only reads the end of 
 BASE = ("Commander. Elite Dangerous. galaxy map, system map, supercruise, hyperspace, fuel scoop, landing gear, "
         "cargo scoop, hardpoints, heat sink, shield cell, chaff, flight assist, silent running, night vision, "
         "neutron route, plot route, FSS, Void Compass, Felicity Farseer, Caspian Explorer.")
-MAX_CHARS = 420
+# 0.96.286: words from HER OWN commands that the log shows being misheard ("red alert" as "right alert", "docking" as "stocking", "waypoint" as
+# "wave point"). A test checks every word here is one of her command words, so the list cannot drift away from her commands.
+COMMAND_WORDS = ("red alert", "request docking", "waypoint", "subsystem", "hostile", "minimap", "overlay")
+BASE = BASE + " " + ", ".join(COMMAND_WORDS) + "."
+MAX_CHARS = 520
 MAX_PHRASES = 12
 
 

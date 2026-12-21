@@ -17,7 +17,7 @@ import time
 from dataclasses import dataclass
 from typing import List, Optional
 
-from control import easter_eggs
+from control import easter_eggs, sound_repairs
 from control import binds, sender as sender_module
 from control.confirm import Confirmer
 from control.standby import StandBy
@@ -310,6 +310,7 @@ class CommandRunner:
         secret = easter_eggs.rewrite(text)
         if secret is not None:
             text = secret                                  # a private phrase: carry out the ordinary command it stands for
+        text = sound_repairs.apply(text)                   # words the listening model gets wrong again and again (config/sound_repairs.json)
         armed = self.standby.parse_arm(text)
         if armed is not None:
             outcomes = self._standby_arm(armed[0], text, speak, certain=armed[1])
