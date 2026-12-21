@@ -39,9 +39,11 @@ class Matching(unittest.TestCase):
 
 
 class Commands(unittest.TestCase):
-    def run_command(self, phrase, order=ORDER, start=None, locked=True, scan=3, silent=False, drop_lock_at=None):
+    def run_command(self, phrase, order=ORDER, start=None, locked=True, scan=3, silent=False, drop_lock_at=None, previous=False, path=None):
         t = test_macros.MacroTests()
         r = t.build()
+        r.experiment_path = path
+        r.settings.set("subtarget.try_previous", previous)        # the 'Previous first' experiment (0.96.287) has its own tests below
         from control.binds import Keystroke
         r.book.table = dict(r.book.table)                       # a copy: the table is shared by other tests
         r.book.table["CycleNextSubsystem"] = (Keystroke("Key_N"), "")
@@ -179,6 +181,75 @@ class JournalToState(unittest.TestCase):
         self.assertFalse(state.target_locked)
 
 
+
+
+LONG = [("$ext_drive_class2_a_name;", "Drive"), ("$int_hyperdrive_size5_class5_name;", "Frame Shift Drive"), ("$int_lifesupport_size3_class3_name;", "Life Support"),
+        ("$int_powerdistributor_size5_name;", "Power Distributor"), ("$int_shieldgenerator_size6_class5_name;", "Shield Generator"),
+        ("$hpt_beamlaser_gimbal_medium_name;", "Beam Laser"), ("$hpt_beamlaser_gimbal_medium_name;", "Beam Laser"),
+        ("$int_powerplant_size6_class5_name;", "Power Plant")]          # a made-up ship with the power plant at the END of the list
+
+
+class PreviousFirst(unittest.TestCase):
+    """0.96.287: with nothing selected, one Previous Subsystem press first (control/subtarget_experiment.py)."""
+
+    run_command = Commands.run_command
+
+    def test_off_means_only_next_is_used(self):
+        outcome, presses = self.run_command("sub target the power plant", order=LONG, previous=False)
+        self.assertEqual(outcome.status, "done")
+        self.assertNotIn("Key_P", presses)
+        self.assertEqual(len(presses), 8)
+
+    def test_landing_on_the_wanted_part_takes_one_press(self):
+        outcome, presses = self.run_command("sub target the power plant", order=LONG, previous=True)
+        self.assertEqual(outcome.status, "done")
+        self.assertEqual(presses, ["Key_P"])
+
+    def test_landing_elsewhere_carries_on_the_short_way(self):
+        outcome, presses = self.run_command("sub target the shield generator", order=LONG, previous=True)
+        self.assertEqual(outcome.status, "done")
+        self.assertEqual(presses[0], "Key_P")
+        self.assertGreater(len(presses), 1)                     # it carried on with Next presses from where it landed
+
+    def test_not_tried_when_a_part_is_already_selected(self):
+        outcome, presses = self.run_command("sub target the power plant", order=LONG, start=5, previous=True)
+        self.assertEqual(outcome.status, "done")
+        self.assertEqual(presses[0], "Key_N")
+
+    def test_an_unanswered_press_does_not_stop_the_command(self):
+        outcome, presses = self.run_command("sub target the power plant", order=ORDER, silent=True, previous=True)
+        self.assertIn(outcome.status, ("sub_unread", "no_subsystem", "failed", "unclear", "no_target"))
+        self.assertEqual(presses[0], "Key_P")
+
+    def test_every_try_is_written_down_and_summed_up(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from control import subtarget_experiment
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "e.jsonl"
+            self.run_command("sub target the power plant", order=LONG, previous=True, path=path)
+            self.run_command("sub target the engines", order=LONG, previous=True, path=path)
+            rows = [json.loads(line) for line in path.read_text().splitlines()]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["wanted"], "powerplant")
+        self.assertIn("Power Plant", rows[0]["landed_readable"])
+        text = subtarget_experiment.summary(rows)
+        self.assertIn("2 tries", text)
+        self.assertIn("1 times", text)
+        self.assertIn("not yet", text)
+
+    def test_an_unwritable_path_never_stops_a_command(self):
+        outcome, _ = self.run_command("sub target the power plant", order=LONG, previous=True, path="/nonexistent-folder/x.jsonl")
+        self.assertEqual(outcome.status, "done")
+
+    def test_the_switch_exists_with_a_default_and_a_field(self):
+        from core.settings import DEFAULTS
+        self.assertTrue(DEFAULTS["subtarget"]["try_previous"])
+        with open("ui/settings_model.py", encoding="utf-8") as handle:
+            self.assertIn("subtarget.try_previous", handle.read())
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -266,6 +337,7 @@ class PressAhead(unittest.TestCase):
     def run_lagged(self, phrase, order, lag=0.55, start=None, drop_every=0, auto=False):
         t = test_macros.MacroTests()
         r = t.build()
+        r.settings.set("subtarget.try_previous", False)
         r.settings.set("subtarget.press_ahead", True)               # off by default now (0.92.8); these tests are about how it works when on
         from control.binds import Keystroke
         r.book.table = dict(r.book.table)

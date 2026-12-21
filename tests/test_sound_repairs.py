@@ -57,6 +57,28 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class RedAlertWording(unittest.TestCase):
+    """'turn off red alert' used to count as ON, so a repaired 'turn off right alert' would have switched it ON (0.96.287)."""
+
+    def kind(self, text):
+        from core.red_alert import ON, OFF, clean
+        said = clean(text)
+        return "off" if OFF.search(said) else ("on" if ON.search(said) else "none")
+
+    def test_every_way_of_turning_it_off(self):
+        for text in ("turn off red alert", "turn off the red alert", "switch off red alert", "switch red alert off", "stop red alert",
+                     "red alert off", "cancel red alert", "stand down", "no more red alert"):
+            self.assertEqual(self.kind(text), "off", text)
+
+    def test_ways_of_turning_it_on_still_work(self):
+        for text in ("red alert", "turn on red alert", "engage red alert", "battle stations", "action stations"):
+            self.assertEqual(self.kind(text), "on", text)
+
+    def test_the_heard_wrong_sentence_ends_up_off(self):
+        self.assertEqual(self.kind(sound_repairs.apply("Turn off right alert.")), "off")
+        self.assertEqual(self.kind(sound_repairs.apply("Right alert.")), "on")
+
+
 class ShadowReview(unittest.TestCase):
     def test_the_review_counts_once_and_says_when_it_is_too_early(self):
         import tempfile

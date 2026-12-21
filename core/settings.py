@@ -76,7 +76,8 @@ DEFAULTS = {
                "fav6": "musgravite", "fav7": "serendibite", "fav8": "grandidierite", "fav9": "alexandrite", "fav10": "rhodplumsite"},
     "quiz": {"enabled": True},
     "chitchat": {"enabled": True, "frequency": "normal", "notice": True, "world": True},
-    "subtarget": {"press_ahead": False},
+    "controls": {"status_waits": True},      # 0.96.287: wait for Status.json to show the screen change instead of a fixed time
+    "subtarget": {"press_ahead": False, "try_previous": True},
     "red_alert": {"minutes": 30, "banner": True, "size": "Medium", "combat_mode": True, "auto_power_plant": True},
     "hack": {"enabled": True, "announce": True, "overlay": True, "position": "Left", "size": "Medium", "sound": "Normal", "minutes": 10, "next_target": True, "mood": True},
     "memory": {"enabled": True, "recall_at_login": True, "habits": True, "window_geometry": ""},

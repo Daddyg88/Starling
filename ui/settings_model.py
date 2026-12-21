@@ -319,6 +319,10 @@ def build_pages(mic_lister=None, pack_folder=None):
                   help="Ship names, bounties, wanted targets, interdictions, wings and kills. Off = quiet, but safety warnings (under attack, shields, heat, hull) are never silenced"),
             Field("subtarget.press_ahead", "Sub targeting: press ahead on big ships", "toggle",
                   help="OFF by default since 0.92.8: in Benny's real game the game ignored most quick presses, so she overshot the part. On = on a ship with many weapons she presses Next Subsystem quickly without waiting for each answer, then steps back. Off = one careful press at a time, which stops exactly on the part. Press-ahead also uses your Previous Subsystem key if you have one set"),
+            Field("controls.status_waits", "Controls: wait for the game's screen change, not a fixed time", "toggle",
+                  help="After backing out of a screen or reopening a panel she now watches Status.json and carries on the moment the screen has changed (with a short minimum wait). Saves up to a second per step. Off = the old fixed waits. If Status.json cannot be read she always uses the old waits."),
+            Field("subtarget.try_previous", "Sub targeting: try Previous Subsystem first (experiment)", "toggle",
+                  help="When no part is selected yet she presses Previous Subsystem ONCE first, because the game's list wraps round and the part you want may be near the end. It costs one key press if it does not help. Every try is written down (data/subtarget_experiment.jsonl, sent only in a diagnostics zip you send) so we can see whether it is worth keeping."),
             Field("combat_assist.pips", "Combat: pips to weapons while I fire", "toggle",
                   help="While your hardpoints are out she puts the pips in weapons when you hold a fire button, and back to systems and engines when you let go. Uses your Primary/Secondary fire buttons from Elite"),
             Field("combat_assist.pips_analysis", "Combat: also in analysis mode while mining (mining lasers)", "toggle",
@@ -787,7 +791,7 @@ streaming.pin_obs streaming.intro_wait streaming.chime_gap hologram.flicker holo
 hologram.talk_bounce hologram.idle_wait hologram.talk_motion hologram.turn hologram.mouth_open hologram.obs_capture hologram.power_down
 llm.fast_start llm.keep_loaded personality.keep_points personality.mood_random_minutes personality.custom_pet_names messages.npc
 messages.channels chitchat.notice chitchat.world personality.aussie_slang brain.thinking_lines app.log_level""".split())
-NEW_KEYS = frozenset("""quiz.enabled commands.freeform_shadow stt.worker tts.worker personality.tastes personality.judgement personality.law_calls personality.activity_guess personality.bgs_calls personality.powerplay_calls personality.clean_guess bgs.my_faction streaming.share_carrier llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
+NEW_KEYS = frozenset("""controls.status_waits subtarget.try_previous quiz.enabled commands.freeform_shadow stt.worker tts.worker personality.tastes personality.judgement personality.law_calls personality.activity_guess personality.bgs_calls personality.powerplay_calls personality.clean_guess bgs.my_faction streaming.share_carrier llm.situation gpu.guard gpu.gentle gpu.limit_percent llm.use_gpu llm.keep_loaded streaming.pin_overlay streaming.pin_replies streaming.pin_size streaming.pin_obs
 hologram.ai_colour speech.quiet_minutes stt.wake_interrupts llm.max_sentences llm.banter overlay.hide_on_screens""".split())
 
 

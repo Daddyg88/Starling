@@ -101,6 +101,12 @@ def make_bundle(settings_path, logs_dir, data_dir, version, target_dir, commande
                 bundle.write(shadow, "freeform_shadow.jsonl")
         except OSError:
             pass
+        try:                                                  # the sub-target experiment (0.96.287): where one Previous Subsystem press lands from nothing
+            tries = Path(data_dir) / "subtarget_experiment.jsonl"
+            if tries.exists() and tries.stat().st_size < 400_000:
+                bundle.write(tries, "subtarget_experiment.jsonl")
+        except OSError:
+            pass
         try:                                                  # what Law and Disorder writes in the journal (0.96.274): so the missing law features can be built on facts
             notes = Path(data_dir) / "law_notes.jsonl"
             if notes.exists() and notes.stat().st_size < 1_500_000:

@@ -584,6 +584,7 @@ class App:
                 self.commands.add_helper(self.quiz, first=True)
             except Exception:
                 self.log.exception("The quiz could not start")
+            self.commands.experiment_path = paths.DATA_DIR / "subtarget_experiment.jsonl"       # sub-target experiment (0.96.287)
             try:                                              # shadow mode (0.96.268): she guesses what you meant by a sentence she missed, and only writes it down
                 from control.freeform import Freeform
                 self.freeform = Freeform(self.settings, self.llm, self.commands.matcher, paths.DATA_DIR / "freeform_shadow.jsonl")

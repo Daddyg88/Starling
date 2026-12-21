@@ -124,6 +124,7 @@ class CommandRunner:
         self.standby = StandBy(clock)           # "stand by for ... mark" (control/standby.py)
         self.quiz = None                        # personality/quiz.py: while a question is open, an answer needs no wake word (set by the app)
         self.trainer = None                     # stt/training.py: 'teach me your voice' (set by the app)
+        self.experiment_path = None             # data/subtarget_experiment.jsonl: where the 'Previous first' tries are written (set by the app)
         self.freeform = None                    # control/freeform.py: shadow-mode guesses for sentences she could not match (set by the app)
         self._last = {}
         self._clash_warned = set()
@@ -568,6 +569,27 @@ class CommandRunner:
         custom = (self.settings.get("macros", {}) or {}).get(command.id)
         return custom if isinstance(custom, list) and custom else list(command.macro)
 
+    def _wait_for_gui(self, done, longest, floor):
+        """Waits for the game to show the screen change that Status.json reports (0.96.287), instead of a fixed wait.
+        Always waits at least `floor` seconds (the game needs a moment to finish drawing), then looks every 0.05 s and stops as soon as
+        done(gui_focus) is true; never longer than `longest`. When Status.json cannot be read, or the switch is off, it waits the whole old time.
+        Returns the gui focus afterwards."""
+        if not self.settings.get("controls.status_waits", True) or self._gui_focus() == "?":
+            self.sleep(longest)
+            return self._gui_focus()
+        waited = floor
+        self.sleep(floor)
+        gui = self._gui_focus()
+        while waited < longest and gui != "?" and not done(gui):
+            self.sleep(0.05)
+            waited += 0.05
+            gui = self._gui_focus()
+        if gui == "?":
+            self.sleep(max(0.0, longest - waited))                # Status.json went unreadable in between: finish the old wait
+        elif waited < longest - 0.1:
+            log.debug("Status wait: the screen settled after %.2f s instead of %.2f s", waited, longest)
+        return gui
+
     def _gui_focus(self):
         state = self.state_provider()
         return getattr(state, "gui_focus", "?") if state is not None and getattr(state, "status_seen", False) else "?"
@@ -741,8 +763,8 @@ class CommandRunner:
                     if problem:
                         status = SEND_FAILURE_STATUS.get(problem, "failed")
                         return Outcome(status, text, command, intent, detail=self._explain(status, command))
-                    self.sleep(0.45)
-                    gui = self._gui_focus()
+                    shown = gui
+                    gui = self._wait_for_gui(lambda g, shown=shown: g != shown, 0.45, 0.2)       # it changed screen (or the old 0.45 s are up)
                     if gui == "?":
                         break                                  # Status.json unreadable: one press, as a plain Back would
                 continue
@@ -790,7 +812,7 @@ class CommandRunner:
                     if problem:
                         status = SEND_FAILURE_STATUS.get(problem, "failed")
                         return Outcome(status, text, command, intent, detail=self._explain(status, command))
-                    self.sleep(1.6)
+                    self._wait_for_gui(lambda g: g != 0, 1.6, 0.5)                                # the panel is up (or the old 1.6 s are up)
                     trace.append("reopened>gui%s" % self._gui_focus())
                 continue
             if step[0] in ("hold", "literal"):
@@ -901,6 +923,9 @@ class CommandRunner:
         if right_one():
             trace.append("sub>already")
             return None
+        tried, problem = self._previous_first(key, state, strokes, pressed, trace)
+        if tried in ("right", "stop"):
+            return problem                                          # landed on it, or a key problem / lost target (already recorded)
         seen = [state.target_subsystem] if state.target_subsystem else []
         action = "CycleNextSubsystem"
         way = subsystems.shorter_way(subsystems.which(state.target_subsystem, state.target_subsystem_readable), key)
@@ -972,6 +997,43 @@ class CommandRunner:
         trace.append("sub>none")
         self._role_status = "no_subsystem"
         return None
+
+    def _previous_first(self, key, state, strokes, pressed, trace):
+        """The experiment in control/subtarget_experiment.py: with nothing selected, ONE press of Previous Subsystem first, and write down where it lands.
+        Returns (what happened, sender problem): "skip" (not tried), "continue" (tried, carry on with the normal walk from wherever it landed),
+        "right" (it landed on the wanted part) or "stop" (the key failed or the target was lost)."""
+        from control import subtarget_experiment, subsystems
+        try:
+            back, _why = self.book.lookup("CyclePreviousSubsystem")
+        except Exception:
+            back = None
+        if not subtarget_experiment.wanted(state, self.settings, back is not None):
+            return "skip", None
+        before = state.target_seq
+        problem = self.sender.send(back, hold=0.1)
+        pressed.append("CyclePreviousSubsystem")
+        if problem:
+            return "stop", problem
+        started = time.monotonic()
+        for _ in range(40):
+            self.sleep(0.05)
+            if state.target_seq != before or not state.target_locked:
+                break
+        seconds = time.monotonic() - started
+        answered = state.target_seq != before
+        subtarget_experiment.record(getattr(self, "experiment_path", None), key, state.target_subsystem, state.target_subsystem_readable, seconds,
+                                    ship=getattr(state, "ship_model", None), answered=answered)
+        log.info("Sub target experiment: Previous from nothing %s %r (%r) after %.2f s; wanted %s",
+                 "landed on" if answered else "got no answer, still", state.target_subsystem_readable or state.target_subsystem or "nothing",
+                 state.target_subsystem, seconds, key)
+        if not state.target_locked:
+            self._role_status = "no_target"
+            return "stop", None
+        if answered and subsystems.matches(key, state.target_subsystem, state.target_subsystem_readable):
+            trace.append("sub>prev1")
+            return "right", None
+        trace.append("sub>prev1>%s" % ((state.target_subsystem or "none") if answered else "unanswered"))
+        return "continue", None
 
     FAST_HOLD = 0.06                  # press ahead: how long each key is held, then a short pause (about 0.18 s per press instead of 0.6)
     FAST_STEPS = 3
@@ -1391,8 +1453,7 @@ class CommandRunner:
             problem = press("UI_Back")
             if problem:
                 return problem
-            self.sleep(1.2)
-            gui = self._gui_focus()
+            gui = self._wait_for_gui(lambda g: g not in (5, 6, 7, 8, 9, 10, 11), 1.2, 0.4)    # the full screen is gone (or the old 1.2 s are up)
             trace.append("back>gui%s" % gui)
             if gui in (5, 6, 7, 8, 9, 10, 11):
                 log.warning("Panel: the screen (gui %s) would not close, so she did not press more keys.", gui)

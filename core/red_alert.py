@@ -14,7 +14,11 @@ from core.logger import get_logger
 _dbg = get_logger("red_alert")
 
 ON = re.compile(r"\b(?:red alert|battle stations|action stations)\b")
-OFF = re.compile(r"\b(?:stand down|all clear|stand easy|cancel red alert|end red alert|red alert (?:off|over|cancelled|canceled|ended|finished|clear))\b")
+# 0.96.287: "turn off red alert" used to count as ON (the words "red alert" are in it). Every "off" way of saying it is listed here, and OFF is checked first.
+OFF = re.compile(r"\b(?:stand down|all clear|stand easy|(?:cancel|end|stop|drop|disable|deactivate|kill) (?:the )?red alert|"
+                 r"(?:turn|switch|shut|put|power|take) (?:the )?(?:red alert )?(?:off|down)(?: the)? red alert|"
+                 r"(?:turn|switch|shut|put|power|take) red alert (?:off|down)|no more red alert|"
+                 r"red alert (?:off|over|cancelled|canceled|ended|finished|clear|down|stop|stopped))\b")
 
 
 def clean(text):

@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.287 - Red alert wording, the sub-target experiment and Status waits
+
+- **Red alert OFF (`core/red_alert.py`)**: the OFF pattern now covers "turn off / switch off / stop / cancel ... red alert" and "red alert off". Before, only a few exact phrases counted, and "turn off red alert" matched ON. OFF is checked first. This fixes a trap the repair table would have created.
+- **Experiment (`control/subtarget_experiment.py`, `CommandRunner._previous_first`)**: with no part selected and a Previous Subsystem key bound, one Previous press, a journal wait (same 0.05 s polling), a line in `data/subtarget_experiment.jsonl`, then the normal walk from wherever it landed. `tools/review_subtarget.py` sums it up (how often Previous lands straight on the wanted part, and where). It never rewrites bindings. Setting `subtarget.try_previous` (default on). Existing sub-target tests turn it off so they keep testing the Next-only walk.
+- **Status waits (`CommandRunner._wait_for_gui`)**: three fixed waits (after UI_Back 0.45 s, after reopening a panel 1.6 s, after backing out of a full screen 1.2 s) now stop early once GuiFocus shows the change, with a floor (0.2 / 0.5 / 0.4 s). Unreadable Status.json or the switch off (`controls.status_waits`) = the old fixed wait. Most of her other waits already used GuiFocus; the 0.5 to 0.6 s per sub-target press is the game's journal lag and no flag can shorten it.
+- Left alone on purpose: the panel slide-in wait (no flag shows it), blind panel tab counting, and the press-ahead mode.
+
 ## 0.96.286 - Mishearing repairs, the hint, and the shadow review
 
 - **Repair table (`control/sound_repairs.py`, `config/sound_repairs.json`)**: `{heard: meant}` pairs from real logs, applied at the start of `CommandRunner._run_text`, so the red alert handler, the hack game, the brain and the matcher all see the repaired sentence. Only sentences of 8 words or fewer, whole words only. Tests check every "meant" word is one she knows and that no "heard" side is already a command of its own.
