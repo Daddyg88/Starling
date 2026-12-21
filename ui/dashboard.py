@@ -15,10 +15,13 @@ from core.identity import assistant_name
 from core.logger import get_logger
 from ui import portraits, setup_check, ship_pictures
 from ui import theme as T
+from ui.lazy_rows import DELAY_MS, LazyRows
 from ui.settings_model import SECTION_OF, SettingsModel
 from ui.status import EventFeed, GUIDE_URL, collect_status, guide_box, header_data, home_data
 
 log = get_logger("dashboard")
+
+LAZY_PAGES = {"reactions"}          # pages with hundreds of rows: built when first opened, not before the window shows (0.96.288)
 
 TEST_LINES = [
     "Systems check complete. I can hear myself, and I sound fantastic.",
@@ -54,6 +57,7 @@ class Dashboard:
         self.nav_buttons = {}
         self._advanced = {}               # model page id -> function that opens/closes its Advanced section
         self._advanced_keys = {}          # model page id -> keys under that Advanced section
+        self._lazy = {}                   # long pages (page id -> LazyRows) that fill in when first opened, not at start-up
         self.current = None
         self._status_labels = []
         self._home_signature = None
@@ -822,10 +826,44 @@ class Dashboard:
         frame = ctk.CTkScrollableFrame(self.area, fg_color=T.BG, corner_radius=0)
         frame.grid_columnconfigure(0, weight=1)
         self.page_frames[page.id] = frame
+        if page.id in LAZY_PAGES and not any(child.parent == page.id for child in self.model.pages):
+            self._prepare_lazy(frame, page)              # a page with 200+ rows: filled in when it is first opened
+            return
         row = self._build_section(frame, page, 0, heading=False)
         for child in self.model.pages:
             if child.parent == page.id:
                 row = self._build_section(frame, child, row, heading=True)
+
+    def _prepare_lazy(self, frame, page):
+        """A long page (What she reacts to, 200+ rows). Only its heading and empty card are made now; the rows are made when you open it,
+        a few at a time, so the dashboard window opens straight away (0.96.288)."""
+        ctk = self.ctk
+        ctk.CTkLabel(frame, text=page.blurb, font=self._font(), text_color=T.MUTED, anchor="w", justify="left",
+                     wraplength=720).grid(row=0, column=0, sticky="w", pady=(0, 12))
+        card = self._card(frame)
+        card.grid(row=1, column=0, sticky="ew")
+        card.grid_columnconfigure(0, weight=1)
+        note = ctk.CTkLabel(frame, text="Opening the list...", font=self._font(T.SMALL_SIZE), text_color=T.MUTED, anchor="w")
+        note.grid(row=2, column=0, sticky="w", pady=(8, 0))
+
+        def done():
+            try:
+                note.destroy()
+            except Exception:
+                log.debug("ignored error removing the loading note", exc_info=True)
+
+        self._lazy[page.id] = LazyRows(page.fields, lambda index, field: self._build_field(card, index, field),
+                                       lambda step: self.root.after(DELAY_MS, step), on_done=done)
+
+    def _open_lazy(self, page_id, everything=False):
+        """Starts filling a long page (the first time it is shown). everything=True builds every row now (for scrolling to one)."""
+        rows = self._lazy.get(page_id)
+        if rows is None:
+            return
+        if everything:
+            rows.finish()
+        else:
+            rows.start()
 
     def _build_advanced(self, frame, page, fields, row):
         """A collapsed 'Advanced' button under the page's everyday switches: timings, thresholds and things you rarely change."""
@@ -1224,6 +1262,18 @@ class Dashboard:
                 entry.delete(0, "end")
                 entry.insert(0, wanted)
 
+    @staticmethod
+    def _rewrap(labels, card_width):
+        """Sets the wrap width of a card's explanation labels, only when it really changed."""
+        try:
+            wrap = max(240, int(card_width) - 340)
+        except (TypeError, ValueError):
+            return
+        for label in labels:
+            if getattr(label, "_starling_wrap", None) != wrap:
+                label._starling_wrap = wrap
+                label.configure(wraplength=wrap)
+
     def _build_field(self, card, row, field):
         ctk = self.ctk
         left = ctk.CTkFrame(card, fg_color="transparent")
@@ -1237,8 +1287,13 @@ class Dashboard:
         if note.strip():
             help_label = ctk.CTkLabel(left, text=note.strip(), font=self._font(T.SMALL_SIZE), text_color=T.MUTED, anchor="w", justify="left", wraplength=560)
             help_label.pack(anchor="w")
-            # the explanation wraps to the room there is (the switch or menu on the right takes about 340 pixels), instead of being cut off
-            card.bind("<Configure>", lambda e, w=help_label: w.configure(wraplength=max(240, e.width - 340)), add="+")
+            # the explanation wraps to the room there is (the switch or menu on the right takes about 340 pixels), instead of being cut off.
+            # One resize watcher per card (it used to be one per row, which made a 200-row page crawl) and a label is only touched when its width changes.
+            helps = getattr(card, "_starling_helps", None)
+            if helps is None:
+                helps = card._starling_helps = []
+                card.bind("<Configure>", lambda e, h=helps: self._rewrap(h, e.width), add="+")
+            helps.append(help_label)
 
         if field.kind == "choice":
             menu = ctk.CTkOptionMenu(card, values=self.model.labels(field), width=260, font=self._font(),
@@ -1726,6 +1781,7 @@ class Dashboard:
                 self.nav_buttons[self.current].configure(fg_color="transparent", text_color=T.MUTED, border_color=T.BORDER_GLOW)
         self.current = page_id
         self.page_frames[page_id].grid(row=0, column=0, sticky="nsew")
+        self._open_lazy(page_id)
         if page_id in self.nav_buttons:
             self.nav_buttons[page_id].configure(fg_color=T.PANEL, text_color=T.ACCENT, border_color=T.ACCENT)
         if page_id == "home":
@@ -1786,6 +1842,7 @@ class Dashboard:
     def goto_field(self, owner, page, field):
         """Opens the page that holds a setting (and its Advanced section if it is in there) and scrolls to it."""
         self.show(owner)
+        self._open_lazy(owner, everything=True)
         try:
             if field.advanced and page.id in self._advanced:
                 self._advanced[page.id](True)

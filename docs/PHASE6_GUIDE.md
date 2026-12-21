@@ -2537,6 +2537,19 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.288 - The dashboard opens straight away again
+
+**What went wrong:** after the update to 0.96.287 (which also carries 0.96.282 to 0.96.286) the dashboard window did not appear. She still spoke, listened and answered, so it looked as if she had half started. Starting her a second time showed "Starling is already running", which was true but confusing.
+
+**Why:** the dashboard used to build every settings page BEFORE it showed its window. The 'What she reacts to' page (added in 0.96.285) has more than 200 rows, and each row is several window pieces. On a slower computer that kept the window hidden for minutes. Her logs showed no error at all, only that the usual window lines were missing.
+
+**The fix:**
+- That page is now made when you first open it, twelve rows at a time with a short pause between, so the window stays responsive. The code is `ui/lazy_rows.py`, and it is also used when you search for a setting on that page (the rows are all built first, then it scrolls).
+- Each card used to watch for window resizes once per row. It now watches once per card and only changes a label when its width really changed.
+- Other pages are built as before.
+
+**To test (NOT TESTED in the real game):** start her; the dashboard should open within a few seconds. Click 'What she reacts to': it should fill in over a second or two. Change one choice, press Save settings, restart, and check it stuck. If the window is still missing, send `logs/starling.log` and `dashboard_output.txt` again.
+
 ## 0.96.287 - Red alert wording, the sub-target experiment and Status waits
 
 - **Red alert OFF (`core/red_alert.py`)**: the OFF pattern now covers "turn off / switch off / stop / cancel ... red alert" and "red alert off". Before, only a few exact phrases counted, and "turn off red alert" matched ON. OFF is checked first. This fixes a trap the repair table would have created.
