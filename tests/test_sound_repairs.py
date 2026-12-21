@@ -78,6 +78,11 @@ class RedAlertWording(unittest.TestCase):
         self.assertEqual(self.kind(sound_repairs.apply("Turn off right alert.")), "off")
         self.assertEqual(self.kind(sound_repairs.apply("Right alert.")), "on")
 
+    def test_stuns_down_is_heard_as_stand_down(self):
+        """A real mishearing (21 Dec): 'stuns down' made her ask 'Did you mean stand down?' and then a 'yes' retracted the weapons instead."""
+        self.assertEqual(sound_repairs.apply("Stuns down."), "stand down.")
+        self.assertEqual(self.kind(sound_repairs.apply("Stuns down.")), "off")
+
 
 class ShadowReview(unittest.TestCase):
     def test_the_review_counts_once_and_says_when_it_is_too_early(self):

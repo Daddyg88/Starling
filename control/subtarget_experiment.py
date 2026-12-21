@@ -7,7 +7,7 @@ to the END of the list? The earlier logs (91 cycles) show the power plant was th
 She cannot know without trying, so she tries it: one Previous press from "nothing selected", writes down where it landed, and then carries on
 normally from there (the walk picks the shorter way round from wherever she is). It costs one extra key press when it does not help. Every try is
 written to data/subtarget_experiment.jsonl (it goes into the diagnostics zip) and summed up by tools/review_subtarget.py.
-It can be switched off (setting subtarget.try_previous). It never touches key bindings: it only presses the Previous Subsystem key you already bound."""
+It is OFF by default since 0.96.289: the first real run (12 tries) always landed on the FSD Interdictor, which never helps, and cost about 0.6 s each time. Switch it on with the setting subtarget.try_previous. It never touches key bindings: it only presses the Previous Subsystem key you already bound."""
 import json
 import time
 from datetime import datetime
@@ -20,7 +20,7 @@ log = get_logger("subtarget_experiment")
 def wanted(state, settings, has_previous_key, auto_run=False):
     """True when the experiment should run: switched on, a Previous key is bound, and nothing is selected yet."""
     try:
-        if not settings.get("subtarget.try_previous", True) or not has_previous_key:
+        if not settings.get("subtarget.try_previous", False) or not has_previous_key:
             return False
     except Exception:
         return False

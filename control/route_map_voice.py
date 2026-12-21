@@ -7,6 +7,9 @@ import re
 
 _TOPIC = r"(?:route|neutron|plotter|plotted|navigation|nav)"
 _THING = r"(?:map|maps|overlay|over lay|display|panel|window|picture)"
+# "navigation panel / nav tab / navigation page" = the game's own Navigation tab on the left panel. The overlay only answers to
+# "route map", "navigation overlay", "nav map" and so on (0.96.289: "open the navigation panel" used to be swallowed here and press nothing).
+_GAME_NAV_TAB = re.compile(r"\b(?:navigation|nav)\s+(?:panel|tab|page|screen)\b")
 _HIDE = re.compile(r"\b(?:hide|hidden|closed|close|closing|remove|dismiss|clear|get rid of|turn off|switch off|disable)\b.*\b%s\b.*\b%s\b" % (_TOPIC, _THING))
 _SHOW = re.compile(r"\b(?:show|open|opened|bring up|display|turn on|switch on|enable|put up)\b.*\b%s\b.*\b%s\b" % (_TOPIC, _THING))
 
@@ -23,6 +26,8 @@ class RouteMapVoice:
             return None
         if "galaxy map" in said or "system map" in said:
             return None                           # those are the game's own screens
+        if _GAME_NAV_TAB.search(said):
+            return None                           # "open the navigation panel" is the game's left-panel tab (the Navigation tab), not this overlay
         hide = _HIDE.search(said)
         show = _SHOW.search(said)
         if not (hide or show):

@@ -245,7 +245,7 @@ class PreviousFirst(unittest.TestCase):
 
     def test_the_switch_exists_with_a_default_and_a_field(self):
         from core.settings import DEFAULTS
-        self.assertTrue(DEFAULTS["subtarget"]["try_previous"])
+        self.assertFalse(DEFAULTS["subtarget"]["try_previous"])        # off since 0.96.289: the real run showed no gain
         with open("ui/settings_model.py", encoding="utf-8") as handle:
             self.assertIn("subtarget.try_previous", handle.read())
 

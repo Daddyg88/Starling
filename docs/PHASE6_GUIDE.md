@@ -2537,6 +2537,18 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.289 - Fixes from a real evening (navigation panel, stand down, the sub-target experiment)
+
+**What the zip showed:** the dashboard fix worked (the zip was made on 0.96.288). Red alert on and off, stand down, cancel red alert, battle stations and red alert off all behaved. Carrier, notoriety, clean-ship, ship-finder and community-goal answers all spoke (several honestly said they had not seen the data yet).
+
+**Fixed:**
+- "Open the navigation panel" answered "Route map up" and pressed nothing. The route-map overlay helper treated "navigation" plus "panel" as its own. Now "navigation/nav panel/tab/page/screen" is left to the game command (the Navigation tab), and "route map", "navigation overlay", "nav map" still control the overlay.
+- "Stuns down" (heard instead of "stand down") made her ask "Did you mean stand down?", and the "yes" then ran retract weapons ("already retracted"). The mishearing is now in the repair table.
+
+**The sub-target experiment, result:** 12 tries, and Previous Subsystem from "nothing selected" landed on the FSD Interdictor every time, in 0.5 to 0.6 seconds. That part is not in her list of parts, so she then walked forward as before (6 to 12 seconds when it worked; the order of parts differs by ship, and the power plant came 8 to 16 presses after the Interdictor). It never helped and cost about 0.6 s, so it is now OFF by default (`subtarget.try_previous`). The time per press (about 0.65 s) is the game's journal lag.
+
+**To test (NOT TESTED in the real game):** say "open the navigation panel" (the left panel should open on Navigation); say "show the route map" and "hide the route map" (the overlay still works); say "stuns down" with red alert on.
+
 ## 0.96.288 - The dashboard opens straight away again
 
 **What went wrong:** after the update to 0.96.287 (which also carries 0.96.282 to 0.96.286) the dashboard window did not appear. She still spoke, listened and answered, so it looked as if she had half started. Starting her a second time showed "Starling is already running", which was true but confusing.

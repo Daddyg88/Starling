@@ -145,6 +145,24 @@ class Voice(unittest.TestCase):
         for text in ("open the galaxy map", "show me the route on the galaxy map", "plot a neutron route", "clear the route", "hide the bio overlay"):
             self.assertIsNone(v.try_handle(text), text)
 
+    def test_the_games_navigation_panel_is_not_the_overlay(self):
+        """0.96.289: a real run showed 'open the navigation panel' answered with 'Route map up' and nothing pressed. That is the game's own
+        Navigation tab on the left panel (the command panel_navigation), so the overlay helper must leave it alone."""
+        state = GameState()
+        v = RouteMapVoice(lambda: state, None)
+        for text in ("open the navigation panel", "open navigation panel", "open the nav panel", "open the navigation tab", "show the navigation page",
+                     "close the navigation panel", "navigation panel"):
+            self.assertIsNone(v.try_handle(text), text)
+        self.assertFalse(state.route_map_hidden)
+        # the overlay words still work
+        for text in ("hide the route map", "hide the navigation overlay", "show the nav map"):
+            self.assertTrue(v.try_handle(text), text)
+
+    def test_the_command_matcher_gets_the_navigation_panel(self):
+        from control.matcher import Matcher
+        found = Matcher().match("open the navigation panel")
+        self.assertEqual(found.command.id, "panel_navigation")
+
     def test_lines_exist(self):
         import json
         data = json.load(open("voicepacks/default/routemap.json", encoding="utf-8"))
