@@ -90,6 +90,11 @@ class DashboardOpensFastTests(unittest.TestCase):
         sys.modules["customtkinter"] = fake
         self.addCleanup(lambda: sys.modules.pop("customtkinter", None) if self.saved is None
                         else sys.modules.__setitem__("customtkinter", self.saved))
+        self.saved_tk = sys.modules.get("tkinter")
+        self.tk = mock.MagicMock()
+        sys.modules["tkinter"] = self.tk                      # the light rows use plain tkinter widgets
+        self.addCleanup(lambda: sys.modules.pop("tkinter", None) if self.saved_tk is None
+                        else sys.modules.__setitem__("tkinter", self.saved_tk))
         import ui.dashboard as dashboard
         importlib.reload(dashboard)
         self.dashboard = dashboard
@@ -140,6 +145,42 @@ class DashboardOpensFastTests(unittest.TestCase):
         d.show("home")
         d.show("reactions")
         self.assertEqual(len(self.widgets_made(d)), made)
+
+    def test_reaction_rows_are_light_plain_widgets_not_menus(self):
+        d = self.dashboard.Dashboard(self.app)
+        self.tk.Button.reset_mock()
+        self.tk.Label.reset_mock()
+        d._open_lazy("reactions", everything=True)
+        fields = self.reaction_fields(d)
+        self.assertEqual(self.tk.Button.call_count, len(fields))          # one light button per event
+        self.assertGreaterEqual(self.tk.Label.call_count, len(fields))    # a title (and a note) per event
+        # none of the 200+ rows used the fancy drop-down menu (only the Settings set menu at the top, plus other pages' menus before this point)
+        menus_for_events = [name for name in vars(d) if name.startswith("_w_events_modes_") and vars(d)[name] is not self.tk.Button.return_value]
+        self.assertEqual(menus_for_events, [])
+
+    def test_clicking_a_reaction_button_cycles_and_saves_the_choice(self):
+        d = self.dashboard.Dashboard(self.app)
+        d._open_lazy("reactions", everything=True)
+        field = self.reaction_fields(d)[0]
+        page_field = next(f for f in d.model.field_list() if f.key == field.key) if hasattr(d.model, "field_list") else field
+        button = self.tk.Button.return_value
+        command = button.configure.call_args_list
+        cycles = [call.kwargs["command"] for call in command if "command" in call.kwargs]
+        self.assertTrue(cycles)
+        # run the first row's click three times: speak -> quiet -> ignore -> speak
+        first = cycles[0]
+        seen = []
+        for _ in range(3):
+            first()
+            seen.append(self.app.settings.get(page_field.key))
+        self.assertEqual(seen, ["quiet", "ignore", "speak"])
+
+    def test_if_plain_tkinter_is_missing_the_normal_rows_are_used(self):
+        sys.modules["tkinter"] = None                       # makes "import tkinter" fail
+        importlib.reload(self.dashboard)
+        d = self.dashboard.Dashboard(self.app)
+        d._open_lazy("reactions", everything=True)
+        self.assertEqual(len(self.widgets_made(d)), len(self.reaction_fields(d)))   # every row still exists (old style)
 
     def test_one_resize_watcher_per_card_and_labels_only_change_when_the_width_does(self):
         labels = []

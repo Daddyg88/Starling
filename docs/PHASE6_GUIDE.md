@@ -2537,6 +2537,14 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.290 - The reactions page fills in quickly
+
+**What the zip showed:** with 0.96.288 the dashboard window opened, but 'What she reacts to' still took 30 to 40 seconds to fill in. Each row was about six customtkinter pieces and each piece costs roughly 25 ms on a Ryzen 7 2700, times 200+ rows.
+
+**The fix:** each event row is now three plain tkinter pieces (a title, a note and one button). Click the button to change the choice: She speaks, then Quiet, then Ignored, then back to She speaks. It saves exactly as before (Save settings). The Settings set (preset) menu at the top is unchanged. If a light row ever fails to build she falls back to the old kind of row, so the page still works.
+
+**To test (NOT TESTED in the real game):** open the page; it should fill in within about a second. Click an event's button three times and watch it cycle; press Save settings, restart, and check it stuck. Pick a preset and check the page still works.
+
 ## 0.96.289 - Fixes from a real evening (navigation panel, stand down, the sub-target experiment)
 
 **What the zip showed:** the dashboard fix worked (the zip was made on 0.96.288). Red alert on and off, stand down, cancel red alert, battle stations and red alert off all behaved. Carrier, notoriety, clean-ship, ship-finder and community-goal answers all spoke (several honestly said they had not seen the data yet).

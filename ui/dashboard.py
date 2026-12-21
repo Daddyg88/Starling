@@ -852,8 +852,16 @@ class Dashboard:
             except Exception:
                 log.debug("ignored error removing the loading note", exc_info=True)
 
-        self._lazy[page.id] = LazyRows(page.fields, lambda index, field: self._build_field(card, index, field),
-                                       lambda step: self.root.after(DELAY_MS, step), on_done=done)
+        def build_row(index, field):
+            if field.key.startswith("events.modes."):
+                try:
+                    self._build_light_field(card, index, field)
+                    return
+                except Exception:
+                    log.debug("ignored error: the light row could not be built, using the normal one", exc_info=True)
+            self._build_field(card, index, field)          # the presets menu, or if the light row failed
+
+        self._lazy[page.id] = LazyRows(page.fields, build_row, lambda step: self.root.after(DELAY_MS, step), on_done=done)
 
     def _open_lazy(self, page_id, everything=False):
         """Starts filling a long page (the first time it is shown). everything=True builds every row now (for scrolling to one)."""
@@ -1261,6 +1269,49 @@ class Dashboard:
             if entry.get() != wanted:
                 entry.delete(0, "end")
                 entry.insert(0, wanted)
+
+    LIGHT_MODE_TEXT = {"speak": "She speaks", "quiet": "Quiet", "ignore": "Ignored"}
+
+    def _build_light_field(self, card, row, field):
+        """One 'What she reacts to' row made of plain tkinter widgets (0.96.288 still took 30 to 40 seconds to open this page on a Ryzen 7 2700,
+        because each fancy customtkinter piece costs about 25 milliseconds and there are 200+ rows). A plain widget costs about 1 millisecond.
+        The choice is a button: click it to go She speaks > Quiet > Ignored > She speaks. Same settings, same saving."""
+        import tkinter as tk
+        left = tk.Frame(card, bg=T.PANEL)
+        left.grid(row=row, column=0, sticky="w", padx=18, pady=7)
+        tk.Label(left, text=field.label, font=self._font(bold=True), fg=T.TEXT, bg=T.PANEL, anchor="w").pack(anchor="w")
+        note = field.help.strip()
+        if note:
+            help_label = tk.Label(left, text=note, font=self._font(T.SMALL_SIZE), fg=T.MUTED, bg=T.PANEL, anchor="w", justify="left", wraplength=560)
+            help_label.pack(anchor="w")
+            helps = getattr(card, "_starling_helps", None)
+            if helps is None:
+                helps = card._starling_helps = []
+                card.bind("<Configure>", lambda e, h=helps: self._rewrap(h, e.width), add="+")
+            helps.append(help_label)
+        labels = self.model.labels(field)
+        values = [value for _label, value in self.model.choices(field)]
+
+        def value_now():
+            return self.model.current_value(field) or "speak"
+
+        button = tk.Button(card, text="", width=12, relief="flat", bd=0, cursor="hand2", font=self._font(bold=True), bg=T.BG, activebackground=T.PANEL_HOVER)
+
+        def paint():
+            value = value_now()
+            colour = {"speak": T.ACCENT, "quiet": T.WARN}.get(value, T.MUTED)
+            button.configure(text=self.LIGHT_MODE_TEXT.get(value, str(value)), fg=colour, activeforeground=colour)
+
+        def cycle():
+            current = value_now()
+            index = values.index(current) if current in values else 0
+            self._changed(self.model.set_choice(field, labels[(index + 1) % len(labels)]))
+            paint()
+
+        button.configure(command=cycle)
+        paint()
+        button.grid(row=row, column=1, padx=18, pady=7, sticky="e")
+        setattr(self, "_w_" + field.key.replace(".", "_"), button)
 
     @staticmethod
     def _rewrap(labels, card_width):
