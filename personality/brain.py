@@ -173,6 +173,9 @@ class Brain:
         reply = self._unanswered_report(tidy)
         if reply is not None:
             return reply
+        reply = self._storage_turn(tidy)
+        if reply is not None:
+            return reply
         reply = self._trade_turn(tidy)
         if reply is not None:
             return reply
@@ -292,7 +295,7 @@ class Brain:
 
     MONEY_WORDS = frozenset({"balance", "credits", "money", "cash", "rich", "wealth", "wealthy", "funds", "broke", "bank"})
     MONEY_NOT = frozenset({"price", "prices", "cost", "costs", "worth", "pays", "pay", "paid", "sell", "sells", "buy", "buys", "payout", "payouts", "per",
-                           "each", "tonne", "ton", "tonnes", "value", "afford", "earn", "earned", "make", "made", "enough"})
+                           "each", "tonne", "ton", "tonnes", "value", "afford", "earn", "earned", "make", "made", "enough", "carrier"})
     SELF_WORDS = frozenset({"my", "our", "i", "we", "me", "us", "am", "commander"})
     SQUAD_WORDS = frozenset({"squad", "squadron", "eoc", "company", "wing"})
     RANK_NOT = frozenset({"engineer", "engineers", "merits", "merit", "power", "powerplay", "pledge", "pledged", "bio", "species", "planet", "star"})
@@ -1099,6 +1102,67 @@ class Brain:
                 log.debug("ignored error (line 1098)", exc_info=True)
                 pass
         return self._say_pool("Brain_NotCleaned" if restored else "Brain_NotCleaned_Fresh", {}, remember=False)
+
+    _STORE_ASK = re.compile(r"^(?:where (?:did i (?:park|store|leave|put|keep)|have i (?:parked|stored|left|put|kept)|is|are|s) )(?:my |the |our )(.+)$")
+    _STORE_VERB = re.compile(r"\b(?:park|parked|store|stored|leave|left|put|keep|kept)\b")
+
+    def _storage_turn(self, tidy):
+        """'Where did I park my Python?' / 'where is my frame shift drive?': from the ships and modules the game listed the last time you opened
+        those screens (journal/storage.py). A question about something else ('where is my carrier') is left alone."""
+        match = self._STORE_ASK.match(tidy)
+        if not match:
+            return None
+        book = getattr(self._state(), "storage", None)
+        asked_to_find_stored = bool(self._STORE_VERB.search(tidy))
+        ships = book.find_ships(match.group(1)) if book is not None else []
+        modules = [] if ships or book is None else book.find_modules(match.group(1))
+        if not ships and not modules:
+            if not asked_to_find_stored:
+                return None
+            return self._say_pool("Brain_Store_Unknown" if book is None or not book.seen else "Brain_Store_NotFound", {}, remember=False)
+        if ships:
+            def show(ship):
+                label = ship.get("name") or ship.get("type")
+                where = book.where(ship)
+                if not ship.get("here") and ship.get("price"):
+                    where += ", transfer %s credits" % "{:,}".format(int(ship["price"])) + (", about %d minutes" % ship["minutes"] if ship.get("minutes") else "")
+                return label, where
+            if len(ships) == 1:
+                label, where = show(ships[0])
+                return self._say_pool("Brain_Store_Ship", {"ship": label, "where": where}, remember=False)
+            parts = ["%s: %s" % show(s) for s in ships[:4]]
+            return self._say_pool("Brain_Store_Ship_Many", {"count": len(ships), "list": "; ".join(parts)}, remember=False)
+        if len(modules) == 1:
+            return self._say_pool("Brain_Store_Module", {"module": modules[0]["name"], "where": "in storage " + book.where(modules[0])}, remember=False)
+        parts = ["%s %s" % (m["name"], book.where(m)) for m in modules[:4]]
+        return self._say_pool("Brain_Store_Module_Many", {"count": len(modules), "list": "; ".join(parts)}, remember=False)
+
+    def _carrier_label(self):
+        state = self._state()
+        return getattr(state, "fleet_carrier_name", None) or "Your carrier"
+
+    def _do_carrierfuel(self, item, found, tidy):
+        fuel = getattr(self._state(), "carrier_fuel", None)
+        if fuel is None:
+            return self._say_pool("Brain_Carrier_Fuel_Unknown", {}, remember=False)
+        return self._say_pool("Brain_Carrier_Fuel", {"carrier": self._carrier_label(), "fuel": "{:,}".format(fuel)}, remember=False)
+
+    def _do_carriermoney(self, item, found, tidy):
+        balance = getattr(self._state(), "carrier_balance", None)
+        if balance is None:
+            return self._say_pool("Brain_Carrier_Money_Unknown", {}, remember=False)
+        return self._say_pool("Brain_Carrier_Money", {"carrier": self._carrier_label(), "balance": "{:,}".format(balance)}, remember=False)
+
+    def _do_goals(self, item, found, tidy):
+        goals = [g for g in (getattr(self._state(), "community_goals", None) or []) if not g.get("complete")]
+        if not goals:
+            return self._say_pool("Brain_Goals_None", {}, remember=False)
+        parts = []
+        for goal in goals[:4]:
+            text = goal["title"] + (" in %s" % goal["system"] if goal.get("system") else "")
+            text += ", you've given %s" % "{:,}".format(goal["contributed"]) if goal.get("contributed") else ", you haven't joined"
+            parts.append(text)
+        return self._say_pool("Brain_Goals", {"list": "; ".join(parts)}, remember=False)
 
     def _do_notoriety(self, item, found, tidy):
         """'How notorious is my ship?' Notoriety is never in the journal, so every answer says how sure she is (journal/notoriety.py how_sure):

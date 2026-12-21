@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.284 - Data she already got and threw away
+
+- **Stored ships and modules**: `journal/storage.py` (`StorageBook`, saved in `data/storage.json`), events in `events/storage_events.py` (StoredShips, StoredModules, ModuleStore, ModuleRetrieve; silent). `personality/brain.py` `_storage_turn` answers "where did I park / store / is my ...". A question that is not about a stored thing ("where is my carrier") is left alone. The StoredModules format is from the manual, not yet seen in a real log: check `Items` fields when a log has one.
+- **Carrier, squadron, Powerplay, taxi, community goals**: all in `events/more_facts.py` (table of small event classes), lines in `voicepacks/default/more_facts.json` (loaded in `personality/dialogue.py`), switches in `config/events.json`, cooldowns in `config/speech.json`. New game-state fields: `carrier_fuel`, `carrier_balance`, `carrier_scrapping`, `community_goals`, `storage`. Only YOUR carrier's lines change your numbers (`CarrierID` check).
+- **New questions**: tritium and money on the carrier, community goals. "carrier" was added to the words that stop the plain bank-balance answer.
+- Left out on purpose: carrier trade orders and finance pages (kept silently), Powerplay votes and vouchers (silent), and squadron rank names (the journal gives numbers only).
+
 ## 0.96.283 - Known versus guessed, and memory by program
 
 - **Notoriety certainty (`journal/notoriety.py`)**: the game never writes a ship's notoriety, so every level is an estimate. `NoriousShips.how_sure(ship)` says `seen` (she counted the crimes), `guess` (CleanWatch guessed a Record Cleaner, or the mark came from the old list file) or `clean`. A guess is saved (key `_guessed` in `data/notorious_ships.json`; older versions ignore nothing important) and stays a guess until you say "I cleaned my ship" or "my ship is not clean".

@@ -89,6 +89,11 @@ class GameState:
     merits_session: int = 0                        # merits earned since you loaded in
     system_power: Optional[dict] = None            # whose space this system is (journal/power_here.py)
     power: Optional[str] = None                    # the Power you are pledged to (Powerplay events)
+    storage: object = None                         # journal.storage.StorageBook (stored ships and modules), set by the app
+    carrier_fuel: Optional[int] = None             # tritium in your fleet carrier's tank (CarrierDepositFuel), tonnes
+    carrier_balance: Optional[int] = None          # credits in your fleet carrier's bank (CarrierBankTransfer, CarrierFinance)
+    carrier_scrapping: bool = False                # your carrier is being decommissioned (CarrierDecommission, until CarrierCancelDecommission)
+    community_goals: list = field(default_factory=list)   # [{title, system, contributed, tier, complete}] from the CommunityGoal line
     squadron: Optional[str] = None                 # your squadron's name, if you are in one (SquadronStartup)
     hge_system: object = None       # the system she last called out High Grade Emissions in (once per system)
     materials: dict = field(default_factory=dict)   # engineering materials held: {"iron": 120, ...} (journal/materials.py)

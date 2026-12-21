@@ -1,6 +1,6 @@
 {
  "_help": "Made by tools/build_cheat_sheet.py: every thing she can do, with one phrase. Do not edit by hand. Shadow mode (control/freeform.py) reads the key-press rows to know what each command is for.",
- "version": "0.96.283",
+ "version": "0.96.284",
  "rows": [
   {
    "section": "Flying The Ship",
@@ -1674,6 +1674,36 @@
    "section": "Your Game: Questions She Answers From The Journal",
    "what": "Ask how notorious your ship is (she says how sure she is)",
    "say": "How notorious is my ship?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Where a stored ship is",
+   "say": "Where did I park my Python?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Where a stored module is",
+   "say": "Where is my frame shift drive?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "How much tritium your carrier has",
+   "say": "How much tritium is on my carrier?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "How much money your carrier has",
+   "say": "How much money is in my carrier?",
+   "id": ""
+  },
+  {
+   "section": "Your Game: Questions She Answers From The Journal",
+   "what": "Community goals running",
+   "say": "Any community goals?",
    "id": ""
   },
   {

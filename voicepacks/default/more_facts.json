@@ -1,0 +1,118 @@
+{
+ "_help": "Lines for journal events added in 0.96.284 (carrier money and fuel, squadron changes, Powerplay pay, taxis, community goals). Fields are listed in events/more_facts.py. A line is only used when it has every field it names.",
+ "CarrierDepositFuel": [
+  "Tritium loaded. {total_text} tonnes in the tank now.",
+  "{amount} tonnes of tritium in. The carrier has {total_text} now."
+ ],
+ "CarrierBankTransfer": [
+  "Done. {amount_text} credits moved. The carrier's balance is {balance_text}.",
+  "Carrier bank updated: {balance_text} credits."
+ ],
+ "CarrierDecommission": [
+  "Decommission started. {refund_text} credits back in about {days} days, if you really mean it.",
+  "Right, the carrier's being scrapped. {days} days to change your mind, and {refund_text} credits back if you don't."
+ ],
+ "CarrierCancelDecommission": [
+  "Decommission cancelled. The carrier stays.",
+  "Good. The carrier is safe again."
+ ],
+ "CarrierDockingPermission": [
+  "Docking is now open to {access}. Notorious ships are {notorious}.",
+  "Carrier docking set to {access}, and notorious ships are {notorious}."
+ ],
+ "SquadronCreated": [
+  "{squadron} is founded. Congratulations, Commander."
+ ],
+ "JoinedSquadron": [
+  "Welcome to {squadron}. I'll remember that.",
+  "You're in {squadron} now. Fly well."
+ ],
+ "LeftSquadron": [
+  "You've left {squadron}. I hope that was your choice."
+ ],
+ "KickedFromSquadron": [
+  "You've been removed from {squadron}. I'm sorry, Commander."
+ ],
+ "DisbandedSquadron": [
+  "{squadron} has been disbanded."
+ ],
+ "InvitedToSquadron": [
+  "You've been invited to {squadron}.",
+  "An invitation from {squadron}. Worth a look."
+ ],
+ "SquadronPromotion": [
+  "Promoted in {squadron}. Well earned.",
+  "A promotion in {squadron}. I'm proud of you, Commander."
+ ],
+ "SquadronDemotion": [
+  "Your rank in {squadron} has dropped. It happens."
+ ],
+ "PowerplaySalary": [
+  "Salary from {power}: {amount_text} credits.",
+  "{power} paid you {amount_text} credits."
+ ],
+ "PowerplayFastTrack": [
+  "Fast track bought for {cost_text} credits."
+ ],
+ "BookTaxi": [
+  "Taxi booked to {system}. {cost_text} credits.",
+  "Your ride to {system} is booked."
+ ],
+ "BookDropship": [
+  "Dropship booked to {system}. {cost_text} credits.",
+  "Dropship to {system} is booked."
+ ],
+ "CancelTaxi": [
+  "Taxi cancelled."
+ ],
+ "CancelDropship": [
+  "Dropship cancelled."
+ ],
+ "CommunityGoalJoin": [
+  "You've joined the community goal: {goal}."
+ ],
+ "CommunityGoalReward": [
+  "Community goal reward: {reward_text} credits for {goal}."
+ ],
+ "Brain_Carrier_Fuel": [
+  "{carrier} has {fuel} tonnes of tritium, as far as I know.",
+  "Last I saw, {carrier} holds {fuel} tonnes of tritium."
+ ],
+ "Brain_Carrier_Fuel_Unknown": [
+  "I haven't seen the tritium level yet. Load or check it and I'll remember."
+ ],
+ "Brain_Carrier_Money": [
+  "{carrier}'s bank held {balance} credits the last time I saw it.",
+  "As far as I know, {balance} credits are in the carrier's bank."
+ ],
+ "Brain_Carrier_Money_Unknown": [
+  "I haven't seen the carrier's balance yet. Open its finance page or move some money and I'll remember."
+ ],
+ "Brain_Goals": [
+  "{list}",
+  "Running now: {list}"
+ ],
+ "Brain_Goals_None": [
+  "I don't know of any community goal. Open the board and I'll note what's running."
+ ],
+ "Brain_Store_Ship": [
+  "{ship}: {where}.",
+  "Your {ship} is {where}."
+ ],
+ "Brain_Store_Ship_Many": [
+  "You've got {count} that fit: {list}."
+ ],
+ "Brain_Store_Module": [
+  "{module}: {where}.",
+  "I've got a {module} {where}."
+ ],
+ "Brain_Store_Module_Many": [
+  "That could be {count} modules: {list}."
+ ],
+ "Brain_Store_Unknown": [
+  "I haven't seen your storage yet. Open the shipyard ship list or module storage once and I'll remember where everything is."
+ ],
+ "Brain_Store_NotFound": [
+  "I can't find that in what I've seen. It may be new since you last opened the list."
+ ]
+}
