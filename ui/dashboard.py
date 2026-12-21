@@ -21,6 +21,8 @@ from ui.status import EventFeed, GUIDE_URL, collect_status, guide_box, header_da
 
 log = get_logger("dashboard")
 
+HOME_MIDDLE_MIN = 380               # the Home page's middle column (status tiles and the current system) never gets narrower than this
+HOME_COMPACT_BELOW = 1040           # below this page width the ship status and quick actions move under the middle (0.96.291)
 LAZY_PAGES = {"reactions"}          # pages with hundreds of rows: built when first opened, not before the window shows (0.96.288)
 
 TEST_LINES = [
@@ -386,7 +388,7 @@ class Dashboard:
         ctk = self.ctk
         frame = ctk.CTkScrollableFrame(self.area, fg_color=T.BG, corner_radius=0)
         frame.grid_columnconfigure(0, weight=0)
-        frame.grid_columnconfigure(1, weight=1)
+        frame.grid_columnconfigure(1, weight=1, minsize=HOME_MIDDLE_MIN)
         frame.grid_columnconfigure(2, weight=0)
         self.page_frames["home"] = frame
         w = self._home_widgets
@@ -403,7 +405,36 @@ class Dashboard:
         self._build_events_card(frame)                                      # middle bottom
         self._build_quick_actions(frame)                                    # right bottom
         w["ready"] = True
+        self._home_compact = False
+        try:
+            frame.bind("<Configure>", lambda e: self._home_fit(getattr(e, "width", 0)), add="+")
+        except Exception:
+            log.debug("ignored error: could not watch the Home page width", exc_info=True)
         self._refresh_home()
+
+    def _home_fit(self, width):
+        """Narrow window: the ship status and quick actions drop underneath so the middle (tiles, current system) is never cut off."""
+        w = self._home_widgets
+        ship, quick = w.get("ship_card"), w.get("quick_card")
+        if ship is None or quick is None or not width:
+            return
+        compact = self._home_compact
+        if not compact and width < HOME_COMPACT_BELOW:
+            compact = True
+        elif compact and width > HOME_COMPACT_BELOW + 60:        # a gap, so it does not flicker while you drag the edge
+            compact = False
+        if compact == self._home_compact:
+            return
+        self._home_compact = compact
+        try:
+            if compact:
+                ship.grid_configure(row=2, column=0, columnspan=2, sticky="ew", padx=(0, 0), pady=(14, 0))
+                quick.grid_configure(row=3, column=0, columnspan=2, sticky="ew", padx=(0, 0), pady=(14, 0))
+            else:
+                ship.grid_configure(row=0, column=2, columnspan=1, sticky="nsew", padx=(14, 0), pady=(0, 0))
+                quick.grid_configure(row=1, column=2, columnspan=1, sticky="nsew", padx=(14, 0), pady=(14, 0))
+        except Exception:
+            log.debug("ignored error: could not move the Home cards", exc_info=True)
 
     def _panel_title(self, parent, icon, text, colour=None, row=0, column=0, columnspan=1):
         label = self.ctk.CTkLabel(parent, text="%s   %s" % (icon, " ".join(text.upper()) if len(text) < 16 else text.upper()),
@@ -518,36 +549,39 @@ class Dashboard:
         card.grid_columnconfigure(0, weight=1)
         card.grid_columnconfigure(1, weight=0)
         self._panel_title(card, "\u2630", "Ship status", T.ACCENT, row=0, column=0)
-        self._home_widgets["ship_name"] = ctk.CTkLabel(card, text="-", font=self._font(T.BODY_SIZE), text_color=T.TEXT, anchor="e")
-        self._home_widgets["ship_name"].grid(row=0, column=1, sticky="e", padx=18, pady=(14, 6))
-        self._home_widgets["ship_name"].configure(wraplength=150, justify="right")
-        holder = ctk.CTkFrame(card, fg_color="transparent", width=290, height=100)
-        holder.grid(row=1, column=0, columnspan=2, pady=(0, 6))
+        # the ship's name sits under the title (it used to share the title's line, which made the whole card about 390 px wide and squeezed the
+        # Current system card in the middle at the normal window size). The progress bars are short for the same reason: they stretch to fit.
+        self._home_widgets["ship_name"] = ctk.CTkLabel(card, text="-", font=self._font(T.BODY_SIZE), text_color=T.TEXT, anchor="w")
+        self._home_widgets["ship_name"].grid(row=1, column=0, columnspan=2, sticky="w", padx=18, pady=(0, 6))
+        self._home_widgets["ship_name"].configure(wraplength=250, justify="left")
+        self._home_widgets["ship_card"] = card
+        holder = ctk.CTkFrame(card, fg_color="transparent", width=270, height=100)
+        holder.grid(row=2, column=0, columnspan=2, pady=(0, 6))
         holder.grid_propagate(False)
         holder.grid_columnconfigure(0, weight=1)
         holder.grid_rowconfigure(0, weight=1)
-        self._ship_outline = ctk.CTkCanvas(holder, width=290, height=84, bg=T.PANEL, highlightthickness=0)
+        self._ship_outline = ctk.CTkCanvas(holder, width=270, height=84, bg=T.PANEL, highlightthickness=0)
         self._ship_outline.grid(row=0, column=0)
         self._draw_ship(self._ship_outline)
         self._ship_label = ctk.CTkLabel(holder, text="", fg_color="transparent")     # shown instead of the outline when a picture exists
         self._ship_label.grid(row=0, column=0)
         self._ship_label.grid_remove()
         bars = ctk.CTkFrame(card, fg_color="transparent")
-        bars.grid(row=2, column=0, columnspan=2, sticky="ew", padx=18)
+        bars.grid(row=3, column=0, columnspan=2, sticky="ew", padx=18)
         bars.grid_columnconfigure(1, weight=1)
         self._home_widgets["bars"] = {}
         for index, (label, key, colour) in enumerate((("FUEL", "fuel", T.ACCENT), ("HULL", "hull", T.ORANGE),
                                                       ("SHIELDS", "shields", T.ACCENT), ("CARGO", "cargo", T.ORANGE))):
             ctk.CTkLabel(bars, text=label, font=self._font(T.SMALL_SIZE + 1, False, head=True), text_color=T.TEXT, anchor="w", width=70).grid(
                 row=index, column=0, sticky="w", pady=5)
-            bar = ctk.CTkProgressBar(bars, height=9, corner_radius=4, fg_color=T.BG, progress_color=colour)
+            bar = ctk.CTkProgressBar(bars, width=60, height=9, corner_radius=4, fg_color=T.BG, progress_color=colour)
             bar.set(0)
             bar.grid(row=index, column=1, sticky="ew", padx=8, pady=5)
             value = ctk.CTkLabel(bars, text="-", font=self._font(T.SMALL_SIZE + 1), text_color=T.TEXT, anchor="e", width=70)
             value.grid(row=index, column=2, sticky="e", pady=5)
             self._home_widgets["bars"][key] = (bar, value)
         self._home_widgets["where"] = ctk.CTkLabel(card, text="", font=self._font(T.SMALL_SIZE), text_color=T.MUTED, anchor="w")
-        self._home_widgets["where"].grid(row=3, column=0, columnspan=2, sticky="w", padx=18, pady=(8, 14))
+        self._home_widgets["where"].grid(row=4, column=0, columnspan=2, sticky="w", padx=18, pady=(8, 14))
 
     @staticmethod
     def _draw_ship(canvas):
@@ -581,6 +615,7 @@ class Dashboard:
         card = self._card(frame)
         card.grid(row=1, column=2, sticky="nsew", padx=(14, 0), pady=(14, 0))
         card.grid_columnconfigure(0, weight=1)
+        self._home_widgets["quick_card"] = card
         self._panel_title(card, "\u26A1", "Quick actions", T.ACCENT)
         for index, (icon, text, command) in enumerate((
                 ("\u2692", "Plot Route", self.quick_plot), ("\u25A3", "Open Galaxy Map", self.quick_map),

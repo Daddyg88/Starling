@@ -2537,6 +2537,19 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.291 - The Home page at the normal window size
+
+**What the screenshot showed:** at the default window size (not full screen) the Current system card and the status tiles were cut off: the security, allegiance and population values read "Lo", "In", "2.", the tile titles read "JOURNA" and "WATCHIN", and the ship name was clipped.
+
+**Why:** the Home page has three columns (her picture, the middle with tiles and the current system, and the ship status). The ship status card was about 390 px wide on its own: its four progress bars default to 200 px each, and the ship name shared the title line. That left only about 330 px for the middle.
+
+**The fix (layout only, no settings):**
+- The ship name sits under the Ship status title, and the bars and the picture box are shorter. The ship card is now about 290 px wide and the middle column gets roughly 430 px.
+- The middle column has a minimum width of 380 px.
+- In a narrow window (below about 1040 px of page width) the ship status and quick actions move underneath the middle so nothing is cut off; they move back when the window is wide again.
+
+**To test (NOT TESTED in the real game):** open the dashboard at the normal size and look at Home: the three tiles and the Current system card should be complete. Drag the window narrower and then wider again. Send me a screenshot of each.
+
 ## 0.96.290 - The reactions page fills in quickly
 
 **What the zip showed:** with 0.96.288 the dashboard window opened, but 'What she reacts to' still took 30 to 40 seconds to fill in. Each row was about six customtkinter pieces and each piece costs roughly 25 ms on a Ryzen 7 2700, times 200+ rows.
