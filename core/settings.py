@@ -89,6 +89,8 @@ DEFAULTS = {
                     "remarks": "sometimes", "reactions": True, "pet_names": True, "custom_pet_names": "", "innuendo": False, "dark_humour": True, "affection_credits": 500000000},
     "speech": {"quiet_minutes": 10, "enabled": True, "ptt_interrupts": True, "use_recordings": True, "allow_mature": False,
                "windows_emergency_voice": False},
+    "events": {"modes": {}},        # filled in below from config/events.json (every event starts as "speak")                 # 0.96.285: {"EventName": "speak" | "quiet" | "ignore"} (core/event_modes.py)
+    "presets": {"last": {}, "apply": ""},                 # 0.96.285: what the last preset changed, so it can be undone (core/presets.py)
     "ai": {
         "enabled": False,
         "provider": "ollama",
@@ -96,6 +98,21 @@ DEFAULTS = {
         "url": "http://localhost:11434",
     },
 }
+
+
+def _fill_event_modes():
+    """Every non-critical event in config/events.json starts as 'speak' in the defaults, so the 'What she reacts to' page has a value for each."""
+    try:
+        with open(paths.EVENTS_FILE, encoding="utf-8") as handle:
+            events = json.load(handle).get("events", {})
+        for name, info in events.items():
+            if isinstance(info, dict) and info.get("priority") != "critical":
+                DEFAULTS["events"]["modes"][name] = "speak"
+    except Exception:
+        get_logger("settings").debug("Could not read the event list for the defaults", exc_info=True)
+
+
+_fill_event_modes()
 
 
 def _merge(defaults, saved):

@@ -192,6 +192,7 @@ class App:
                                      learned=BioLearned(paths.DATA_DIR / "bio_learned.json"))
         self.registry = load_registry()
         self.processor = EventProcessor(self.bus, self.event_config, self.state, self.registry)
+        self.processor.modes = lambda: self.settings.get("events.modes", {})          # 'What she reacts to' page: speak / quiet / ignore for each event
         try:
             from navigation.settlement_recorder import SettlementRecorder
             self.settlement_recorder = SettlementRecorder(lambda: self.state)

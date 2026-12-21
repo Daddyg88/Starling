@@ -2537,6 +2537,13 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.285 - Per-event reactions and presets
+
+- **Three choices per event (`core/event_modes.py`)**: setting `events.modes.<EventName>` = `speak` / `quiet` / `ignore`. `journal/processor.py` `_announce` reads it (`processor.modes`, wired in `core/app.py`): ignore = not published, quiet = published with `quiet: true`, which `personality/speaker.py` and the mood engine's `_react` respect (mood still moves, memory and the log still see it). Critical events always speak.
+- **The page**: `ui/settings_model.py` `reactions_page()` builds a field for every announced, non-critical event from the registry and `config/events.json`, so a new event appears by itself. Defaults are filled from `config/events.json` in `core/settings.py` (`_fill_event_modes`).
+- **Presets (`core/presets.py`)**: `stream`, `quiet`, `lowgpu` are plain lists of existing settings. Applying one stores the old values in `presets.last`; "Undo the last preset" restores them. Keybinds, accounts and her voice are never in a preset. The settings-page choice `presets.apply` is never stored.
+- Not done: a voice command to switch a preset, and grouping the 200+ events on the page by topic (it is one long page for now).
+
 ## 0.96.284 - Data she already got and threw away
 
 - **Stored ships and modules**: `journal/storage.py` (`StorageBook`, saved in `data/storage.json`), events in `events/storage_events.py` (StoredShips, StoredModules, ModuleStore, ModuleRetrieve; silent). `personality/brain.py` `_storage_turn` answers "where did I park / store / is my ...". A question that is not about a stored thing ("where is my carrier") is left alone. The StoredModules format is from the manual, not yet seen in a real log: check `Items` fields when a log has one.

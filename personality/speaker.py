@@ -99,6 +99,8 @@ class EventSpeaker:
             return
         if not self.settings.get("speech.enabled", True):
             return
+        if isinstance(event.data, dict) and event.data.get("quiet") and event.priority != "critical":
+            return          # 'Quiet' on the 'What she reacts to' page: remembered, not spoken (core/event_modes.py)
         if self.echo is not None and self.echo.consume(event):
             return          # she has just told you she did this herself
         if not categories.allowed(event, self.settings):

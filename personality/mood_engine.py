@@ -903,6 +903,8 @@ class MoodEngine:
         key = rule.get("react")
         if not key or not self._can_speak() or event.priority == "critical":
             return
+        if (event.data or {}).get("quiet"):
+            return                                        # 'Quiet' on the 'What she reacts to' page: the mood still moves, she says nothing
         if abs(applied) < float(self.options["react_min_effect"]):
             return                                        # she has stopped fussing about this one
         if event.name == "CommitCrime" and (event.data or {}).get("confirmed", True) and (event.data or {}).get("Bounty"):

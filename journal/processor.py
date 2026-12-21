@@ -36,6 +36,7 @@ class EventProcessor:
         self.ignored = Counter()    # which event names we ignored, and how often
         self.damaged_lines = 0
         self.skipped_by_settings = 0
+        self.modes = lambda: {}     # the app sets this to the 'events.modes' setting: {event name: speak | quiet | ignore} (core/event_modes.py)
         self.line_listeners = []    # functions called as listener(name, line, silent) for EVERY journal line, known or not (journal/law_notes.py)
         self.raw_listeners = []     # functions called as listener(entry, silent) for every journal line that has an event file (the settlement recorder)
 
@@ -134,7 +135,18 @@ class EventProcessor:
         if not enabled:
             self.skipped_by_settings += 1
             return
+        mode = "speak"
+        try:
+            from core.event_modes import mode_of
+            mode = mode_of(self.modes(), handler.name, critical=(priority == CRITICAL))
+        except Exception:
+            log.debug("Could not read the event modes", exc_info=True)
+        if mode == "ignore":
+            self.skipped_by_settings += 1
+            return
         data = dict(data)
+        if mode == "quiet":
+            data["quiet"] = True                      # still published (mood, memory and the log see it); the speaker leaves it alone
         data["summary"] = handler.describe(data)
         self.bus.publish(handler.name, data, priority)
 

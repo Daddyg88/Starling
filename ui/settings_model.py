@@ -190,6 +190,34 @@ SECTION_OF = {"listening": "voice", "controls": "game", "chat": "personality", "
 # ---------------------------------------------------------------------------
 # THE DASHBOARD CONTENT - edit here
 # ---------------------------------------------------------------------------
+PRESET_CHOICES = [("Choose one...", ""), ("Streaming (clean language, steady chatter)", "stream"), ("Quiet (she only speaks when it matters)", "quiet"),
+                  ("Low graphics card use (for a busy 8 GB card)", "lowgpu"), ("Undo the last preset", "undo")]
+_reaction_rows = None
+
+
+def reactions_page():
+    """'What she reacts to' (0.96.285): one speak / quiet / ignore choice for every event she can talk about, plus the presets. Built from the event
+    files and config/events.json, so a new event shows up here by itself."""
+    global _reaction_rows
+    if _reaction_rows is None:
+        try:
+            from core.event_modes import reaction_list
+            from core.settings import load_event_config
+            from events.registry import load_registry
+            _reaction_rows = reaction_list(load_event_config(), load_registry())
+        except Exception:
+            log.exception("Could not build the 'What she reacts to' list")
+            _reaction_rows = []
+    from core.event_modes import CHOICES
+    fields = [Field("presets.apply", "Settings set (preset)", "choice", PRESET_CHOICES,
+                    help="Changes a group of ordinary settings in one go: Streaming, Quiet, or Low graphics card use. Press Save afterwards. 'Undo the last preset' puts the old values back. Keybinds, accounts and her voice are never touched.")]
+    for name, label, note in _reaction_rows:
+        fields.append(Field("events.modes." + name, label, "choice", CHOICES,
+                            help=(note + ". " if note else "") + "Quiet = she remembers it but says nothing. Ignore = she does not pass it on at all. Safety warnings always speak."))
+    return Page("reactions", "What she reacts to", "A choice for every event she can talk about. Each one can be spoken (normal), quiet (remembered, not spoken) or ignored. "
+                "The presets at the top set a whole group of switches in one go.", fields)
+
+
 def build_pages(mic_lister=None, pack_folder=None):
     pages = [
         Page("setup", "Get started", "A short checklist for the first time. Work down the list: a tick means that part is ready, and anything else has a button that fixes it or tells you what to do.", []),
@@ -711,6 +739,7 @@ def build_pages(mic_lister=None, pack_folder=None):
         ]),
         Page("developer", "Developer", "Tests and tools for finding out why something does not work. Nothing here changes how she behaves.", []),
     ]
+    pages.append(reactions_page())
     for page in pages:
         page.parent = SECTION_OF.get(page.id, "")
     pages = reorganise(pages)
@@ -743,7 +772,7 @@ NEW_PAGES = [
 MOVED_TO_OVERLAYS = ("streaming.pin_overlay", "streaming.pin_size", "streaming.pin_obs", "red_alert.banner", "red_alert.size", "hack.overlay", "hack.size")
 SIDEBAR_GROUPS = [
     ("Setup", ("setup", "updates", "keybinds")),
-    ("Her", ("voice", "personality", "aichat", "hologram")),
+    ("Her", ("voice", "personality", "aichat", "hologram", "reactions")),
     ("Flying", ("navigation", "exploration", "exobiology", "mining", "trading", "combat", "onfoot", "antixeno")),
     ("Stream", ("streaming", "streamwindow", "streamintro")),
     ("Screen", ("overlays",)),
@@ -816,6 +845,7 @@ class SettingsModel:
         self.sidebar_pages = self._ordered([p for p in self.pages if not p.parent])
         self._saved = {f.key: settings.get(f.key) for p in self.pages for f in p.fields}
         self.pending_restart = set()
+        self.last_preset_changed = []
         self._cache = {}
 
     @staticmethod
@@ -873,6 +903,10 @@ class SettingsModel:
 
     def current_label(self, field):
         current = self.settings.get(field.key)
+        if current is None and field.key.startswith("events.modes."):
+            current = "speak"                                  # an event with no choice speaks
+        if field.key == "presets.apply":
+            current = ""
         for label, value in self.choices(field):
             if value == current:
                 return label
@@ -888,7 +922,22 @@ class SettingsModel:
                 return self.set_value(field, value)
         return False
 
+    def apply_preset(self, name):
+        """The 'Settings set' choice: apply (or undo) a preset right now. Returns True when something changed."""
+        from core import presets
+        for preset in presets.PRESETS.values():                # remember the starting values so 'unsaved changes' and Revert work
+            for key in preset["values"]:
+                self._saved.setdefault(key, self.settings.get(key))
+        changed = presets.undo(self.settings) if name == "undo" else presets.apply(self.settings, name)
+        for key in changed:
+            if key in presets.RESTART_KEYS:
+                self.pending_restart.add(key)
+        self.last_preset_changed = changed
+        return bool(changed)
+
     def set_value(self, field, value):
+        if field.key == "presets.apply":
+            return self.apply_preset(value) if value else False
         if field.kind == "toggle":
             value = bool(value)
         elif field.kind == "text":
