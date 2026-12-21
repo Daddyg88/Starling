@@ -3,6 +3,8 @@
 from events.base_event import BaseEvent
 from events.carriers import remember_carrier_visit, spoken_station
 from core.event_bus import NORMAL
+from core.logger import get_logger
+_dbg = get_logger("docked")
 
 
 class Docked(BaseEvent):
@@ -22,6 +24,7 @@ class Docked(BaseEvent):
             from journal.bgs import remember_station_faction
             remember_station_faction(entry, state)
         except Exception:
+            _dbg.debug("ignored error (line 24)", exc_info=True)
             pass
         remember_carrier_visit(entry, state)
         cleaners = getattr(state, "record_cleaners", None)

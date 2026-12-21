@@ -4,6 +4,8 @@ from events.base_event import BaseEvent
 
 SCOOPABLE = set("OBAFGKM")      # the fuel scoop only works on these star classes
 from core.event_bus import NORMAL
+from core.logger import get_logger
+_dbg = get_logger("start_jump")
 
 
 class StartJump(BaseEvent):
@@ -30,4 +32,5 @@ class StartJump(BaseEvent):
             try:
                 state.bio.start_leaving()          # the biology overlay goes now, not when you arrive
             except Exception:
+                _dbg.debug("ignored error (line 32)", exc_info=True)
                 pass

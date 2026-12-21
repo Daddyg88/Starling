@@ -35,6 +35,7 @@ def is_installed():
         if melo_install.is_installed():
             return True
     except Exception:
+        log.debug("ignored error (line 37)", exc_info=True)
         pass
     try:
         return importlib.util.find_spec("melo") is not None

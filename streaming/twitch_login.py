@@ -237,6 +237,7 @@ class TwitchExtras:
                 try:
                     self._post(ID_HOST + "revoke", {"client_id": self.client_id(), "token": had["access_token"]})
                 except Exception:
+                    log.debug("ignored error (line 239)", exc_info=True)
                     pass
             self.store.forget()
             log.info("Twitch login switched off: the saved login was deleted")

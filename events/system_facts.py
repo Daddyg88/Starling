@@ -1,3 +1,5 @@
+from core.logger import get_logger
+_dbg = get_logger("system_facts")
 """What the journal says about the system you are in (FSDJump and Location both carry it). Used by the Home page."""
 
 
@@ -16,6 +18,7 @@ def remember_system_facts(entry, state):
         from journal.power_here import remember_power_state
         remember_power_state(entry, state)
     except Exception:
+        _dbg.debug("ignored error (line 18)", exc_info=True)
         pass                                     # a strange faction list must never stop a jump from being read
     population = entry.get("Population")
     if isinstance(population, (int, float)):
@@ -31,4 +34,5 @@ def remember_star_pos(entry, state):
         try:
             state.bio.set_position(state.star_pos)       # the biology codex is kept per galaxy region
         except Exception:
+            _dbg.debug("ignored error (line 33)", exc_info=True)
             pass

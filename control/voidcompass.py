@@ -73,6 +73,7 @@ class VoidCompass:
         try:
             message = str(json.loads(error.read().decode("utf-8", "replace")).get("error", {}).get("message", ""))
         except Exception:
+            log.debug("ignored error (line 75)", exc_info=True)
             pass
         kind = {403: "forbidden", 404: "missing", 409: "conflict", 503: "offline", 504: "conflict"}.get(error.code, "failed")
         return VoidError(kind, message or "Void Compass answered %s." % error.code)

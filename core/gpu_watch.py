@@ -114,6 +114,7 @@ class GpuWatch:
             found = gpu_init.cudnn_files()
             log.info("cuDNN files on the search path: %s", "; ".join(found) if found else "none")
         except Exception:
+            log.debug("ignored error (line 116)", exc_info=True)
             pass
 
     def log_cudnn_loaded(self):
@@ -122,6 +123,7 @@ class GpuWatch:
             loaded = gpu_init.loaded_cudnn()
             log.info("cuDNN files in use by her now: %s", "; ".join(loaded) if loaded else "none")
         except Exception:
+            log.debug("ignored error (line 124)", exc_info=True)
             pass
 
     # ---- the thread ----

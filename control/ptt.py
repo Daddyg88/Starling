@@ -110,4 +110,5 @@ def windows_beep(opening):
         import winsound
         winsound.Beep(1000 if opening else 600, 60)
     except Exception:
+        log.debug("ignored error (line 112)", exc_info=True)
         pass

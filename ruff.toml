@@ -1,0 +1,8 @@
+# Code check ("lint"). Gentle on purpose: it only looks for REAL mistakes
+# (syntax errors, names that do not exist, broken comparisons), so it never floods the run with style warnings.
+# To tighten it later, add rule letters to "select" one group at a time (for example "F401" for unused imports).
+target-version = "py312"
+extend-exclude = ["site", "data"]
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

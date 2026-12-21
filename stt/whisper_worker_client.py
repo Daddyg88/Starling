@@ -49,6 +49,7 @@ def _clean_env():
         from personality import llm_server
         env = llm_server.engine_env()          # same clean-up the chat engine gets (nothing pointing into Starling.exe's temporary folder)
     except Exception:
+        log.debug("ignored error (line 51)", exc_info=True)
         pass
     env["PYTHONUTF8"] = "1"
     return env
@@ -161,6 +162,7 @@ class WhisperWorkerSTT(BaseSTT):
                     worker_protocol.write_message(self._process.stdin, {"op": "quit"})
                     self._process.wait(timeout=2)
                 except Exception:
+                    log.debug("ignored error (line 163)", exc_info=True)
                     pass
             self._stop_process()
 
@@ -230,11 +232,13 @@ class WhisperWorkerSTT(BaseSTT):
                 process.kill()
                 process.wait(timeout=5)
             except Exception:
+                log.debug("ignored error (line 232)", exc_info=True)
                 pass
         for stream in (process.stdin, process.stdout):
             try:
                 stream.close()
             except Exception:
+                log.debug("ignored error (line 237)", exc_info=True)
                 pass
 
     def _tail_of_worker_log(self):

@@ -1,5 +1,8 @@
 # STARLING - add-on packages installed by setup.bat
 #
+# Every line has an upper limit (except inno-kokoro, whose version numbers could not be checked) (for example <3) so a surprise new major version of a
+# library cannot break her on a fresh install. torch 2.6.0 (the graphics-card build) is inside its range.
+#
 # The cloned voice (offline, no internet needed after the first download):
 #   kokoro       the voice engine
 #   inno-kokoro  learns a voice from your recording
@@ -7,14 +10,14 @@
 #   sounddevice  plays the sound through your speakers
 #   soundfile    reads your mp3 recording
 #   numpy        sound maths
-kokoro>=0.9.4
+kokoro>=0.9.4,<1
 inno-kokoro
-torch
-sounddevice
-soundfile>=0.12.1
-numpy
-faster-whisper
-customtkinter>=5.2.2
-pillow>=10.0.0
+torch>=2.6,<3
+sounddevice>=0.4,<1
+soundfile>=0.12.1,<1
+numpy>=1.26,<3
+faster-whisper>=1.0,<2
+customtkinter>=5.2.2,<6
+pillow>=10.0.0,<14
 # Time zones ("what time is it in Australia"); Windows has no built-in time zone database
 tzdata

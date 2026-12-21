@@ -119,6 +119,7 @@ def activate(base=None, path=None):
         from core import gpu_init
         gpu_init.use_folder(Path(base) / "torch" / "lib")      # listening and her voice must both find THIS folder's cuDNN files first
     except Exception:
+        log.debug("ignored error (line 121)", exc_info=True)
         pass
     return restored + "Using the graphics-card torch from %s" % base
 
@@ -136,6 +137,7 @@ def join(base=None, path=None):
         from core import gpu_init
         gpu_init.use_folder(Path(base) / "torch" / "lib")
     except Exception:
+        log.debug("ignored error (line 138)", exc_info=True)
         pass
     return True
 

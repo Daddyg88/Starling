@@ -10,6 +10,7 @@ from core.event_bus import NORMAL
 from core.logger import get_logger
 from core.ships import ship_name
 from events.base_event import BaseEvent
+_dbg = get_logger("combat_events")
 
 
 def _make(name, doc, keep=(), summary="", on_foot=False, extra=None):
@@ -88,6 +89,7 @@ def _target_update(self, entry, state):
             del history[:-80]
         _note_sub_target(entry, state)
     except Exception:
+        _dbg.debug("ignored error (line 90)", exc_info=True)
         pass
     ship = entry.get("Ship_Localised") or entry.get("Ship") or ""
     pilot = entry.get("PilotName_Localised") or entry.get("PilotName") or ""
@@ -118,6 +120,7 @@ def _target_update(self, entry, state):
         provider = getattr(state, "red_alert_provider", None)
         alert = alert or bool(provider and provider())                   # red alert counts like hardpoints out
     except Exception:
+        _dbg.debug("ignored error (line 120)", exc_info=True)
         pass
     if (stage >= 2 and alert and not wanted and not pending and str(entry.get("LegalStatus", "")).strip().lower() == "clean"
             and not _is_thargoid(entry) and self._clean_told != (ship, pilot)):

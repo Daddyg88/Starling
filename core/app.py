@@ -33,6 +33,7 @@ from tts.speech_manager import SpeechManager
 
 APP_NAME = "STARLING"
 from core.version import __version__
+_dbg = get_logger("app")
 APP_VERSION = __version__ + " (Phase 7: memory, combat, brain, mining)"
 
 
@@ -142,6 +143,7 @@ class App:
             backup.backup_if_new_version(paths.DATA_DIR, paths.ROOT / "data_backups", APP_VERSION)    # a copy of her data when a new version first starts
             backup.run_migrations(paths.DATA_DIR)
         except Exception:
+            _dbg.debug("ignored error (line 144)", exc_info=True)
             pass                                                 # never stop her starting because of a backup problem
 
         # Load settings first, because they say how chatty the log should be.
@@ -150,11 +152,13 @@ class App:
             from core import gpu_limit
             gpu_limit.set_percent(self.settings.get("gpu.limit_percent", 70))        # how much of the graphics card she may use (AI chat layers, voice memory)
         except Exception:
+            _dbg.debug("ignored error (line 152)", exc_info=True)
             pass
         try:
             from control import binds as _binds
             _binds.set_preset_names(self.settings)
         except Exception:
+            _dbg.debug("ignored error (line 157)", exc_info=True)
             pass
         if not self.settings.get("updates.ask_reset", False):
             # 0.41.1: updates install by themselves again. An older saved "ask me first" is switched off ONCE; switch it on again if you want it.
@@ -1407,10 +1411,12 @@ class App:
         try:
             self.bus.timer.report()                      # one last line: where her time went since the last report
         except Exception:
+            _dbg.debug("ignored error (line 1409)", exc_info=True)
             pass
         try:
             self.dialogue.save_memory()
         except Exception:
+            _dbg.debug("ignored error (line 1413)", exc_info=True)
             pass
         if getattr(self, "stream_chat", None) is not None:
             self.stream_chat.stop()

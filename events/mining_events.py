@@ -9,6 +9,8 @@ import time
 from core.event_bus import NORMAL, LOW
 from events.base_event import BaseEvent
 from mining import minerals
+from core.logger import get_logger
+_dbg = get_logger("mining_events")
 
 MINING_SECONDS = 600      # after any mining event she treats you as mining for this long (no cargo scoop / danger chatter)
 
@@ -17,6 +19,7 @@ def note_mining(state):
     try:
         state.mining_until = time.monotonic() + MINING_SECONDS
     except Exception:
+        _dbg.debug("ignored error (line 19)", exc_info=True)
         pass
 
 SESSION_GAP_SECONDS = 3 * 3600

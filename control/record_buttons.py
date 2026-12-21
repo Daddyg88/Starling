@@ -13,6 +13,8 @@ import time
 from control.binds import BindingBook
 from control.recorder import InputRecorder, format_report, save_recording, suggest_macro
 from core import paths
+from core.logger import get_logger
+_dbg = get_logger("record_buttons")
 
 
 def _beep(high=True):
@@ -20,6 +22,7 @@ def _beep(high=True):
         import winsound
         winsound.Beep(1200 if high else 800, 150)
     except Exception:
+        _dbg.debug("ignored error (line 22)", exc_info=True)
         pass
 
 
@@ -30,6 +33,7 @@ def _flush_keyboard():
         while msvcrt.kbhit():
             msvcrt.getwch()
     except Exception:
+        _dbg.debug("ignored error (line 32)", exc_info=True)
         pass
 
 

@@ -258,6 +258,7 @@ class KokoroWorkerTTS(KokoroTTS):
                     worker_protocol.write_message(self._process.stdin, {"op": "quit"})
                     self._process.wait(timeout=2)
                 except Exception:
+                    log.debug("ignored error (line 260)", exc_info=True)
                     pass
             self._stop_process()
 
@@ -271,11 +272,13 @@ class KokoroWorkerTTS(KokoroTTS):
                 process.kill()
                 process.wait(timeout=5)
             except Exception:
+                log.debug("ignored error (line 273)", exc_info=True)
                 pass
         for stream in (process.stdin, process.stdout):
             try:
                 stream.close()
             except Exception:
+                log.debug("ignored error (line 278)", exc_info=True)
                 pass
 
     def _tail_of_worker_log(self):

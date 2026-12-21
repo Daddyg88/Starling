@@ -60,6 +60,7 @@ def allowed(event, settings):
             if not settings.get("exploration.hge_hint", True):
                 return False
         except Exception:
+            log.debug("ignored error (line 62)", exc_info=True)
             pass
     tab = category_of(event.name, event.data or {})
     if tab is None:

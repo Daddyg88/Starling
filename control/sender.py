@@ -154,10 +154,12 @@ class WindowsWindows:
             try:
                 getattr(self.user32, name).argtypes = args
             except Exception:
+                log.debug("ignored error (line 156)", exc_info=True)
                 pass
         try:
             self.user32.GetForegroundWindow.restype = wintypes
         except Exception:
+            log.debug("ignored error (line 160)", exc_info=True)
             pass
 
     def _title(self, handle):
@@ -200,6 +202,7 @@ class WindowsWindows:
                     found.append(handle)
                     return False
             except Exception:
+                log.debug("ignored error (line 202)", exc_info=True)
                 pass                                   # one odd window must not stop the search
             return True
         visit = proc(callback)

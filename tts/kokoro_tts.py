@@ -116,6 +116,7 @@ def known_openers():
                     if isinstance(pool, list):
                         found.update(str(item).strip() for item in pool)
         except Exception:
+            log.debug("ignored error (line 118)", exc_info=True)
             pass
         _openers_seen = frozenset(item for item in found if item)
     return _openers_seen
@@ -465,6 +466,7 @@ class KokoroTTS(BaseTTS):
                 if note:
                     log.info("%s", note)
             except Exception:
+                log.debug("ignored error (line 467)", exc_info=True)
                 pass
             pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
             try:
@@ -476,6 +478,7 @@ class KokoroTTS(BaseTTS):
                 from tts import gpu_torch
                 gpu_torch.voice_ok()            # the graphics-card library (if any) got her voice running: forget the failed-start count
             except Exception:
+                log.debug("ignored error (line 478)", exc_info=True)
                 pass
             return pipeline
 
@@ -857,10 +860,12 @@ class KokoroTTS(BaseTTS):
             try:
                 stream.stop()
             except Exception:
+                log.debug("ignored error (line 859)", exc_info=True)
                 pass
             try:
                 stream.close()
             except Exception:
+                log.debug("ignored error (line 863)", exc_info=True)
                 pass
             # Let the helper thread finish (it checks the stop flag between sentences).
             maker.join(timeout=2)

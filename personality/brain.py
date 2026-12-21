@@ -1096,6 +1096,7 @@ class Brain:
             try:
                 callback()
             except Exception:
+                log.debug("ignored error (line 1098)", exc_info=True)
                 pass
         return self._say_pool("Brain_NotCleaned" if restored else "Brain_NotCleaned_Fresh", {}, remember=False)
 
@@ -1111,6 +1112,7 @@ class Brain:
             try:
                 callback()                       # the mood engine counts it as relief (event ShipCleaned)
             except Exception:
+                log.debug("ignored error (line 1113)", exc_info=True)
                 pass
         return self._say_pool("Brain_Cleaned", {}, remember=False)
 

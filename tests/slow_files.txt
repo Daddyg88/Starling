@@ -1,0 +1,27 @@
+# Test files that take more than about 8 seconds each (measured with tools/time_tests.py).
+# "run_tests.bat fast" / "python tools/run_tests.py fast" skips these. The full run and GitHub still run everything.
+test_profile_confirm
+test_commands
+test_subtarget
+test_panel_reader
+test_showoff
+test_plot_macro
+test_settlement_track
+test_cheat_sheet
+test_freechat
+test_llm
+test_hologram
+test_brain
+test_learning
+test_hack
+test_voidcompass
+test_macros
+test_callouts
+test_whisper_worker
+test_freeform
+test_standby
+test_more_commands
+test_ui_bookmarks
+test_training
+test_right_panel
+test_llm_stream

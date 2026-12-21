@@ -118,5 +118,6 @@ class JumpCountdown:
             if picked is not None and picked.text:
                 ending = picked.text.strip()
         except Exception:
+            log.debug("ignored error (%s line 120)", __name__, exc_info=True)
             pass
         return "||".join(NUMBER_WORDS + (ending,))

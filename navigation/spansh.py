@@ -51,6 +51,7 @@ class Spansh:
             try:
                 message = str(json.loads(error.read().decode("utf-8", "replace")).get("error", ""))
             except Exception:
+                log.debug("ignored error (line 53)", exc_info=True)
                 pass
             raise SpanshError(message or "Spansh answered with error %s." % error.code)
         except (urllib.error.URLError, OSError, TimeoutError) as error:

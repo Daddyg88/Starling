@@ -40,6 +40,7 @@ def game_box():
         try:
             user32.SetProcessDPIAware()                          # real pixels, not scaled ones
         except Exception:
+            log.debug("ignored error (line 42)", exc_info=True)
             pass
         window = user32.GetForegroundWindow()
         rect = wintypes.RECT()

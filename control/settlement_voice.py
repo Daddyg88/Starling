@@ -3,6 +3,8 @@ import re
 import time
 
 from navigation.settlement_maps import GROUPS
+from core.logger import get_logger
+_dbg = get_logger("settlement_voice")
 
 _HIDE = re.compile(r"\b(?:hide|hidden|close|closed|remove|dismiss|clear|get rid of|turn off|switch off)\b.*\b(?:settlement|settlements)\b.*\b(?:map|maps|layout)\b")
 _SHOW = re.compile(r"\b(?:show|open|bring up|display|put up|pull up)\b.*\b(?:settlement|settlements)\b.*\b(?:map|maps|layout)\b")
@@ -25,6 +27,7 @@ class SettlementMapVoice:
             try:
                 self.say(reply)
             except Exception:
+                _dbg.debug("ignored error (line 27)", exc_info=True)
                 pass
         return reply
 

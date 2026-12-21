@@ -2,6 +2,8 @@
 
 from events.base_event import BaseEvent
 from core.event_bus import CRITICAL
+from core.logger import get_logger
+_dbg = get_logger("shield_state")
 
 
 class ShieldState(BaseEvent):
@@ -17,6 +19,7 @@ class ShieldState(BaseEvent):
             if hook is not None and "ShieldsUp" in entry and hook(bool(entry["ShieldsUp"])):
                 data["_silent"] = True            # she pressed the key herself: nothing to shout about (the game state is still updated)
         except Exception:
+            _dbg.debug("ignored error (line 19)", exc_info=True)
             pass
         return data
 

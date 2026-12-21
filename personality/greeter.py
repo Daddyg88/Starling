@@ -193,6 +193,7 @@ class LoginGreeter:
                 from events.carriers import spoken_station
                 station = spoken_station(dict(location, StationType=location.get("StationType") or ""), state) or station      # a carrier by its name, not its serial
             except Exception:
+                log.debug("ignored error (line 195)", exc_info=True)
                 pass
             body = location.get("Body")
             docked, landed = bool(location.get("Docked")), bool(location.get("Landed"))

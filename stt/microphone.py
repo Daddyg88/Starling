@@ -78,5 +78,6 @@ class MicrophoneStream:
                 self._stream.stop()
                 self._stream.close()
             except Exception:
+                log.debug("ignored error (line 80)", exc_info=True)
                 pass
             self._stream = None

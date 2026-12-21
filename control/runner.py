@@ -1424,6 +1424,7 @@ class CommandRunner:
             try:
                 others = self.book.conflicts(action)
             except Exception:
+                log.debug("ignored error (line 1426)", exc_info=True)
                 continue
             if others:
                 text = "%s is on the same key as %s" % (action, ", ".join(others[:3]))
@@ -1568,6 +1569,7 @@ class CommandRunner:
                 others = self.book.conflicts(action)
                 stroke, _why = self.book.lookup(action)
             except Exception:
+                log.debug("ignored error (line 1570)", exc_info=True)
                 continue
             if not others or stroke is None:
                 continue

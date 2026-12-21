@@ -302,6 +302,7 @@ class ChitChat:
             values["clock"] = "%d:%02d %s" % (hour12, moment.minute, "AM" if moment.hour < 12 else "PM")
             values["weekday"] = WEEKDAYS[moment.weekday()]
         except Exception:
+            log.debug("ignored error (line 304)", exc_info=True)
             pass
         security = getattr(state, "system_security", None)
         if isinstance(security, str) and security:

@@ -2537,6 +2537,15 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.282 - Stage 1 housekeeping
+
+Four safe changes, none of which change how she behaves.
+
+- **Pinned libraries (`requirements.txt`)**: every line has an upper limit (for example `torch>=2.6,<3`) so a new major release cannot break a fresh install. Your torch 2.6.0 graphics-card build is inside the range. `inno-kokoro` has no limit because its version numbers could not be checked.
+- **Code check (`ruff.toml`, `.github/workflows/starling.yml`)**: GitHub runs `ruff check` before the tests. It only looks for real mistakes (syntax errors, names that do not exist), so it stays quiet. Add rule letters to `select` later to tighten it.
+- **Fast tests (`tools/run_tests.py fast`, `run_tests_fast.bat`, `tests/slow_files.txt`)**: skips the 25 slowest test files. About 2 minutes instead of 7. `tools/time_tests.py` re-measures which files are slow. Always run the full set before a push.
+- **Silent errors**: 49 `except Exception: pass` blocks outside the screen code now write `ignored error (line N)` at debug level. A test (`tests/test_stage1_housekeeping.py`) stops new silent ones appearing. The screen files are left alone for now.
+
 ## 0.96.281 - A payoff only explains what it paid
 
 Gav's real Record Cleaner was the SECOND drop (979,199) after a 1,050,000 payoff. 0.96.280 let a payoff explain anything for 60 seconds, which would have hidden it. Now `CleanWatch` reads the payoff line's total (bounty plus fine of every place) and each drop uses it up: 502,498 is explained, the 547,502 left cannot explain 979,199, so that one is the cleaner. A payoff whose total cannot be read only explains a drop right beside it.

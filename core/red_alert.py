@@ -10,6 +10,8 @@ Say "red alert" to start it and "stand down" (or "all clear") to end it.
 
 import re
 import time
+from core.logger import get_logger
+_dbg = get_logger("red_alert")
 
 ON = re.compile(r"\b(?:red alert|battle stations|action stations)\b")
 OFF = re.compile(r"\b(?:stand down|all clear|stand easy|cancel red alert|end red alert|red alert (?:off|over|cancelled|canceled|ended|finished|clear))\b")
@@ -44,6 +46,7 @@ class RedAlert:
             try:
                 self.combat_mode()
             except Exception:
+                _dbg.debug("ignored error (line 46)", exc_info=True)
                 pass
         return True
 
@@ -67,6 +70,7 @@ class RedAlert:
                 if target is not None:
                     setattr(target, name, value)
             except Exception:
+                _dbg.debug("ignored error (line 69)", exc_info=True)
                 pass
 
     # ---- housekeeping, called about once a second ----

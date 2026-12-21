@@ -317,6 +317,7 @@ class ServerModel:
                            creationflags=CREATE_NO_WINDOW)
             self._pid_file().unlink(missing_ok=True)
         except Exception:
+            log.debug("ignored error (line 319)", exc_info=True)
             pass
 
     def start(self):
@@ -334,6 +335,7 @@ class ServerModel:
             from core import proc_job
             proc_job.tie_to_us(getattr(self._process, "pid", 0))        # Windows stops the engine if Starling crashes (it used to keep the card's memory)
         except Exception:
+            log.debug("ignored error (line 336)", exc_info=True)
             pass
         try:
             self._pid_file().parent.mkdir(parents=True, exist_ok=True)
@@ -352,6 +354,7 @@ class ServerModel:
                         log.info("AI chat engine ready.")
                         return self
             except Exception:
+                log.debug("ignored error (line 354)", exc_info=True)
                 pass                                                         # 503 while the model loads: keep waiting
             self._sleep(0.5)
         self.close()
@@ -391,6 +394,7 @@ class ServerModel:
             try:
                 response.close()
             except Exception:
+                log.debug("ignored error (line 393)", exc_info=True)
                 pass
 
     def close(self):

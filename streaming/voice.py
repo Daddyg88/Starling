@@ -4,6 +4,8 @@ Only clear phrases count (a short list, or a sentence that says stream / Twitch 
 about "chat" never switches viewers on or off by accident."""
 
 import re
+from core.logger import get_logger
+_dbg = get_logger("voice")
 
 _SHORT_OFF = re.compile(r"^(?:(?:please )?(?:pause|mute|stop|ignore) (?:the )?chat|chat (?:off|paused|pause)|(?:turn|switch) (?:the )?chat off|(?:turn|switch) off (?:the )?chat)$")
 _SHORT_ON = re.compile(r"^(?:(?:please )?(?:resume|unpause|unmute) (?:the )?chat|chat (?:on|back|resume)|(?:turn|switch) (?:the )?chat on|(?:turn|switch) on (?:the )?chat)$")
@@ -30,6 +32,7 @@ class StreamChatVoice:
         try:
             self.settings.save()
         except Exception:
+            _dbg.debug("ignored error (line 32)", exc_info=True)
             pass
         if self.narrator is not None:
             self.narrator.say("StreamChat_Paused" if off else "StreamChat_Resumed")
