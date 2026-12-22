@@ -19,7 +19,7 @@ import threading
 import time
 from datetime import datetime
 
-from core import paths
+from core import lead_in, paths
 from core.identity import personalise
 from core.logger import get_logger
 from core.ships import ship_name
@@ -67,8 +67,9 @@ def load_intents(path=None):
 
 
 def strip_address(tidy):
-    """Take 'hey starling,' off the front."""
-    return re.sub(r"^(?:hey |hi |ok |okay |oi )?(?:starling )", "", tidy) or tidy
+    """Take 'hey starling,' off the front, and the lead-in and tail words people add ('ok so ... then', core/lead_in.py)."""
+    tidy = re.sub(r"^(?:hey |hi |ok |okay |oi )?(?:starling )", "", tidy) or tidy
+    return lead_in.trim(tidy)
 
 
 ANSWER_MAX_AGE = 45.0     # an answer to a person must not go stale behind her reading their question aloud (normal lines are dropped after 8 s)

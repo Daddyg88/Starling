@@ -77,6 +77,7 @@ SECTIONS = [
  ]),
  ("BACKGROUND SIMULATION (BGS) AND FACTIONS",
   "She answers from the system you are in and gives plain-language advice.", [
+  ("Talk naturally: 'ok so', 'right then', 'well', 'and' at the start and 'then', 'mate', 'please' at the end are ignored", "Ok so what factions are here then?", ("brain", "Brain_BGS_List")),
   ("List the factions in the system", "What factions are here?", ("brain", "Brain_BGS_List")),
   ("Who leads the system", "Who controls this system?", ("brain", "Brain_BGS_Leader")),
   ("Is there a war or election here", "Is there a war here?", ("brain", "Brain_BGS_Conflict")),

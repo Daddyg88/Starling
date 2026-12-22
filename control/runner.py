@@ -22,6 +22,7 @@ from control import binds, sender as sender_module
 from control.confirm import Confirmer
 from control.standby import StandBy
 from control.matcher import Matcher, normalise
+from core import lead_in
 from core.identity import personalise
 from core.logger import get_logger
 from personality.mood_engine import effective_mood
@@ -312,6 +313,7 @@ class CommandRunner:
         if secret is not None:
             text = secret                                  # a private phrase: carry out the ordinary command it stands for
         text = sound_repairs.apply(text)                   # words the listening model gets wrong again and again (config/sound_repairs.json)
+        text = lead_in.trim(text)                          # 'ok so ... then', 'right then ... mate': words that do not change the meaning (core/lead_in.py)
         armed = self.standby.parse_arm(text)
         if armed is not None:
             outcomes = self._standby_arm(armed[0], text, speak, certain=armed[1])

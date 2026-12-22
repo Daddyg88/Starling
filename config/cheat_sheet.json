@@ -1,6 +1,6 @@
 {
  "_help": "Made by tools/build_cheat_sheet.py: every thing she can do, with one phrase. Do not edit by hand. Shadow mode (control/freeform.py) reads the key-press rows to know what each command is for.",
- "version": "0.96.291",
+ "version": "0.96.292",
  "rows": [
   {
    "section": "Flying The Ship",
@@ -1410,6 +1410,12 @@
    "section": "Trading, Mining And Powerplay",
    "what": "Cargo space",
    "say": "How much cargo space do I have?",
+   "id": ""
+  },
+  {
+   "section": "Background Simulation",
+   "what": "Talk naturally: 'ok so', 'right then', 'well', 'and' at the start and 'then', 'mate', 'please' at the end are ignored",
+   "say": "Ok so what factions are here then?",
    "id": ""
   },
   {

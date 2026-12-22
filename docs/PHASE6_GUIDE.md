@@ -2537,6 +2537,20 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.292 - Talking naturally ("ok so... then")
+
+**The idea:** people say "Ok so what factions are here?" and then "So who controls this system then?". The extra words do not change the meaning, so she now ignores them.
+
+**What I found first:** her question answers (the brain) already coped, but the key-press commands did not: "right so ...", "right then ...", "alright ...", "well ...", "and ...", "then ..." at the start, and "then", "mate", "cheers", "buddy" at the end made the command fail to match (for example "alright then open the galaxy map" matched almost nothing).
+
+**The fix:** `core/lead_in.py` takes those words off before anything else sees the sentence (the runner does it right after the mishearing repairs, and her brain does it too). Safe rules:
+- "right" only counts as a lead-in as "right so / right then / right ok / right now / right well / right and". "Right panel", "right alert" and "turn right" are real commands and are untouched.
+- "Yes", "yeah", "no" and "mark" are never taken off (they answer her).
+- A sentence that is only filler ("well", "right then") is left alone. So are short phrases where the filler is the meaning ("well done", "so what", "now what").
+- The part that is left must be at least two words, except after a plain hesitation (um, uh, er, hmm, oh, ah, ok, okay).
+
+**To test (NOT TESTED in the real game):** say "Ok so what factions are here?", then "So who controls this system then?", then "Right then, lower the landing gear mate", then "Alright then, red alert". Also say "well done" (should still be thanked) and "open the right panel" (still the right panel).
+
 ## 0.96.291 - The Home page at the normal window size
 
 **What the screenshot showed:** at the default window size (not full screen) the Current system card and the status tiles were cut off: the security, allegiance and population values read "Lo", "In", "2.", the tile titles read "JOURNA" and "WATCHIN", and the ship name was clipped.
