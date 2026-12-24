@@ -35,15 +35,22 @@ class Harness:
 
 
 class GuardTests(unittest.TestCase):
+    def test_a_station_sized_squeeze_is_now_caught(self):
+        """0.96.293: at docking the card sat at 566 MB free and the old 500 MB limit never fired."""
+        h = Harness()
+        h.readings(8192 - 566, 2)
+        self.assertEqual(h.applied, [1])
+        self.assertEqual(vram_guard.LOW_FREE_MB, 900)
+
     def test_a_comfortable_card_is_left_alone(self):
         h = Harness()
-        h.readings(7300, 50)                                  # 892 MB free, like a normal game session
+        h.readings(7150, 50)                                  # 1042 MB free, a normal game session
         self.assertEqual(h.applied, [])
 
-    def test_tight_for_three_readings_steps_down_once(self):
+    def test_tight_for_two_readings_steps_down_once(self):
         h = Harness()
-        h.readings(7900, 2)
-        self.assertEqual(h.applied, [])                       # not yet: two readings is a blip
+        h.readings(7900, 1)
+        self.assertEqual(h.applied, [])                       # not yet: one reading is a blip
         h.readings(7900, 1)
         self.assertEqual(h.applied, [1])
         self.assertEqual(h.guard.level, 1)
@@ -52,14 +59,14 @@ class GuardTests(unittest.TestCase):
 
     def test_a_single_blip_resets_the_count(self):
         h = Harness()
-        h.readings(7900, 2)
+        h.readings(7900, 1)
         h.readings(7000, 1)
-        h.readings(7900, 2)
+        h.readings(7900, 1)
         self.assertEqual(h.applied, [])
 
     def test_still_tight_after_the_cool_down_goes_to_the_processor(self):
         h = Harness()
-        h.readings(7900, 3)
+        h.readings(7900, 2)
         h.readings(7900, 12)
         self.assertEqual(h.applied, [1, 2])
         h.readings(7900, 30)
@@ -76,7 +83,7 @@ class GuardTests(unittest.TestCase):
 
     def test_going_back_up_needs_room_for_long_enough(self):
         h = Harness()
-        h.readings(7900, 3)                                   # down to level 1
+        h.readings(7900, 2)                                   # down to level 1
         h.readings(7100, 2)                                   # (measures that the step gave back 800 MB)
         h.readings(6500, 8)                                   # 1692 free: less than 800 + 700 needed? no: more, but not for long enough yet
         self.assertEqual(h.applied, [1])
@@ -86,16 +93,16 @@ class GuardTests(unittest.TestCase):
 
     def test_not_enough_room_never_goes_back_up(self):
         h = Harness()
-        h.readings(7900, 3)
-        h.readings(7400, 200)                                 # 792 free: more than 'tight' but not enough for the step back
+        h.readings(7900, 2)
+        h.readings(7150, 200)                                 # 1042 free: more than 'tight' but not enough for the step back
         self.assertEqual(h.applied, [1])
 
     def test_flapping_makes_it_wait_longer(self):
         h = Harness()
-        h.readings(7900, 3)
+        h.readings(7900, 2)
         h.readings(4000, 40)                                  # plenty of room: back up
         self.assertEqual(h.applied, [1, 0])
-        h.readings(7900, 3)                                   # tight again soon after going up
+        h.readings(7900, 2)                                   # tight again soon after going up
         self.assertEqual(h.applied, [1, 0, 1])
         self.assertEqual(h.guard.restore_wait, 2 * vram_guard.RESTORE_WAIT)
 

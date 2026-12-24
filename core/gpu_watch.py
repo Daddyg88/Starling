@@ -5,6 +5,9 @@ and memory. Every 10 minutes it writes ONE line: the average and the peak, the m
 card in that time. If the card stays above 90% for three readings in a row it writes one extra line (at most one per 10 minutes).
 Nothing leaves the PC; the lines only go into starling.log (and so into a diagnostics ZIP if you make one).
 No NVIDIA card or no nvidia-smi: it quietly stops. The cost is one tiny program run twice a minute."""
+import csv
+import io
+import re
 import subprocess
 import threading
 import time
@@ -21,6 +24,11 @@ BUSY_READINGS = 3            # ...for this many readings in a row
 MODULES_AFTER = 90.0         # seconds after start: by then listening and her voice have both used the card
 BUSY_REPEAT = 600.0          # one busy line per this many seconds, no more
 QUERY = ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"]
+# Windows keeps its own memory count for every program on the card (the same numbers Task Manager shows on its GPU tab). nvidia-smi often
+# says "N/A" for them, these counters do not. 'typeperf' and 'tasklist' are part of Windows; each is run once per summary line.
+PROCESS_QUERY = ["typeperf", r"\GPU Process Memory(*)\Dedicated Usage", "-sc", "1"]
+TASKS_QUERY = ["tasklist", "/fo", "csv", "/nh"]
+HERS = ("python.exe", "pythonw.exe", "llama-server.exe")      # her window, voice, listening and chat programs
 APPS_QUERY = ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"]
 
 
@@ -56,6 +64,54 @@ def apps_text(totals):
     if not totals:
         return "the driver does not say which programs use the card"
     return ", ".join("%s %d MB" % (name, mb) for name, mb in sorted(totals.items(), key=lambda kv: -kv[1])[:6])
+
+
+def parse_process_counters(text):
+    """{pid: MB} from 'typeperf' output (one line of counter names, one line of numbers in bytes). A program that uses the card through
+    more than one engine is added together. Anything unexpected gives {} (so 'Windows would not say')."""
+    try:
+        rows = [row for row in csv.reader(io.StringIO(text or "")) if len(row) > 2]
+        names, values = rows[0], rows[1]
+    except Exception:
+        return {}
+    totals = {}
+    for name, value in zip(names[1:], values[1:]):
+        found = re.search(r"pid_(\d+)_", name)
+        if not found:
+            continue
+        try:
+            mb = int(float(value) / (1024 * 1024))
+        except ValueError:
+            continue
+        pid = int(found.group(1))
+        totals[pid] = totals.get(pid, 0) + mb
+    return totals
+
+
+def parse_tasks(text):
+    """{pid: program name} from 'tasklist /fo csv /nh'."""
+    names = {}
+    for row in csv.reader(io.StringIO(text or "")):
+        if len(row) > 1 and row[1].strip().isdigit():
+            names[int(row[1])] = row[0].strip()
+    return names
+
+
+def process_text(counters, names):
+    """'EliteDangerous64.exe 4100 MB, pythonw.exe 800 MB, python.exe 500 MB, python.exe 400 MB; her programs together 1700 MB', biggest
+    first, or '' when Windows gave nothing. Small users (under 50 MB) are left out of the list but not out of the total."""
+    if not counters:
+        return ""
+    pieces = []
+    hers = 0
+    for pid, mb in sorted(counters.items(), key=lambda kv: -kv[1]):
+        name = names.get(pid, "pid %d" % pid)
+        if name.lower() in HERS:
+            hers += mb
+        if mb >= 50 and len(pieces) < 8:
+            pieces.append("%s %d MB" % (name, mb))
+    text = ", ".join(pieces) if pieces else "nothing over 50 MB"
+    return "%s; her programs (python/pythonw/llama) together %d MB" % (text, hers)
 
 
 def _run(command):
@@ -109,6 +165,26 @@ class GpuWatch:
         except Exception:
             return {}
 
+    def read_processes(self):
+        """Windows' own per-program memory on the card, as text ('' when it cannot say)."""
+        try:
+            counters = self.run(PROCESS_QUERY)
+            if getattr(counters, "returncode", 1) != 0:
+                return ""
+            numbers = parse_process_counters(getattr(counters, "stdout", ""))
+            if not numbers:
+                return ""
+            tasks = self.run(TASKS_QUERY)
+            names = parse_tasks(getattr(tasks, "stdout", "")) if getattr(tasks, "returncode", 1) == 0 else {}
+            return process_text(numbers, names)
+        except Exception:
+            return ""
+
+    def log_processes(self, why):
+        text = self.read_processes()
+        if text:
+            log.info("Graphics card memory by program (Windows counters, %s): %s.", why, text)
+
     def step(self):
         """One reading plus any line that is due. Returns False when there is no NVIDIA card to read (the thread then stops)."""
         reading = self.read()
@@ -128,6 +204,7 @@ class GpuWatch:
             self._busy_said = now
             log.info("The graphics card has been at %d%% or more for about %.0f s (now %d%%, memory %d of %d MB). In the last period %s.",
                      BUSY_PERCENT, SAMPLE_EVERY * BUSY_READINGS, busy, reading[1], reading[2], self._work_text())
+            self.log_processes("while busy")
         if now - self._period_start >= (REPORT_EVERY if self._reported else REPORT_FIRST):
             self.report()
         return True
@@ -141,6 +218,7 @@ class GpuWatch:
                      max(1.0, now - self._period_start) / 60.0, average, max(self.readings), self.last[1], self.last[2], self._work_text())
             self.apps = self.read_apps()
             log.info("Graphics card memory by program: %s.", apps_text(self.apps))
+            self.log_processes("summary")
         self.readings = []
         self._period_start = now
         self._mark = self._listening()

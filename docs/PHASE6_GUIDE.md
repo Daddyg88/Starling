@@ -2537,6 +2537,18 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.293 - Her share of the graphics card
+
+**What Ben saw:** at a station the card showed nearly 100% and its memory almost full; after closing and restarting her it dropped.
+
+**What the logs showed:** at docking the card was 100% busy for about 90 s with 7626 of 8192 MB used, and her listening model did no work at all. Her voice was slow to start (2 to 4 s) because it was queuing behind the game. So the busy part was the game's hangar scene, but her three AI programs (chat, voice, listening) sit on the card all the time and together hold roughly 2.5 to 3 GB (an estimate). With that taken, the game has less room and may push textures into normal memory.
+
+**Two changes:**
+- The memory guard now acts earlier: under 900 MB free (was 500) for about 60 s (was 90). At the station 566 MB was free, so the old limit never fired. When it acts her chat steps back (half on the card, then on the processor) and goes back up later when there is room. Going back up still needs more room than the step-down threshold, so it should not flap.
+- New log line "Graphics card memory by program (Windows counters, summary / while busy)": every program using the card with its memory, and the total for her own programs (python, pythonw, llama). It uses Windows' own counters (the typeperf and tasklist programs that come with Windows), run only when a summary or a busy line is written. If Windows will not answer, nothing is logged.
+
+**How to check:** play a docking, send a diagnostics ZIP and look for those lines in starling.log; they say how much of the card is hers.
+
 ## 0.96.292 - Talking naturally ("ok so... then")
 
 **The idea:** people say "Ok so what factions are here?" and then "So who controls this system then?". The extra words do not change the meaning, so she now ignores them.

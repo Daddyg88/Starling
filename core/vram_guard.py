@@ -6,7 +6,7 @@ into ordinary memory and the game (and her listening) stutters. Her chat model h
 How it works (it is fed one reading every 30 seconds by core/gpu_watch.py):
   * level 0 = normal (the share of the model the 'Graphics card limit' says goes on the card),
   * level 1 = half of that share, level 2 = the chat engine on the processor (no card memory at all);
-  * free memory under LOW_FREE_MB for 3 readings in a row (about 90 s) = one level down (the chat engine restarts, 3 to 5 s, and the next
+  * free memory under LOW_FREE_MB for 2 readings in a row (about 60 s) = one level down (the chat engine restarts, 3 to 5 s, and the next
     answer may use her normal lines meanwhile);
   * when there is room again (what that step gave back PLUS a safety margin) for 10 readings (about 5 min), and enough time has passed, one level up;
   * if it keeps going down and up, the waiting time before going up doubles (up to 2 hours), so she never flaps about;
@@ -18,8 +18,8 @@ from core.logger import get_logger
 
 log = get_logger("vram_guard")
 
-LOW_FREE_MB = 500            # less free than this is "tight"
-LOW_READINGS = 3             # ...for this many readings in a row
+LOW_FREE_MB = 900            # less free than this is "tight" (was 500: at a station the game needs room for its hangar scene BEFORE it is nearly full)
+LOW_READINGS = 2             # ...for this many readings in a row (about 60 s)
 CHANGE_COOLDOWN = 180.0      # seconds after any change before the next one
 RESTORE_MARGIN_MB = 700      # to go back up there must be this much free ON TOP of what that step gave back
 RESTORE_READINGS = 10        # ...for this many readings in a row

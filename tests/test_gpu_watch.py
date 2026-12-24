@@ -131,3 +131,59 @@ class PerProgramTests(unittest.TestCase):
             watch.step()
         self.assertIn("by program: python.exe 1500 MB", " ".join(seen.output))
         self.assertEqual(watch.apps, {"python.exe": 1500})
+
+
+class WindowsCounterTests(unittest.TestCase):
+    COUNTERS = ('"(PDH-CSV 4.0)","\\\\PC\\GPU Process Memory(pid_10_luid_0x0_0x1_phys_0)\\Dedicated Usage",'
+                '"\\\\PC\\GPU Process Memory(pid_20_luid_0x0_0x1_phys_0)\\Dedicated Usage",'
+                '"\\\\PC\\GPU Process Memory(pid_20_luid_0x0_0x1_phys_1)\\Dedicated Usage",'
+                '"\\\\PC\\GPU Process Memory(pid_30_luid_0x0_0x1_phys_0)\\Dedicated Usage"\n'
+                '"12/24/2026 22:20:00.100","4294967296","524288000","209715200","10485760"\n'
+                'Exiting, please wait...  The command completed successfully.\n')
+    TASKS = '"EliteDangerous64.exe","10","Console","1","900,000 K"\n"pythonw.exe","20","Console","1","90,000 K"\n"obs64.exe","30","Console","1","5 K"\n'
+
+    def test_counters_are_added_per_program_in_megabytes(self):
+        self.assertEqual(gpu_watch.parse_process_counters(self.COUNTERS), {10: 4096, 20: 700, 30: 10})
+
+    def test_garbage_gives_nothing(self):
+        for text in ("", None, "Error: no valid counters.", "a,b\n", "x"):
+            self.assertEqual(gpu_watch.parse_process_counters(text), {})
+
+    def test_text_names_programs_and_totals_hers(self):
+        text = gpu_watch.process_text({10: 4096, 20: 700, 30: 10}, gpu_watch.parse_tasks(self.TASKS))
+        self.assertEqual(text, "EliteDangerous64.exe 4096 MB, pythonw.exe 700 MB; her programs (python/pythonw/llama) together 700 MB")
+
+    def test_unknown_program_is_shown_by_number(self):
+        self.assertIn("pid 99 600 MB", gpu_watch.process_text({99: 600}, {}))
+
+    def test_summary_and_busy_lines_log_the_windows_counters(self):
+        clock = Clock()
+
+        def run(command):
+            if "--query-gpu=utilization.gpu,memory.used,memory.total" in command:
+                out = "99, 7600, 8192"
+            elif command[0] == "typeperf":
+                out = self.COUNTERS
+            elif command[0] == "tasklist":
+                out = self.TASKS
+            else:
+                out = ""
+            return types.SimpleNamespace(returncode=0, stdout=out)
+        watch = GpuWatch(lambda: None, run=run, clock=clock)
+        with self.assertLogs("starling.gpu_watch", "INFO") as seen:
+            for _ in range(3):
+                watch.step()
+                clock.now += 30.0
+            clock.now = 601.0
+            watch.step()
+        joined = " ".join(seen.output)
+        self.assertIn("(Windows counters, while busy): EliteDangerous64.exe 4096 MB", joined)
+        self.assertIn("(Windows counters, summary)", joined)
+
+    def test_a_failing_windows_tool_is_quiet(self):
+        def run(command):
+            if command[0] == "typeperf":
+                raise OSError("no typeperf")
+            return types.SimpleNamespace(returncode=0, stdout="40, 3000, 8192")
+        watch = GpuWatch(lambda: None, run=run, clock=Clock())
+        self.assertEqual(watch.read_processes(), "")
