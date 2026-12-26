@@ -27,6 +27,8 @@ QUERY = ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total", "
 # Windows keeps its own memory count for every program on the card (the same numbers Task Manager shows on its GPU tab). nvidia-smi often
 # says "N/A" for them, these counters do not. 'typeperf' and 'tasklist' are part of Windows; each is run once per summary line.
 PROCESS_QUERY = ["typeperf", r"\GPU Process Memory(*)\Dedicated Usage", "-sc", "1"]
+ENGINE_QUERY = ["typeperf", r"\GPU Engine(*)\Utilization Percentage", "-sc", "2"]      # two samples: the first of a "percent" counter is always 0
+MAX_PLAUSIBLE_MB = 100000     # Windows sometimes reports nonsense (one program showed 2,300,000 MB): anything above this is left out
 TASKS_QUERY = ["tasklist", "/fo", "csv", "/nh"]
 HERS = ("python.exe", "pythonw.exe", "llama-server.exe")      # her window, voice, listening and chat programs
 APPS_QUERY = ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"]
@@ -88,6 +90,48 @@ def parse_process_counters(text):
     return totals
 
 
+def parse_engine_counters(text):
+    """{pid: busy percent} from the second sample of the 'GPU Engine' counters. A program has one counter per engine (3D, compute, copy, video...);
+    like Task Manager we show its busiest kind. Anything unexpected gives {}."""
+    try:
+        rows = [row for row in csv.reader(io.StringIO(text or "")) if len(row) > 2]
+        names, values = rows[0], rows[-1]
+        if len(rows) < 3:
+            return {}                                    # only one sample: it would read 0
+    except Exception:
+        return {}
+    kinds = {}
+    for name, value in zip(names[1:], values[1:]):
+        found = re.search(r"pid_(\d+)_.*?engtype_([A-Za-z0-9]+)", name)
+        if not found:
+            continue
+        try:
+            percent = float(value)
+        except ValueError:
+            continue
+        key = (int(found.group(1)), found.group(2).lower())
+        kinds[key] = kinds.get(key, 0.0) + percent
+    busiest = {}
+    for (pid, _kind), percent in kinds.items():
+        busiest[pid] = max(busiest.get(pid, 0.0), percent)
+    return {pid: int(round(min(percent, 100.0))) for pid, percent in busiest.items()}
+
+
+def engine_text(engines, names):
+    """'EliteDangerous64.exe 97%, dwm.exe 3%; her programs together 0%' (programs under 3% left out of the list), or '' when Windows gave nothing."""
+    if not engines:
+        return ""
+    pieces = []
+    hers = 0
+    for pid, percent in sorted(engines.items(), key=lambda kv: -kv[1]):
+        name = names.get(pid, "pid %d" % pid)
+        if name.lower() in HERS:
+            hers += percent
+        if percent >= 3 and len(pieces) < 6:
+            pieces.append("%s %d%%" % (name, percent))
+    return "%s; her programs together %d%%" % (", ".join(pieces) if pieces else "nothing over 3%", min(hers, 100))
+
+
 def parse_tasks(text):
     """{pid: program name} from 'tasklist /fo csv /nh'."""
     names = {}
@@ -105,6 +149,8 @@ def process_text(counters, names):
     pieces = []
     hers = 0
     for pid, mb in sorted(counters.items(), key=lambda kv: -kv[1]):
+        if mb > MAX_PLAUSIBLE_MB:
+            continue
         name = names.get(pid, "pid %d" % pid)
         if name.lower() in HERS:
             hers += mb
@@ -180,10 +226,28 @@ class GpuWatch:
         except Exception:
             return ""
 
+    def read_engines(self):
+        """How busy each program keeps the card right now, as text ('' when Windows cannot say). Takes about a second."""
+        try:
+            done = self.run(ENGINE_QUERY)
+            if getattr(done, "returncode", 1) != 0:
+                return ""
+            engines = parse_engine_counters(getattr(done, "stdout", ""))
+            if not engines:
+                return ""
+            tasks = self.run(TASKS_QUERY)
+            names = parse_tasks(getattr(tasks, "stdout", "")) if getattr(tasks, "returncode", 1) == 0 else {}
+            return engine_text(engines, names)
+        except Exception:
+            return ""
+
     def log_processes(self, why):
         text = self.read_processes()
         if text:
             log.info("Graphics card memory by program (Windows counters, %s): %s.", why, text)
+        busy = self.read_engines()
+        if busy:
+            log.info("Graphics card BUSY by program (Windows counters, %s): %s.", why, busy)
 
     def step(self):
         """One reading plus any line that is due. Returns False when there is no NVIDIA card to read (the thread then stops)."""

@@ -2537,6 +2537,16 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.294 - Who keeps the card busy
+
+**What the 26 Dec log showed:** from 17:55 the card sat at 96 to 100% busy for 20 minutes at a station. Her listening model did 0 sounds, her chat engine was on the processor (the memory guard had stepped it back), and her programs together held about 1.2 GB. The game held about 5.5 GB. So this time the memory was not the problem and nothing in the log pointed at her doing work on the card. The new memory guard did its job: it stepped her chat back twice.
+
+**Gap:** the log said how much memory each program held, but not how busy each kept the card. That is the question.
+
+**Change:** a new log line, "Graphics card BUSY by program (Windows counters)", written next to the memory line (each 10-minute summary, and when the card is at 90% or more for about 90 s). It reads Windows' engine counters (the same ones as Task Manager's GPU tab, two samples, about 1 second) and shows each program's busiest kind of work, plus the total for her own programs. The memory line also ignores nonsense numbers (a program showing 2,300,000 MB).
+
+**How to read it:** if the line says "EliteDangerous64.exe 98%; her programs together 0%" then the game alone is keeping the card at 100% (in station menus Elite often draws as fast as it can). A frame-rate cap in the NVIDIA control panel or in the game's graphics options then helps. If her programs show a real number, that is the clue we need.
+
 ## 0.96.293 - Her share of the graphics card
 
 **What Ben saw:** at a station the card showed nearly 100% and its memory almost full; after closing and restarting her it dropped.

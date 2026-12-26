@@ -187,3 +187,51 @@ class WindowsCounterTests(unittest.TestCase):
             return types.SimpleNamespace(returncode=0, stdout="40, 3000, 8192")
         watch = GpuWatch(lambda: None, run=run, clock=Clock())
         self.assertEqual(watch.read_processes(), "")
+
+
+class EngineCounterTests(unittest.TestCase):
+    HEAD = ('"t","\\\\PC\\GPU Engine(pid_10_luid_0x0_0x1_phys_0_eng_0_engtype_3D)\\Utilization Percentage",'
+            '"\\\\PC\\GPU Engine(pid_10_luid_0x0_0x1_phys_0_eng_1_engtype_Copy)\\Utilization Percentage",'
+            '"\\\\PC\\GPU Engine(pid_20_luid_0x0_0x1_phys_0_eng_0_engtype_Compute_0)\\Utilization Percentage",'
+            '"\\\\PC\\GPU Engine(pid_20_luid_0x0_0x1_phys_0_eng_2_engtype_Compute_0)\\Utilization Percentage"\n')
+    TWO = HEAD + '"a","0","0","0","0"\n"b","95.5","2","1.2","0.8"\nExiting, please wait...\n'
+    TASKS = '"EliteDangerous64.exe","10","Console","1","9 K"\n"pythonw.exe","20","Console","1","9 K"\n'
+
+    def test_second_sample_is_used_and_busiest_kind_wins(self):
+        self.assertEqual(gpu_watch.parse_engine_counters(self.TWO), {10: 96, 20: 2})
+
+    def test_one_sample_would_read_zero_so_it_is_refused(self):
+        self.assertEqual(gpu_watch.parse_engine_counters(self.HEAD + '"a","0","0","0","0"\n'), {})
+
+    def test_garbage_gives_nothing(self):
+        for text in ("", None, "Error", "a,b,c\n"):
+            self.assertEqual(gpu_watch.parse_engine_counters(text), {})
+
+    def test_text_names_the_busy_program_and_totals_hers(self):
+        text = gpu_watch.engine_text({10: 96, 20: 2}, gpu_watch.parse_tasks(self.TASKS))
+        self.assertEqual(text, "EliteDangerous64.exe 96%; her programs together 2%")
+
+    def test_nonsense_memory_numbers_are_left_out(self):
+        text = gpu_watch.process_text({1: 2300141, 10: 4000}, {1: "QmlRenderer.exe", 10: "EliteDangerous64.exe"})
+        self.assertNotIn("QmlRenderer", text)
+        self.assertIn("EliteDangerous64.exe 4000 MB", text)
+
+    def test_busy_line_logs_who_keeps_the_card_busy(self):
+        clock = Clock()
+
+        def run(command):
+            if "--query-gpu=utilization.gpu,memory.used,memory.total" in command:
+                out = "99, 7600, 8192"
+            elif command[0] == "typeperf" and "GPU Engine" in command[1]:
+                out = self.TWO
+            elif command[0] == "tasklist":
+                out = self.TASKS
+            else:
+                out = ""
+            return types.SimpleNamespace(returncode=0, stdout=out)
+        watch = GpuWatch(lambda: None, run=run, clock=clock)
+        with self.assertLogs("starling.gpu_watch", "INFO") as seen:
+            for _ in range(3):
+                watch.step()
+                clock.now += 30.0
+        self.assertIn("BUSY by program (Windows counters, while busy): EliteDangerous64.exe 96%; her programs together 2%", " ".join(seen.output))
