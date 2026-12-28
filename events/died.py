@@ -16,3 +16,5 @@ class Died(BaseEvent):
 
     def update_state(self, entry, state):
         state.exobiology.on_death(entry)    # unsold exobiology data is lost when you die
+        from mining.hold import hold
+        hold.reset()                        # mined cargo is lost with the ship

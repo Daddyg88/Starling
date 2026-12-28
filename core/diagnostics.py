@@ -53,6 +53,28 @@ def _tail(path, limit):
         return handle.read()
 
 
+def update_state_text(app_dir):
+    """Why an update may not be installing (0.96.295): which version is waiting, and whether 'Restart now' knows where Starling.exe is.
+    Only paths and version numbers; nothing personal."""
+    import os
+    lines = []
+    launcher = os.environ.get("STARLING_LAUNCHER_EXE", "")
+    lines.append("Starling.exe known to the running Starling: %s" % (launcher or "NO (so 'Restart now' cannot restart by itself)"))
+    if launcher:
+        lines.append("  that file exists: %s" % Path(launcher).is_file())
+    updates = Path(app_dir).parent / "updates"
+    lines.append("updates folder: %s (exists: %s)" % (updates, updates.is_dir()))
+    try:
+        ready = updates / "READY.json"
+        lines.append("READY.json: %s" % (ready.read_text(encoding="utf-8")[:300].replace("\n", " ") if ready.exists() else "none"))
+        lines.append("pending folder present: %s" % (updates / "pending").is_dir())
+        for sibling in ("app.previous", "app.failed"):
+            lines.append("%s present: %s" % (sibling, (Path(app_dir).parent / sibling).exists()))
+    except OSError as error:
+        lines.append("could not read the updates folder: %s" % error)
+    return "\n".join(lines) + "\n"
+
+
 def make_bundle(settings_path, logs_dir, data_dir, version, target_dir, commander=None):
     """Writes starling-diagnostics-<date>.zip into target_dir and returns its path."""
     target = Path(target_dir)
@@ -76,6 +98,16 @@ def make_bundle(settings_path, logs_dir, data_dir, version, target_dir, commande
                 bundle.writestr("logs/" + log.name, _tail(log, MAX_LOG_BYTES))
             except OSError:
                 continue
+        try:                                                  # the launcher's diary (0.96.295): it says what happened when Starling.exe tried to install an update
+            launcher_log = Path(logs_dir).parent.parent / "launcher.log"
+            if launcher_log.is_file():
+                bundle.writestr("logs/launcher.log", _tail(launcher_log, 200 * 1024))
+        except OSError:
+            pass
+        try:
+            bundle.writestr("update_state.txt", update_state_text(Path(logs_dir).parent))
+        except Exception as error:
+            bundle.writestr("update_state.txt", "could not work this out: %s\n" % error)
         try:                                                  # the listening worker's own diary (what a crash in it said)
             for worker_name in ("whisper_worker.log", "kokoro_worker.log"):
                 worker_log = Path(logs_dir) / worker_name

@@ -9,6 +9,7 @@ import time
 from core.event_bus import NORMAL, LOW
 from events.base_event import BaseEvent
 from mining import minerals
+from mining.hold import hold
 from core.logger import get_logger
 _dbg = get_logger("mining_events")
 
@@ -109,7 +110,8 @@ class MiningRefined(BaseEvent):
         self.clock = time.monotonic
 
     def reset(self):
-        self.counts, self.total, self.last = {}, 0, None
+        hold.reset()
+        self.last = None
 
     def handle(self, entry):
         now = self.clock()
@@ -119,9 +121,7 @@ class MiningRefined(BaseEvent):
         kind = entry.get("Type")
         key = minerals.normal(kind)
         tier = minerals.tier(kind)
-        self.counts[key] = self.counts.get(key, 0) + 1
-        self.total += 1
-        count = self.counts[key]
+        count = hold.add(key)               # tonnes of this mineral she believes are in the hold now (sold and jettisoned ones are taken off)
         top_step, good_step, total_step, chance, plain = self.STEPS.get(minerals.option("chatter", "normal"), self.STEPS["normal"])
         say = ""
         if tier != "low" and count == 1:
@@ -134,15 +134,16 @@ class MiningRefined(BaseEvent):
             say = "cheer"
         elif tier == "good" and chance and self.rng.random() < chance * 0.6:
             say = "cheer"
-        elif total_step and self.total % total_step == 0:
+        elif total_step and hold.total % total_step == 0:
             say = "total"
         elif tier == "low" and plain and key not in ("gold", "silver") and self.rng.random() < plain:   # she ignores gold and silver
             say = "plain"
         return {"Material": minerals.spoken(kind, entry.get("Type_Localised")), "Commodity": key, "Tier": tier,
-                "Count": count, "Total": self.total, "Announce": say}
+                "Count": count, "Total": hold.total, "Announce": say}
 
     def update_state(self, entry, state):
         note_mining(state)
+        hold.reconcile(getattr(state, "cargo_tons", None))      # the game's own hold total has the last word
 
 
 class AsteroidCracked(BaseEvent):

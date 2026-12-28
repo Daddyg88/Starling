@@ -2537,6 +2537,18 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.295 - Mining hold count, and update clues
+
+**A tester's stream (28 Dec) had two problems.**
+
+**1. "She miscounts the platinum in the hold".** The log shows her saying "The hold is up to 200 tonnes of goodies", then "220 of Platinum", "230 of Platinum" and "Osmium is up to 40 tonnes" in the same session, which is more than that ship's hold can carry. Cause: her counter only added each refined tonne and never took anything off, so selling, jettisoning or dying never changed it, and her lines call the number "the hold".
+
+**Fix:** `mining/hold.py` keeps one count. Refined tonnes go on. Sold (MarketSell) and jettisoned (EjectCargo) tonnes come off, dying empties it. And the game's own hold total (Status.json "Cargo", already read for the status page) is checked every refined tonne: if she thinks there are more mined tonnes than the hold holds, her numbers are scaled down to fit. Other cargo is never taken off. Her "what have we mined" answer (the session total) is a different thing and is unchanged.
+
+**2. "She says there is an update but will not install it, even with Restart now".** His log: the update was downloaded (0.96.294) while he ran 0.96.291, and the same thing happened on 22 Dec (a restart did not install it and it was downloaded again). That points at the launcher's install step failing or being skipped, which the app's own log cannot show. Two things can be behind "Restart now" doing nothing: the running copy was not started by Starling.exe (it then only says "close Starling and open Starling.exe again"), or the install itself was rolled back.
+
+**Change (clues only):** the diagnostics ZIP now includes `logs/launcher.log` (the launcher's own diary) and `update_state.txt` (which version is waiting, whether Starling.exe is known, whether an `app.failed` folder exists). **Until that is in his ZIP:** ask him for `%LOCALAPPDATA%\Starling\launcher.log`; look for "Update problem" or "startup test exit".
+
 ## 0.96.294 - Who keeps the card busy
 
 **What the 26 Dec log showed:** from 17:55 the card sat at 96 to 100% busy for 20 minutes at a station. Her listening model did 0 sounds, her chat engine was on the processor (the memory guard had stepped it back), and her programs together held about 1.2 GB. The game held about 5.5 GB. So this time the memory was not the problem and nothing in the log pointed at her doing work on the card. The new memory guard did its job: it stepped her chat back twice.
