@@ -1,6 +1,6 @@
 {
  "_help": "Made by tools/build_cheat_sheet.py: every thing she can do, with one phrase. Do not edit by hand. Shadow mode (control/freeform.py) reads the key-press rows to know what each command is for.",
- "version": "0.96.295",
+ "version": "0.96.296",
  "rows": [
   {
    "section": "Flying The Ship",
@@ -1410,6 +1410,24 @@
    "section": "Trading, Mining And Powerplay",
    "what": "Cargo space",
    "say": "How much cargo space do I have?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "How far a ship has travelled (counted from your old journals and every jump since; say its name, for example your Caspian)",
+   "say": "How far has my Caspian travelled?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "Which of your ships has travelled the furthest",
+   "say": "Which ship has travelled the furthest?",
+   "id": ""
+  },
+  {
+   "section": "Trading, Mining And Powerplay",
+   "what": "How far all your ships have travelled together",
+   "say": "How far have my ships travelled altogether?",
    "id": ""
   },
   {

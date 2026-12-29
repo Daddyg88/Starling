@@ -24,9 +24,13 @@ log = get_logger("route")
 
 AUTO_PLOT_DELAY_SECONDS = 3.0       # after the route is first plotted, or after arriving at a fuel stop
 BOOST_PLOT_DELAY_SECONDS = 4.0      # after a neutron supercharge, before the galaxy map macro starts
-# Hands-free plotting is skipped while: jumping, low fuel, overheating, in danger, interdicted.
+# Hands-free plotting waits while: overheating, in danger, interdicted (bit 30 = the ship is being destroyed / in a bad state).
 # (Weapons out and the FSD charging are fine: you often fly with weapons out, and you may start charging at once.)
-UNSAFE_BITS = (19, 20, 22, 23, 30)
+# 0.96.296: LOW FUEL (bit 19) no longer stops it. A tester's last waypoint was not plotted after a supercharge because the tank was under 25%,
+# and plotting a route is harmless then (she warns about fuel separately).
+UNSAFE_BITS = (20, 22, 23, 30)
+RETRY_SECONDS = 15.0                # a blocked plot is tried again this much later...
+RETRY_TIMES = 4                     # ...up to this many times for one waypoint (about a minute), so it is not forgotten
 SPEAK_DELAY_SECONDS = 6.0           # after an arrival, so she finishes her arrival line first
 
 
@@ -96,6 +100,7 @@ class RouteFollower:
         self.save_path = save_path or (paths.DATA_DIR / "neutron_route.json")
         self.copier = copier
         self.schedule = schedule or self._real_schedule
+        self._retries = {}
         self.auto_plot = None           # set by the app: a function that runs the galaxy map macro
         self._auto_for = None           # the waypoint we already auto-plotted, so it happens once per waypoint
         self._clip_count = 0            # how many times the clipboard note was due (said now and then, see _clip_note)
@@ -220,7 +225,14 @@ class RouteFollower:
         flags = getattr(state, "status_flags", 0) if state is not None else 0
         blocked = [bit for bit in UNSAFE_BITS if (flags >> bit) & 1]
         if blocked:
-            log.info("Not plotting after the %s: the game says it is not a good moment (status bits %s)", reason, blocked)
+            tried = self._retries.get(self.index, 0)
+            if tried < RETRY_TIMES:
+                self._retries = {self.index: tried + 1}
+                log.info("Not plotting after the %s yet: the game says it is not a good moment (status bits %s); trying again in %.0f s",
+                         reason, blocked, RETRY_SECONDS)
+                self.schedule(RETRY_SECONDS, lambda: self.maybe_auto_plot(delay, reason))
+            else:
+                log.info("Not plotting after the %s: the game still says it is not a good moment (status bits %s)", reason, blocked)
             return False
         self._auto_for = self.index
         log.info("Plotting the next waypoint in %.0f seconds (after the %s)", delay or AUTO_PLOT_DELAY_SECONDS, reason)

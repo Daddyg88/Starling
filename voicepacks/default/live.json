@@ -1,5 +1,5 @@
 {
- "_help": "What she says when you ask about your own ship (fuel, hull, shields, cargo, jump range, jumps left, materials) or about exobiology payouts. See personality/live_answers.py. Placeholders: {tons} {capacity} {percent} {hull} {carried} {free} {range} {jumps} {s} {name} {count} {value} {second} {second_value} {genus} {best} {best_value} {worst_value}. Added in 0.96.269 (journal/session_facts.py): {n} {room} {left} {scanned} {total} {detail} {rebuy} {afford} {pad}.",
+ "_help": "What she says when you ask about your own ship (fuel, hull, shields, cargo, jump range, jumps left, materials) or about exobiology payouts. See personality/live_answers.py. Placeholders: {tons} {capacity} {percent} {hull} {carried} {free} {range} {jumps} {s} {name} {count} {value} {second} {second_value} {genus} {best} {best_value} {worst_value}. Added in 0.96.269 (journal/session_facts.py): {n} {room} {left} {scanned} {total} {detail} {rebuy} {afford} {pad}. Added in 0.96.296 (journal/ship_travel.py): {ship} {ly} {jumps} {count} (how far each ship has travelled).",
  "Live_Fuel": [
   "You've got {tons} tonnes of fuel, about {percent} percent of the tank.",
   "The tank's at {percent} percent. That's {tons} tonnes of {capacity}.",
@@ -177,5 +177,31 @@
  "Live_Pad_Unknown": [
   "I haven't been given a pad. Request docking first, or I missed it.",
   "No pad on my list. Ask the station and I'll tell you."
+ ],
+ "Live_Travel_Ship": [
+  "Your {ship} has travelled {ly} over {jumps} jump{s}.",
+  "{ship}: {ly}, in {jumps} jump{s}. She's earned her keep.",
+  "The {ship} has clocked {ly}. That's {jumps} jump{s}."
+ ],
+ "Live_Travel_Here": [
+  "This ship has travelled {ly}, over {jumps} jump{s}.",
+  "We've done {ly} in this one, across {jumps} jump{s}."
+ ],
+ "Live_Travel_Top": [
+  "Your {ship} has gone the furthest, {ly}.",
+  "Furthest travelled is the {ship}, with {ly}."
+ ],
+ "Live_Travel_All": [
+  "Across {count} ship{s} you've travelled {ly} by hyperspace.",
+  "{count} ship{s}, {ly} between them."
+ ],
+ "Live_Travel_None": [
+  "I haven't counted any jumps for that ship yet. Read your old journals from the dashboard and I'll add them up.",
+  "I've no distance for that one yet."
+ ],
+ "Travel_Milestone": [
+  "That's {ly} on the clock for the {ship}.",
+  "The {ship} has just passed {ly}. Not bad.",
+  "Another milestone: {ly} in the {ship}."
  ]
 }

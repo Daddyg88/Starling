@@ -314,6 +314,14 @@ class App:
         self.activity = ActivityGuess(self.bus, self.settings, lambda: self.state, history=ShipHistory(persist=self._record_events),
                                       notoriety_provider=lambda: getattr(self.state, "notoriety", None), favourite=self.favourite_ship, tastes=self.tastes)
         self.activity.attach()                                        # counts kills, rocks, scans and sales per ship
+        from journal.ship_travel import ShipTravel
+        from navigation.voice import Narrator as _TravelNarrator
+        _travel_narrator = _TravelNarrator(lambda: self.speech, lambda: self.dialogue, self.settings)
+        self.ship_travel = ShipTravel(persist=self._record_events, state_provider=lambda: self.state,
+                                      announce=lambda key, values: _travel_narrator.say(key, values))
+        self.ship_travel.attach(self.bus)                             # adds each jump's light years to the ship you fly
+        import atexit as _atexit
+        _atexit.register(self.ship_travel.save)
         from journal.clean_watch import CleanWatch
         self.clean_watch = CleanWatch(lambda: self.state, lambda name, data: self.bus.publish(name, data, "normal" if name == "CleanGuess" else "low"),
                                       enabled=lambda: self.settings.get("personality.clean_guess", True))
@@ -461,6 +469,7 @@ class App:
         self.brain.tastes = self.tastes
         self.brain.eoc = self.eoc
         self.brain.activity = self.activity
+        self.brain.live.travel = getattr(self, "ship_travel", None)       # 'how far has my Caspian travelled?'
         self.brain.mood_engine = self.mood
         self.brain.on_cleaned = lambda: self.bus.publish("ShipCleaned", {}, "low")
         return True
@@ -1078,6 +1087,17 @@ class App:
         except Exception:
             self.log.exception("The visited-systems scan could not start")
 
+    def start_ship_travel_scan(self):
+        """Once, in the background: adds up the light years of every jump in your old journals, ship by ship (journal/ship_travel.py)."""
+        try:
+            travel = getattr(self, "ship_travel", None)
+            if travel is None or travel.scanned or not self.journal_folder:
+                return
+            import threading
+            threading.Thread(target=travel.scan_folder, args=(self.journal_folder,), name="ship-travel", daemon=True).start()
+        except Exception:
+            self.log.exception("The ship distance scan could not start")
+
     def ensure_auto_shields(self):
         """Raises the suit shields when you draw a weapon or take damage on foot (dashboard setting, off by default)."""
         try:
@@ -1382,6 +1402,7 @@ class App:
         self.ensure_bio_distance()
         self.start_bio_codex_scan()
         self.start_stats_history()
+        self.start_ship_travel_scan()
         self.ensure_auto_shields()
         self.monitor.start()
         return self.journal_folder

@@ -11,7 +11,7 @@ from control.matcher import Matcher
 from control.runner import CommandRunner
 from core.event_bus import EventBus
 from journal.game_state import GameState
-from navigation.route import AUTO_PLOT_DELAY_SECONDS, BOOST_PLOT_DELAY_SECONDS, RouteFollower
+from navigation.route import AUTO_PLOT_DELAY_SECONDS, BOOST_PLOT_DELAY_SECONDS, RETRY_SECONDS, RouteFollower
 from navigation.voice import RouteVoice
 from tests.test_commands import FakeBook, FakeSpeech
 from tests.test_neutron import FakeSpansh, Narr, ROUTE
@@ -281,7 +281,9 @@ class AutoPlot(unittest.TestCase):
         self.assertEqual(off["later"], [])
         self.p["state"].status_flags = 1 << 22                            # in danger
         self.bus.publish("JetConeBoost", {})
-        self.assertEqual(self.p["later"], [])
+        self.assertEqual([delay for delay, _ in self.p["later"]], [RETRY_SECONDS])        # not now, but it will try again
+        self.assertEqual(self.ran, [])
+        self.p["later"].clear()
         self.p["state"].status_flags = (1 << 6) | (1 << 17)               # weapons out and FSD charging are fine
         self.bus.publish("JetConeBoost", {})
         self.assertEqual(len(self.p["later"]), 1)
@@ -290,6 +292,35 @@ class AutoPlot(unittest.TestCase):
         self.p["state"].status_flags = 0
         self.bus.publish("JetConeBoost", {})
         self.assertEqual(len(self.p["later"]), 1)
+
+    def test_low_fuel_does_not_stop_the_plot(self):
+        """0.96.296: a tester's last waypoint was skipped because the tank was under 25 percent."""
+        self.p["follower"]._auto_for = None
+        self.p["state"].status_flags = 1 << 19
+        self.bus.publish("JetConeBoost", {})
+        self.assertEqual([delay for delay, _ in self.p["later"]], [BOOST_PLOT_DELAY_SECONDS])
+
+    def test_a_blocked_plot_is_retried_until_the_game_is_calm(self):
+        self.p["follower"]._auto_for = None
+        self.p["state"].status_flags = 1 << 23                            # being interdicted
+        self.bus.publish("JetConeBoost", {})
+        self.assertEqual(len(self.p["later"]), 1)
+        _, retry = self.p["later"].pop()
+        self.p["state"].status_flags = 0                                   # it calmed down
+        retry()
+        self.assertEqual([delay for delay, _ in self.p["later"]], [BOOST_PLOT_DELAY_SECONDS])
+
+    def test_retries_stop_after_a_few_goes(self):
+        self.p["follower"]._auto_for = None
+        self.p["state"].status_flags = 1 << 22
+        self.bus.publish("JetConeBoost", {})
+        for _ in range(10):
+            if not self.p["later"]:
+                break
+            _, retry = self.p["later"].pop()
+            retry()
+        self.assertEqual(self.p["later"], [])
+        self.assertEqual(self.ran, [])
 
     def test_route_ready_starts_it(self):
         self.p["follower"]._auto_for = None

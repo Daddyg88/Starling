@@ -25,6 +25,8 @@ def _any(words, group):
     return bool(words & group)
 
 
+TRAVELLED = {"travelled", "traveled", "travelling", "traveling", "flown", "clocked", "covered", "mileage", "odometer", "lightyears", "ly"}
+TRAVEL_NOT = {"route", "waypoint", "waypoints", "jumps", "plot", "plotted", "range", "carrier", "neutron", "supercruise", "to", "until", "from"}
 FUEL = {"fuel", "tank", "gas", "petrol", "fuels"}
 FUEL_NOT = {"scoop", "scooping", "scoops", "rat", "rats", "tritium", "price", "cost", "buy", "sell", "synthesis", "carrier", "cell", "cells",
             "limpet", "limpets", "capacity"}
@@ -66,6 +68,8 @@ class LiveAnswers:
 
     def __init__(self, state_provider=None):
         self.state_provider = state_provider
+        from journal.ship_travel import ShipTravel
+        self.travel = ShipTravel(persist=False)      # the app replaces this with the live one (journal/ship_travel.py): how far each ship has gone
 
     def _state(self):
         return self.state_provider() if self.state_provider else None
@@ -79,12 +83,44 @@ class LiveAnswers:
             return None
         words = set(said)
         joined = " ".join(said)
-        for check in (self._bio, self._fit, self._fuel, self._hull, self._shields, self._cargo, self._range, self._jumps, self._material,
+        for check in (self._travel, self._bio, self._fit, self._fuel, self._hull, self._shields, self._cargo, self._range, self._jumps, self._material,
                       self._missions, self._bodies, self._rebuy, self._bounty, self._pad):
             found = check(words, joined, state)
             if found is not None:
                 return found
         return None
+
+    # ---- how far each ship has travelled (0.96.296) ----
+    def _travel(self, words, joined, state):
+        """'How far has my Caspian travelled?', 'how many light years has this ship done?', 'which ship has gone the furthest?'"""
+        travel = self.travel
+        if travel is None:
+            return None
+        asking = (_any(words, TRAVELLED) or ("far" in words and _any(words, {"been", "gone", "done", "flown", "travelled"}))
+                  or ({"light", "years"} <= words and _any(words, {"has", "have", "done", "clocked", "got", "on"})))
+        if not asking or _any(words, TRAVEL_NOT):
+            return None
+        named = travel.find(joined)
+        general = _any(words, {"ship", "ships", "ive", "weve"}) or _any(words, {"my", "this", "our", "we", "i"})
+        if named is None and not general:
+            return None
+        from journal.ship_travel import say_ly
+        if _any(words, {"furthest", "farthest", "most", "longest", "biggest", "highest", "top", "best"}) and named is None:
+            key = travel.top()
+            if key is None:
+                return "Live_Travel_None", {}
+            return "Live_Travel_Top", {"ship": travel.display(key), "ly": say_ly(travel.ships[key]["ly"])}
+        if named is None and _any(words, {"all", "total", "altogether", "combined", "every", "ships", "fleet", "overall"}):
+            ly, count = travel.total()
+            if not count:
+                return "Live_Travel_None", {}
+            return "Live_Travel_All", {"ly": say_ly(ly), "count": count, "s": "" if count == 1 else "s"}
+        key = named or travel.current_key()
+        record = travel.ships.get(key) if key else None
+        if not record or record["ly"] <= 0:
+            return "Live_Travel_None", {}
+        fields = {"ship": travel.display(key), "ly": say_ly(record["ly"]), "jumps": record["jumps"], "s": "" if record["jumps"] == 1 else "s"}
+        return ("Live_Travel_Ship" if named else "Live_Travel_Here"), fields
 
     # ---- the ship ----
     @staticmethod

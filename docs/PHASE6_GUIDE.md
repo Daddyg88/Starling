@@ -2537,6 +2537,16 @@ Woz's ZIP: the auto plot macro (about 18 s) kept pressing Select/zoom/hold keys 
 * tests/test_pronounce.py: test_no_exobiology_respelling_has_a_space_or_hyphen; the Tectonicas test updated.
 * Not checked by ear (the voice engine can not run in the build environment). Next step is to fix individual names from what Ben hears. The old spaced file is in git (commit 268a1d2).
 
+## 0.96.296 - Last waypoint not plotted, and how far each ship has travelled
+
+**1. A tester had to ask for the next waypoint on the last jump of a route.** The log: after the supercharge she wrote "Not plotting after the supercharge: the game says it is not a good moment (status bits [19])". Bit 19 in Status.json is LOW FUEL (tank under 25%), and the plot check treated it as unsafe. Plotting a route in the galaxy map is harmless with a low tank (she warns about fuel separately), so bit 19 is no longer on the list (`UNSAFE_BITS` in navigation/route.py is now overheating, in danger, interdicted and the last bad-state bit). When one of those does block it, she tries again after 15 seconds, up to 4 times for that waypoint, instead of forgetting it.
+
+**2. How far each ship has travelled** (journal/ship_travel.py, saved in data/ship_travel.json). The journal has no per-ship distance, but every jump says how far it went (JumpDist) and which ship you are in is always known (ShipID), so a ship's total is the sum of its jumps. Live: each jump goes to the ship you are flying. Past: once, in the background, she reads your old journal files line by line (pausing between files) and adds up every jump per ship; a total only goes UP, so the live count and the scan never double up. Asking (personality/live_answers.py): "How far has my Caspian travelled?", "how many light years has the Python done?", "how far has Lucky travelled?" (your own name for the ship), "how far has this ship travelled?", "which ship has travelled the furthest?", "how far have my ships travelled altogether?". Her lines are Live_Travel_* in voicepacks/default/live.json. Milestones (10k, 25k, 50k, 100k, 250k, 500k, 750k, 1M, 2M, 3M, 5M, 10M light years) are said as Travel_Milestone.
+
+**Limits:** hyperspace jumps only (not supercruise or fleet carrier jumps), and only as far back as the journal files in your journal folder, so the game's own number can be bigger. If a journal folder is missing or the files were deleted, only the live count is there.
+
+**How to check:** ask "how far has this ship travelled?" a minute after she starts (the scan runs in the background first) and compare the Caspian with the game's number; tell me the gap and I will see what is missing.
+
 ## 0.96.295 - Mining hold count, and update clues
 
 **A tester's stream (28 Dec) had two problems.**

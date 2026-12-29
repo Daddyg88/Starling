@@ -74,6 +74,9 @@ SECTIONS = [
   ("Who owns the system you are in", "Which power controls this system?", ("brain", "Brain_PP_Here")),
   ("Fuel left", "How much fuel do I have left?", ("live", "Live_Fuel")),
   ("Cargo space", "How much cargo space do I have?", ("live", "Live_Cargo")),
+  ("How far a ship has travelled (counted from your old journals and every jump since; say its name, for example your Caspian)", "How far has my Caspian travelled?", ("live", "Live_Travel")),
+  ("Which of your ships has travelled the furthest", "Which ship has travelled the furthest?", ("live", "Live_Travel")),
+  ("How far all your ships have travelled together", "How far have my ships travelled altogether?", ("live", "Live_Travel")),
  ]),
  ("BACKGROUND SIMULATION (BGS) AND FACTIONS",
   "She answers from the system you are in and gives plain-language advice.", [
